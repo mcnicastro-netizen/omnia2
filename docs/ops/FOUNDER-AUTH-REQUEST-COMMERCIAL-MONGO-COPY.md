@@ -110,7 +110,10 @@ mongodump --uri="$MONGO_URL" --gzip --oplog \
 
 ### 4.1 Media (`LOCAL_STORAGE_ROOT` / tip. `/app/.media`) — metodo concreto
 
-**Obiettivo:** copia **read-only** dell’albero media (foto/documenti) correlato ai path Mongo, **senza** smontare volumi, senza restart, senza scrivere nel tree live.
+**Audit codice 2026-11-30:** `docs/reports/MEDIA-STORAGE-CODE-AUDIT-2026-11-30.md`.  
+Su Railway image, default senza `LOCAL_STORAGE_ROOT` = **`/app/.media`** (allineato al volume). Tree **vuoto** ⇒ nessun blob locale (o wipe), **non** path errato. Binari possono essere: Emergent Object Store (`STORAGE_BACKEND=emergent`), Base64/URL in Mongo, o http esterni — **verificare Variable + aggregati URL prima** di tar volume.
+
+**Obiettivo (se backend=local e tree non vuoto):** copia **read-only** dell’albero media correlato ai path Mongo, **senza** smontare volumi, senza restart, senza scrivere nel tree live.
 
 | Passo | Azione |
 |-------|--------|

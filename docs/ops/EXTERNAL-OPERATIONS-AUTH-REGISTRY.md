@@ -13,6 +13,7 @@
 | EXT-001-CHECK | 2026-11-30 | Pre-exec final check (docs only) | Repo | — | Nullo | €0 | N/A | Docs | PASS-P0 accettabile; L4 no; dump non eseguito |
 | EXT-001-OPS3 | 2026-11-30 | Chiusura ops: media/spazio/wipe locale (docs) | Repo | — | Nullo | €0 | N/A | Docs | §4.1–4.3 FOUNDER-AUTH; ancora non firmato/eseguito |
 | EXT-001-STOP | 2026-11-30 | Tentativo exec Cursor: stop preflight | Cloud Agent | — | Nullo | €0 | N/A | Docs | Auth sì; A1/A2/URI/media/df-stats FAIL; nessun dump |
+| MEDIA-AUDIT | 2026-11-30 | Code audit dove vivono foto/docs | Repo | — | Nullo | €0 | N/A | Docs | objstore local|/app/.media vs emergent; DB=meta; no R2 |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
 | EXT-003 | — | Restore drill isolato da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-EXT-001 | No | — |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |
