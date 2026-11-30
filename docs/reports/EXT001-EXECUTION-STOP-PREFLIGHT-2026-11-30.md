@@ -56,6 +56,18 @@
 
 ---
 
+## Aggiornamento media (post-misure Founder, 2026-11-30)
+
+| Voce | Stato |
+|------|--------|
+| `STORAGE_BACKEND` | **local** (verificato Founder) |
+| `/app/.media` | **0 file**, 204 KB |
+| Mongo size | ≈ **10,92 MB** |
+| Copertura media vs dump | Vedi `EXT001-MEDIA-COVERAGE-FINAL-VERDICT-2026-11-30.md` → **A sufficiente**; B opzionale vuoto; C no |
+| Blocco exec Cursor | **Invariato** (URI commerciale / A1|A2 / Railway token) — **non** più bloccato da “dove sono le foto sul disco” |
+
 ## Verdetto
 
-**STOP-PREFLIGHT.** EXT-001 autorizzata a livello di mandato, **non eseguibile** da questo ambiente senza aggirare i controlli. Prossima azione: Founder chiude gli sblocchi 1–4 (e 5–6), poi nuova conferma di esecuzione.
+**STOP-PREFLIGHT (esecuzione Cursor).** EXT-001 autorizzata, dump **non** eseguito da agent.  
+Media locale: dubbio path **chiuso** per lo stato attuale (local + 0 file).  
+Prossimo passo exec: destinazione A2 (disco Founder cifrato) **o** auth A1 + URI — non altra scansione FS prod.

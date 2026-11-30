@@ -8,7 +8,8 @@
 **Stop exec:** `docs/reports/EXT001-EXECUTION-STOP-PREFLIGHT-2026-11-30.md`  
 **Verdetto check:** protezione iniziale **accettabile (PASS-P0)** · DR/L4 **non** certificato  
 
-**Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude) **+** archivio media separato da `LOCAL_STORAGE_ROOT`.
+**Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
+**Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
 
 ---
 
@@ -110,10 +111,12 @@ mongodump --uri="$MONGO_URL" --gzip --oplog \
 
 ### 4.1 Media (`LOCAL_STORAGE_ROOT` / tip. `/app/.media`) — metodo concreto
 
-**Audit codice 2026-11-30:** `docs/reports/MEDIA-STORAGE-CODE-AUDIT-2026-11-30.md`.  
-Su Railway image, default senza `LOCAL_STORAGE_ROOT` = **`/app/.media`** (allineato al volume). Tree **vuoto** ⇒ nessun blob locale (o wipe), **non** path errato. Binari possono essere: Emergent Object Store (`STORAGE_BACKEND=emergent`), Base64/URL in Mongo, o http esterni — **verificare Variable + aggregati URL prima** di tar volume.
+**Audit + verdetto copertura 2026-11-30:**  
+`MEDIA-STORAGE-CODE-AUDIT-…` · `EXT001-MEDIA-COVERAGE-FINAL-VERDICT-…`.  
+Misure Founder: `STORAGE_BACKEND=local` · `/app/.media` **0 file / 204 KB** · Mongo ≈ **10,92 MB**.  
+**EXT-001 oggi:** dump Mongo **sufficiente** per i byte presenti su disco; tar media **opzionale** (vuoto). Emergent/R2-app **non** richiesti. Aggregati Base64/`/api/media`/http: **preparati, non eseguiti**.
 
-**Obiettivo (se backend=local e tree non vuoto):** copia **read-only** dell’albero media correlato ai path Mongo, **senza** smontare volumi, senza restart, senza scrivere nel tree live.
+**Obiettivo (quando tree non vuoto, backend=local):** copia **read-only** dell’albero media correlato ai path Mongo, **senza** smontare volumi, senza restart, senza scrivere nel tree live.
 
 | Passo | Azione |
 |-------|--------|

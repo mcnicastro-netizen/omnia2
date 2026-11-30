@@ -2,13 +2,14 @@
 
 **Data:** 2026-11-30 Europe/Rome  
 **Scope:** sola lettura codice · **nessuna** modifica prodotto · **nessun** R2 · **nessuna** ricerca cieca su FS produzione  
-**Contesto Founder:** `LOCAL_STORAGE_ROOT` unset · `/app/.media` vuoto · DB commerciale ≈ **10,92 MB**
+**Contesto Founder:** `LOCAL_STORAGE_ROOT` unset · `/app/.media` **204 KB / 0 file** · DB ≈ **10,92 MB** · **`STORAGE_BACKEND=local` VERIFICATO**  
+**Verdetto copertura EXT-001:** `docs/reports/EXT001-MEDIA-COVERAGE-FINAL-VERDICT-2026-11-30.md` → **A sufficiente; B opzionale vuoto; C no**.
 
 ---
 
 ## Verdetto in una frase
 
-I binari “nuovi” (post Sprint 4 GAP #1) **non** stanno in Mongo come blob primario: il DB tiene **metadati + URL**; i byte passano da `shared.storage.objstore` verso **filesystem locale** (`STORAGE_BACKEND=local`, default) **oppure** verso **Emergent Object Store** esterno (`STORAGE_BACKEND=emergent`). Su Railway con image attuale, il default locale **coincide** con il volume `/app/.media` — quindi un tree vuoto implica **assenza di blob locali**, non un path sbagliato rispetto al volume montato.
+I binari “nuovi” (post Sprint 4 GAP #1) **non** stanno in Mongo come blob primario: il DB tiene **metadati + URL**; i byte passano da `shared.storage.objstore` verso **filesystem locale** (`STORAGE_BACKEND=local`, default) **oppure** verso **Emergent Object Store** esterno (`STORAGE_BACKEND=emergent`). Su Railway con image attuale, il default locale **coincide** con il volume `/app/.media`. Con backend **local** verificato e tree a **0 file**, non ci sono blob locali da includere oltre al dump; Base64/URL in Mongo restano **da conteggiare** (query non eseguite).
 
 ---
 
@@ -73,12 +74,7 @@ Allineato al volume documentato in `RAILWAY_DEPLOY.md` / `memory/DECISIONS.md`.
 | `/app/.media` con **0 file** | Con `STORAGE_BACKEND=local`: **nessun** blob locale scritto (o volume nuovo/wipe). **Non** prova che le foto non esistano. |
 | DB ≈ 10,92 MB | Compatibile con: pochi/nessun Base64 pesante · URL `/api/media/…` o http esterni · binari fuori Mongo. |
 
-**Ipotesi ordinate (da verificare con query Mongo / Variable, non con `find` cieco su disco):**
-
-1. **`STORAGE_BACKEND=emergent`** in Variables → byte su Emergent Object Store; `/app/.media` resta vuoto per design.  
-2. **`STORAGE_BACKEND=local`** ma foto ancora **`data:image…` in Mongo** (o quasi assenti) → volume vuoto; dump Mongo cattura i Base64 se presenti.  
-3. **URL http(s) esterni** (import / CDN) → niente su volume né Emergent.  
-4. Mix dei precedenti per property diverse.
+**Stato post-verifica Variable (Founder):** ipotesi (1) Emergent **scartata** per lo stato attuale (`STORAGE_BACKEND=local`). Restano da chiudere con aggregati (non eseguiti): Base64 in Mongo, URL `/api/media` (possibili orfani), URL http esterni.
 
 ---
 
