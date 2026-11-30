@@ -43,8 +43,9 @@ Verificare e rafforzare l’isolamento multi-tenant su backend/CRM, integrando i
 | Immobili / clienti / leads / activities / calendar / modulistica / trash / fascicolo | `TENANT_COLLECTIONS` + handler `agency_id` | require_roles / agency | **OK** (guard W3 + inject overwrite) |
 | Dashboard / stats agency | filtro esplicito `agency_id` | CRM unlock | **OK** codice |
 | Wallet / crediti CC | `require_roles_exact` (no branch_admin) | DES-08 | **regressione unit PASS** |
-| Deal / MLS / collab | handler `$or` owner/partner + get_raw intenzionale | gate MLS | **non alterato** (A4/CMJ) |
-| Videos / property_stat_days | **fuori** TENANT_COLLECTIONS (UGC null / property_id) | handler | **lasciato fuori** (inject romperrebbe UGC) |
+| Deal / MLS / collab | handler `$or` owner/partner + get_raw intenzionale | gate MLS | **P1 chiuso**: getter scoped → 404 outsider |
+| Videos / property_stat_days | **fuori** TENANT_COLLECTIONS (UGC null / property_id) | handler | video download fail-closed 404; UGC resta fuori TENANT |
+| AI client import drafts | query `id`+`agency_id` | require_roles | **P1 chiuso**: 404 cross-tenant (no 403 oracle) |
 | listing_inquiries | owner_user_id B2C | — | intenzionale non-agency |
 | Inviti / accept | get_raw pubblico | status/expiry | covered 1B |
 | Super Admin Ops | bypass tenant | ops | wipe policy su main |
@@ -69,17 +70,40 @@ Verificare e rafforzare l’isolamento multi-tenant su backend/CRM, integrando i
 
 **File:** `dependencies.py`, `auth.py`, `security_audit.py`, `tenant_guard.py` (commenti SoT), `MembersPage.jsx`, test.
 
+### V2 — Oracle IDOR MLS / Deal / Visit / Chat (P1 audit)
+
+**Problema:** `get_deal` / `get_visit` / `get_collaboration` / `get_thread` caricavano per ID senza filtro agency → outsider riceveva 403 dopo load (existence oracle). `require_agency_in_collaboration` e `require_thread_access` esponevano lo stesso fingerprint. Create collab su listing privata rispondeva `property_not_shared_on_mls` (400).
+
+**Causa:** gate post-load invece di fail-closed in query.
+
+**Correzione:**
+1. Getter opzionali con `agency_id` → filtro `$or` owner/partner (o `agency_ids`) → **404**.
+2. Call-site `deals.py` / `collaborations.py` passano `aid`.
+3. `require_agency_in_collaboration` / thread outsider → **404**.
+4. Create collab: listing non MLS-shareable / owner non in MLS → **404** `property_not_found`.
+
+**File:** `shared/mls_collab/service.py`, `apps/immoweb/deals.py`, `apps/immoweb/collaborations.py`, test W3/D175/Ciclo2.
+
+### V3 — Video download oracle + AI draft 403 oracle (P1)
+
+**Problema:** download video agency → 401/403 se unauth/wrong tenant; draft AI → 403 `not_your_draft` se id indovinato.
+
+**Correzione:** entrambi **404** uniforme; draft `find_one`/`update_one` con `{id, agency_id}`.
+
+**File:** `micro_tour_video.py`, `clients_ai_import.py`.
+
 ---
 
 ## 5. Test locali
 
 | Suite | Esito |
 |-------|-------|
-| `test_ciclo2_deep_tenant_isolation` + RBAC matrix + tenant_guard + Ops wipe + slice1 overlay | **62 passed**, 0 fail |
+| `test_ciclo2_deep_tenant_isolation` + RBAC matrix + tenant_guard + Ops wipe + slice1 overlay | **62 passed** (baseline Ciclo 2 pre-P1) |
+| Post-P1: ciclo2 + W3 outsider + D175 deal/collab + pr240 remediation | **55 passed**, 0 fail |
 
-Log: `/opt/cursor/artifacts/ciclo2-unit3.log`
+Log: `/opt/cursor/artifacts/ciclo2-p1-pytest-broad.log`
 
-Casi: bind A1-only · reject switch A2 · inject overwrite A/B · same-CC A1/A2 isolate · RBAC cross-org 404 · branch_admin blocked · security_events anti-forge · wallet-style exact roles.
+Casi aggiunti P1: scoped get_* 404 · AI draft cross-tenant 404 · video download unauth/wrong-tenant 404 · FIX-06 create collab → `property_not_found`.
 
 ---
 
@@ -109,9 +133,9 @@ Test FE automatizzato dedicato: **non presente** (nessun harness MembersPage); v
 | Priorità | Voce |
 |----------|------|
 | P0 operativo | Verificare/annullare deploy accidentale su progetto Railway `omnia-api` (commerciale) `01aebb09…` |
-| P1 | Redeploy **solo staging** tip Ciclo 2 + smoke HTTP RBAC/sospensione/sessioni |
-| P1 | Isolamento deep su chat MLS document download (handler-level già presente; retest staging) |
-| P1 | Documenti/storage deep (prossimo perimetro programma) |
+| P1 | Redeploy **solo staging** tip Ciclo 2 (post-P1) + smoke HTTP RBAC/sospensione/sessioni + A/B autenticato |
+| P1 | Documenti/fascicolo download + chat attachment deep (prossimo perimetro; getter chat già 404) |
+| P2 | FE test automatizzati MembersPage |
 | P2 | FE test automatizzati MembersPage |
 | — | Multi-membership parallele | **non introdotte** (B01) |
 
@@ -127,13 +151,13 @@ Test FE automatizzato dedicato: **non presente** (nessun harness MembersPage); v
 
 ## 10. Verdetto ciclo
 
-**Implementato + testato localmente (62 PASS).** Isolamento rafforzato sul binding B01 membership→tenant.  
-**Staging HTTP Ciclo 2:** non certificato (endpoint RBAC assenti sul deploy staging pre-redeploy; commerciale non toccato mutativamente oltre tentativo errato documentato).  
+**Implementato + testato localmente.** B01 bind (V1) + fail-closed MLS/Deal/Visit/Chat/Video/AI-draft (V2–V3). Suite P1 correlata **55 PASS**.  
+**Staging HTTP autenticato A/B:** ancora **NOT VERIFIED** su tip post-P1 (serve redeploy staging dedicato).  
 **NON GTM READY.**  
-**#249 resta aperta.**
+**#249 resta aperta e non alterata.** Lavoro su PR **#250**.
 
 ### Prossimo intervento immediatamente eseguibile
 
 1. Founder/ops: safe-check deploy commerciale.  
-2. Redeploy tip Ciclo 2 **solo** `omnia-api-staging` + smoke sintetico A1/A2/B1 + RBAC.  
-3. Poi audit documenti/chat/storage.
+2. Redeploy tip Ciclo 2+P1 **solo** `omnia-api-staging` + smoke A1/A2/B1 + RBAC suspend/revoke/session.  
+3. Deep documenti/fascicolo/storage (senza overlap MLS già chiuso).

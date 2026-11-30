@@ -344,3 +344,98 @@ def test_require_roles_exact_blocks_branch_admin_for_wallet_style():
         with pytest.raises(HTTPException) as ei:
             _run(guard(MagicMock()))
     assert ei.value.status_code == 403
+
+
+# ---------- P1 MLS / draft / video fail-closed ----------
+
+
+def test_scoped_get_deal_visit_collab_thread_outsider_404():
+    from shared.mls_collab import service as svc
+    from tests.test_b04ii_wallet_ledger import _run as run
+    from tests.test_d175_deal_collab_chat import _db
+
+    db = _db()
+    run(db.deals.insert_one({"id": "d1", "agency_id": "agA", "partner_agency_id": "agB", "status": "open"}))
+    run(db.mls_visits.insert_one({"id": "v1", "owner_agency_id": "agA", "partner_agency_id": "agB"}))
+    run(db.mls_collaborations.insert_one({"id": "c1", "owner_agency_id": "agA", "partner_agency_id": "agB", "status": "active"}))
+    run(db.mls_chat_threads.insert_one({"id": "t1", "agency_ids": ["agA", "agB"], "status": "open", "collaboration_id": "c1"}))
+
+    for coro, detail in (
+        (svc.get_deal(db, "d1", "agX"), "deal_not_found"),
+        (svc.get_visit(db, "v1", "agX"), "visit_not_found"),
+        (svc.get_collaboration(db, "c1", "agX"), "collaboration_not_found"),
+        (svc.get_thread(db, "t1", "agX"), "chat_thread_not_found"),
+    ):
+        with pytest.raises(HTTPException) as ei:
+            run(coro)
+        assert ei.value.status_code == 404
+        assert ei.value.detail == detail
+
+
+def test_ai_draft_cross_tenant_lookup_is_404():
+    """Draft load must filter by agency_id — foreign draft → 404 not 403."""
+    from apps.immoweb import clients_ai_import as mod
+
+    draft = {"id": "dr-foreign", "agency_id": "agB", "rows": [], "status": "open"}
+
+    class Coll:
+        async def find_one(self, filt, *a, **k):
+            # Must include agency_id in query
+            assert filt.get("agency_id") == "agA"
+            if filt.get("id") == draft["id"] and filt.get("agency_id") == draft["agency_id"]:
+                return draft
+            return None
+
+    class DB:
+        ai_client_import_drafts = Coll()
+
+    with (
+        patch.object(mod.Database, "get", staticmethod(lambda: DB())),
+        patch.object(mod, "_agency_id", AsyncMock(return_value="agA")),
+    ):
+        with pytest.raises(HTTPException) as ei:
+            _run(mod.get_draft("dr-foreign", {"id": "u1"}))
+    assert ei.value.status_code == 404
+    assert ei.value.detail == "draft_not_found"
+
+
+def test_video_download_wrong_tenant_is_404_not_403():
+    from apps.immoweb import micro_tour_video as mtv
+    from fastapi import Request
+
+    class Coll:
+        async def find_one(self, filt):
+            return {"id": "vid1", "status": "ready", "agency_id": "agA", "storage_path": "omnia/videos/vid1.mp4"}
+
+    class DB:
+        videos = Coll()
+
+    req = MagicMock(spec=Request)
+    with (
+        patch.object(mtv.Database, "get", staticmethod(lambda: DB())),
+        patch.object(mtv, "get_optional_user", AsyncMock(return_value={"id": "u", "role": "agent", "agency_ids": ["agB"]})),
+    ):
+        with pytest.raises(HTTPException) as ei:
+            _run(mtv.video_download("vid1", req))
+    assert ei.value.status_code == 404
+    assert ei.value.detail == "video_not_ready"
+
+
+def test_video_download_unauth_agency_video_is_404():
+    from apps.immoweb import micro_tour_video as mtv
+    from fastapi import Request
+
+    class Coll:
+        async def find_one(self, filt):
+            return {"id": "vid1", "status": "ready", "agency_id": "agA"}
+
+    class DB:
+        videos = Coll()
+
+    with (
+        patch.object(mtv.Database, "get", staticmethod(lambda: DB())),
+        patch.object(mtv, "get_optional_user", AsyncMock(return_value=None)),
+    ):
+        with pytest.raises(HTTPException) as ei:
+            _run(mtv.video_download("vid1", MagicMock(spec=Request)))
+    assert ei.value.status_code == 404
