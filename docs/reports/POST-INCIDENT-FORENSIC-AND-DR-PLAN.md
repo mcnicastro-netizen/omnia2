@@ -297,3 +297,51 @@ Il Founder dispone ora di un quadro su:
 **OMNIA non è dichiarato pronto per il GTM.**  
 **Incidente non chiuso.**  
 **STOP — nessuna scrittura su servizi commerciali senza nuova autorizzazione.**
+
+---
+
+## 12. Aggiornamento mandato unico (2026-11-30 — Europe/Rome)
+
+### 12.1 Perimetro rispettato
+- Nessun accesso Mongo commerciale (anche RO).  
+- Nessun `mongodump` / snapshot Railway / restart / rollback.  
+- Nessun merge #249 / #250.  
+- Nessuna email reale / Stripe Live.  
+
+### 12.2 Strategia freeze scheduler **senza** restart
+| Job | Può mutare dati durante “freeze decisionale”? | Azione agent |
+|-----|-----------------------------------------------|--------------|
+| trash purge | Sì (hard-delete) | **Non** disabilitato (richiederebbe restart/config) — rischio residuo documentato |
+| orphan GC | Sì (blob) | Idem |
+| matching / notifiche | Sì | Idem |
+| billing reminders | Sì (side-effect email) | Idem — email reali vietate da indagare via Founder |
+| bak app | Scrive filesystem | Idem |
+| **Mitigazione primaria** | — | **Copia fresca off-box** (EXT-001) mentre il servizio resta up |
+
+Non si disabilitano scheduler e non si riavvia: un restart rieseguirebbe lifespan (seed/indici) e non congela i job futuri in modo controllato senza config dedicata (non autorizzata).
+
+### 12.3 Richiesta autorizzazione copia fresca
+Documento operativo: `docs/ops/FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md`  
+Registro: `docs/ops/EXTERNAL-OPERATIONS-AUTH-REGISTRY.md` → **EXT-001 IN ATTESA**.
+
+### 12.4 Contromisure deploy (locale, implementate)
+- `scripts/railway-safe-deploy-staging.sh` — allowlist staging pin D7, blocco nome `omnia-api`.  
+- `scripts/railway-deploy.sh` — rifiuta project ID non-staging senza `OMNIA_ALLOW_COMMERCIAL_DEPLOY=1`.  
+- Runbook: `docs/ops/SAFE_DEPLOY_RAILWAY.md`.
+
+### 12.5 DR codice locale
+- Esteso `DR_CRITICAL_COLLECTIONS` in `backup_scope.py` (MLS/Deal/chat, `security_events`, catalog, draft AI).  
+- Runbook: `docs/ops/BACKUP_AND_DISASTER_RECOVERY.md`.  
+- **G3 resta NON PASS** finché manca dump commerciale verificato + drill restore.
+
+### 12.6 Decisione tecnica (proposta a Founder — non eseguita)
+| Opzione | Condizione | Nota |
+|---------|------------|------|
+| **Mantenimento controllato** versione attiva | Dopo G1 PASS + log UI senza anomalia critica | Evita secondo shock di boot |
+| **Rollback pianificato** a `e3b17942` (o SHA attestato) | Solo post-G1; digest/redeploy verificati | Restart ⇒ lifespan di nuovo |
+| Altro (hotfix pin SHA) | Se SHA attivo risulta accettabile post-forensics | Preferibile a rollback cieco |
+
+**Decisione commerciale: Founder.** Agent: nessuna preferenza operativa eseguita.
+
+### 12.7 Gate
+Vedi `docs/reports/OMNIA-SECURITY-READINESS-MASTER.md` (G0–G8).
