@@ -1,240 +1,160 @@
-# RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2)
+# RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
-**Stato:** IN ATTESA DI APPROVAZIONE ESPLICITA (pre-firma verificata 2026-11-30)  
-**Versione:** 2 — destinazione concreta · coerenza mongodump · anti-leak · abort  
-**Esecutore:** **Founder** (o operatore designato su macchina controllata) — **non** Cloud Agent  
-**Report pre-firma:** `docs/reports/EXT001-PRE-SIGN-VERIFICATION-2026-11-30.md`
-
----
-
-## 0. Cosa autorizza questa firma (e cosa no)
-
-**Autorizza (solo dopo firma):** esecuzione di `mongodump` del DB commerciale `omnia` verso la destinazione nominata sotto, con verifica checksum/dry-run **sul file**, senza restore su produzione.
-
-**Non autorizza:** restore commerciale · restart/redeploy/rollback · modifica variabili/volumi · snapshot Railway (EXT-002 separato) · attivazione bucket se non già esistente · merge #249/#250 · accesso Cloud Agent al Mongo.
-
-Se il bucket R2 indicato **non esiste ancora**, la creazione del bucket è **acquisto/attivazione servizio** → richiede riga esplicita nella firma (opzione A1) oppure usare prima l’alternativa A2 (disco Founder cifrato, €0).
+**Stato:** IN ATTESA — ultimo gate tecnico completato; **esecuzione non autorizzata**  
+**Versione:** 2.1 (2026-11-30 Europe/Rome)  
+**Esecutore dump:** **Founder** — non Cloud Agent  
+**SoT gate:** `docs/reports/EXT001-FINAL-GATE-BEFORE-SIGN-2026-11-30.md`
 
 ---
 
-## 1. Destinazione off-box concreta (scelta raccomandata)
+## 0. Quattro livelli di verifica (obbligatorio capire prima di firmare)
 
-### Opzione A1 — Cloudflare R2 (raccomandata, allineata a stack OMNIA)
+| Livello | Significato | Mode B (standalone + write attive) |
+|---------|-------------|-------------------------------------|
+| **L1 Completata** | exit 0 + archive size > 0 | Sì, ottenibile |
+| **L2 Leggibile** | SHA-256 OK + `mongorestore --dryRun` OK | Sì, ottenibile |
+| **L3 Completa** | Collection di `omnia` presenti vs preflight | Sì, se dump termina senza errore |
+| **L4 Consistente + ripristinabile** | Un PIT cross-collection + restore isolato utile | **Non dimostrabile** senza RS/`--oplog`, snapshot coerente o freeze write |
 
-| Campo | Valore proposto |
-|-------|-----------------|
-| Provider | **Cloudflare R2** (S3-compatible) |
-| Bucket | `omnia-dr-commercial` (nome esatto da creare **solo** se firmato) |
-| Regione | **WEUR** (Western Europe) — indipendente da Railway US East / `mongodb-volume` |
-| Oggetto tipico | `r2://omnia-dr-commercial/p0-2026-11-30/omnia-commercial-<STAMP>.archive.gz` (+ `.sha256` + `MANIFEST.json`) |
-| Cifratura at-rest | SSE R2 (default provider) **+** cifratura client-side obbligata: `age` o `gpg -c` sul file **prima** dell’upload |
-| Accesso | API token Cloudflare **scoped solo a quel bucket** (Object Read/Write); titolare: Founder; **zero** token in vault agent / CI / repo |
-| Pubblico | Bucket **privato**; nessuna custom domain pubblica sul path DR |
-| Retention | Conservare almeno fino a chiusura P0 + **90 giorni**; no lifecycle delete automatico durante P0 |
-| Costo stimato (listino pubblico) | Storage **~$0,015 / GB-mese** → per ≤5 GB ≈ **~$0,08/mese**; Class A write trascurabile per 1–2 oggetti; **egress $0**. Creazione bucket: senza costo fisso oltre storage. *Fonte:* listino R2 / `docs/audit/OMNIA_S3_METER_ECONOMIA.md`. |
-| Attivazione | **Non eseguita** da Cursor. Se bucket assente: firmare anche “creo bucket R2 WEUR `omnia-dr-commercial`”. |
-
-### Opzione A2 — Disco Founder cifrato (zero acquisto, accettabile per P0 immediato)
-
-| Campo | Valore |
-|-------|--------|
-| Path | Es. `~/Secure/omnia-dr/p0-<STAMP>/` su volume **LUKS / FileVault / BitLocker** |
-| Indipendenza | Fuori da Railway, fuori da `mongodb-volume`, fuori dal clone git |
-| Costo | €0 |
-| Limite | SPOF dispositivo Founder; copiare poi su A1 quando bucket pronto |
-
-**Vietato come destinazione:** volume Mongo · filesystem servizio `omnia-api` · `/tmp` non cifrato · `/opt/cursor/artifacts` · workspace git · CI artifacts · chat/PR.
+**L1∧L2∧L3 ≠ L4.**  
+Firma Mode B = accettazione consapevole di una copia **PASS-P0 (L1–L3)** con **gap L4**.
 
 ---
 
-## 2. Autenticazione ed esecuzione (senza segreti in chiaro)
+## 1. Destinazione — preferenza Founder: A1 R2
 
-| Passo | Dettaglio |
-|-------|-----------|
-| Chi | Founder su laptop/workstation controllata |
-| Tool | **MongoDB Database Tools** (`mongodump` / `mongorestore`), versione allineata al server (verificare `db.version()` dopo connect) |
-| Credenziale | `MONGO_URL` letto **solo** da Railway UI → Variables del servizio Mongo/API · esportato in variabile d’ambiente di una shell privata · **mai** stampato, pipe-ato a log, committato, incollato in chat |
-| Rete | TCP Proxy Railway del servizio Mongo **oppure** sessione `mongosh`/`mongodump` via connect Founder; **non** Cloud Agent |
-| DB target | nome logico **`omnia`** (confermare in preflight) |
-| Host origine | `mongodb.railway.internal` (privato) / proxy pubblico se esposto — **non** documentare URI completo |
+### A1 — Cloudflare R2 (preferita)
 
-Placeholder di ambiente (esempio):
+| Campo | Minimo obbligatorio |
+|-------|---------------------|
+| Provider / regione | Cloudflare R2 · **WEUR** |
+| Bucket | `omnia-dr-commercial` — **privato** (no public access, no custom domain DR) |
+| Cifratura | At-rest AES-256 Cloudflare **+** client-side **age/gpg** (sul bucket solo `*.age` / `*.gpg`) |
+| Token | Object Read & Write **scoped solo a quel bucket**; poi preferire Read-only; mai Admin salvo setup lock |
+| Accesso | Solo Founder; mai vault agent / CI / repo |
+| Prefisso | `p0-<YYYY-MM-DD>/` |
+| Retention | No lifecycle delete durante P0; opzionale bucket lock su `p0-` dopo upload verificato |
+| Verifica upload | size remoto = locale ciphertext · download prova · hash ciphertext · decrypt · hash plaintext = `.sha256` |
+| Costo | ~$0,015/GB-mese (≤5 GB ≈ $0,08/mese); egress $0 |
+| Creazione | **Non fatta** da Cursor — inclusa solo se barrata in DEC-1 |
 
-```bash
-export MONGO_URL='mongodb://USER:REDACTED@HOST:PORT/?authSource=admin'  # solo locale, mai echo
-unset HISTFILE
+### A2 — Disco Founder cifrato
+
+Bridge ammesso se A1 non è ancora pronto: stesso dump Mode B su volume LUKS/FileVault, poi copia verso A1. SPOF dispositivo.
+
+---
+
+## 2. Preflight Founder (prima del dump — senza condividere segreti)
+
+### 2.1 UI Railway
+
+Progetto `omnia-api` / `produzione` / servizio `MongoDB` / volume `mongodb-volume`. Aprire URI in Variables **senza** screenshot del valore.
+
+### 2.2 Topologia e versione (mongosh Founder)
+
+```javascript
+db.version()
+db.hello()   // setName presente ⇒ replica set; assente ⇒ standalone
+db.getSiblingDB("omnia").getCollectionNames().length
 ```
 
+Registrare solo: version, topologia, conteggio collection, ora Europe/Rome.  
+**Mode A** solo se `setName` presente. Altrimenti **solo Mode B**.
+
+Dettaglio: gate report §1.
+
 ---
 
-## 3. Coerenza del dump (MongoDB 8 / scritture concorrenti)
+## 3. Consistenza Mode B vs scheduler
 
-Documentazione ufficiale MongoDB Database Tools:
+**Garantisce (exit 0):** dump logico BSON; base L1–L3.  
+**Non garantisce:** point-in-time cross-collection; coerenza tra collection mutate da trash purge (04:15 UTC), orphan GC (04:30), matching, billing, bak app mentre il dump gira.
 
-- **Senza `--oplog`:** se ci sono write durante il dump, la copia **non** è un singolo point-in-time; collection dumpate in momenti diversi possono divergere.
-- **Con `--oplog`:** cattura write durante il dump; restore con `mongorestore --oplogReplay`. Requisiti: membro di **replica set** con oplog; dump **completo** (non si può combinare `--oplog` con `--db` / `--collection`).
-- **Standalone:** `--oplog` **non** applicabile. Alternative coerenti: fermare write (fsyncLock / freeze app) — **non** in scope EXT-001 senza auth separata ad alto impatto — oppure accettare dump **best-effort** + snapshot volume (EXT-002).
+**Senza interrompere servizio/scheduler:** una copia **L4 non è dimostrabile** su standalone.  
+Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** chiude L4.
 
-| Voce | Stato OMNIA commerciale |
-|------|-------------------------|
-| Topologia Mongo (standalone vs replica set) | **NON VERIFICATA** senza accesso |
-| Versione esatta server | **NON VERIFICATA** (client app: motor/pymongo; non implica versione mongod) |
-| Scheduler/app che scrivono durante dump | **PROVATO nel codice** che possono scrivere |
+---
 
-### Modalità operative previste
-
-**Mode B — default sicuro se topologia = standalone (caso tipico plugin Railway mononodo):**
+## 4. Autenticazione ed esecuzione (anti-leak URI)
 
 ```bash
+set +o history
+umask 077
+OUTDIR="$HOME/Secure/omnia-dr/p0-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$OUTDIR" && chmod 700 "$OUTDIR"
+STAMP=$(basename "$OUTDIR" | sed 's/p0-//')
+
+read -s MONGO_URL && export MONGO_URL   # nessun echo
 mongodump --uri="$MONGO_URL" --db=omnia --gzip \
   --archive="$OUTDIR/omnia-commercial-${STAMP}.archive.gz"
+echo $? > "$OUTDIR/mongodump.exit"
+unset MONGO_URL
+set -o history
 ```
 
-- Garanzia: completezza logica delle collection al momento del loro scan; **non** PIT globale.  
-- Limite residuo: inconsistenze cross-collection se write concorrenti (trash purge, matching, ecc.).  
-- Mitigazione: eseguire in fascia oraria a basso traffico; non restart API; documentare `STAMP` inizio/fine.
+Nota: `--uri` può comparire in `ps` per la durata del processo → macchina **single-user** Founder.
 
-**Mode A — solo se preflight dimostra replica set + oplog:**
+Poi: `sha256sum` → `age`/`gpg` → upload **solo ciphertext** su A1 → verifica §1 A1 → `shred -u` plaintext.
+
+Mode A (solo se RS), senza `--db`:
 
 ```bash
-# dump istanza (senza --db) + oplog; poi in restore isolato filtrare ns omnia.*
 mongodump --uri="$MONGO_URL" --gzip --oplog \
   --archive="$OUTDIR/omnia-rs-${STAMP}.archive.gz"
 ```
 
-Se Mode A non è possibile, Mode B resta accettabile per **protezione P0** purché i limiti siano accettati esplicitamente nella firma.
+---
+
+## 5. Criterio PASS-P0 (accettazione Mode B)
+
+1. Preflight §2 compilato  
+2. Preferire fascia fuori trash/orphan  
+3. mongodump exit 0 · size > 0  
+4. SHA-256 plaintext  
+5. `mongorestore --dryRun` OK  
+6. Collection count coerente con preflight  
+7. Ciphertext su A1 (o A2) verificato post-transfer  
+8. Plaintext locale eliminato in modo sicuro  
+9. MANIFEST senza segreti  
+
+**PASS-L4:** non incluso — richiede Mode A + EXT-003, oppure EXT-002, oppure freeze (EXT-001C, alto rischio).
 
 ---
 
-## 4. Procedura operativa (post-firma)
+## 6. Abort
 
-### 4.A Preflight Founder
-
-1. UI: Mongo Online · volume `mongodb-volume` · DB `omnia`.  
-2. Spazio libero volume (cap 5 GB).  
-3. Destinazione A1 o A2 pronta (directory cifrata o bucket + credenziali scoped).  
-4. `mongodump --version` installato.  
-5. Annotare ora inizio (Europe/Rome).  
-6. **Nessun** restart `omnia-api`.
-
-### 4.B Dump (placeholder)
-
-```bash
-STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-OUTDIR="$HOME/Secure/omnia-dr/p0-${STAMP}"   # A2; oppure staging dir locale prima di upload A1
-mkdir -p "$OUTDIR"
-chmod 700 "$OUTDIR"
-umask 077
-
-# Mode B (default se non RS):
-mongodump --uri="$MONGO_URL" --db=omnia --gzip \
-  --archive="$OUTDIR/omnia-commercial-${STAMP}.archive.gz"
-echo $? > "$OUTDIR/mongodump.exit"
-
-sha256sum "$OUTDIR/omnia-commercial-${STAMP}.archive.gz" \
-  | tee "$OUTDIR/omnia-commercial-${STAMP}.sha256"
-
-# MANIFEST senza URI/password
-python3 - <<'PY' > "$OUTDIR/MANIFEST.json"
-import json, time
-print(json.dumps({
-  "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-  "db_name": "omnia",
-  "method": "mongodump_archive_gzip",
-  "consistency_mode": "B_db_scoped_no_oplog",
-  "source_service": "MongoDB",
-  "source_volume": "mongodb-volume",
-  "destination_class": "A2_founder_disk_or_A1_r2",
-  "operator": "FOUNDER",
-  "note": "No URI/secrets in this file",
-}, indent=2))
-PY
-
-# Cifratura client-side (obbligatoria prima di lasciare il disco/session)
-age -r "$AGE_RECIPIENT" \
-  -o "$OUTDIR/omnia-commercial-${STAMP}.archive.gz.age" \
-  "$OUTDIR/omnia-commercial-${STAMP}.archive.gz"
-# oppure: gpg -c ...
-
-# Upload A1 (se firmato) — credenziali R2 solo env locali
-# aws s3 cp ... --endpoint-url https://<ACCOUNTID>.r2.cloudflarestorage.com
-# poi shred del plaintext locale se copia remota verificata
-
-unset MONGO_URL
-```
-
-### 4.C Verifica sul file (senza restore prod)
-
-```bash
-sha256sum -c "$OUTDIR/omnia-commercial-${STAMP}.sha256"
-mongorestore --gzip --archive="$OUTDIR/omnia-commercial-${STAMP}.archive.gz" --dryRun
-# Annotare: exit 0 dry-run ≠ PASS completo; serve anche drill restore isolato (EXT-003).
-```
-
-### 4.D Restore di prova
-
-**Solo** ambiente isolato (dogfood/Mongo locale) · **seconda autorizzazione EXT-003** · mai primo test su commerciale.
+Ctrl+C sicuro sul DB. Archive incompleto → non upload → shred. `unset MONGO_URL`.
 
 ---
 
-## 5. Abort sicuro e file temporanei
+## 7. Alternative (non eseguite)
 
-1. `Ctrl+C` / kill di `mongodump` → DB commerciale **non** alterato dal tool.  
-2. Se `mongodump.exit ≠ 0` o archive assente/troncato: **non** caricare su R2; `shred -u` (o `rm -P`) di archive incompleti sotto `$OUTDIR`.  
-3. Non lasciare plaintext in `~/Downloads`, Desktop, `/tmp`, workspace git.  
-4. Dopo upload A1 verificato (size + checksum remoto): eliminare plaintext locale; tenere ciphertext + `.sha256` + `MANIFEST.json`.  
-5. `unset MONGO_URL` · chiudere shell · non salvare URI in `.bashrc`.
-
----
-
-## 6. Anti-leak (repo / log / CI / artifact)
-
-| Controllo | Misura |
-|-----------|--------|
-| Git | Path dump fuori dal clone; `.gitignore` include `*.archive.gz`, `*.archive.gz.age`, `omnia-dr/` |
-| CI | Nessun job che legga `MONGO_URL` commerciale o path DR |
-| Cursor artifacts | Vietato copiare dump sotto `/opt/cursor/artifacts` |
-| PR/chat | Vietato allegare archive o URI |
-| Vault agent | Nessun token R2 DR; nessun `MONGO_URL` commerciale per agent |
-| Bak app JSONL | **Non** è questo dump; non confondere |
+| ID | Cosa | L4? | Impatto |
+|----|------|-----|---------|
+| Mode A | `--oplog` se RS | Candidata | Basso |
+| EXT-002 | Snapshot Railway | Dipende | Basso–medio |
+| EXT-001C | fsyncLock / stop job | Più vicina | **Alto** — non pre-copia |
 
 ---
 
-## 7. Distinzione bak app vs dump completo
+## 8. Decisione esatta (barrare una)
 
-| | Backup applicativo (`backup_scope` / `BACKUP_ROOT`) | EXT-001 `mongodump` |
-|--|------------------------------------------------------|---------------------|
-| Formato | JSONL (+ media) | archive BSON gzip |
-| Scope | Subset `BACKUP_COLLECTIONS` (+ DR_CRITICAL esteso in codice) | **Tutte** le collection di `omnia` |
-| Indici/system | Non equivalenti a mongodump | Metadati collection nel dump |
-| Sostituibilità | **No** | Primario per P0 |
+**□ DEC-1 — Firmo Mode B + A1 (PASS-P0, gap L4 consapevole)**  
+Autorizzo creazione bucket R2 WEUR `omnia-dr-commercial` privato, token scoped, upload solo ciphertext, dump Mode B da Founder, senza restore/restart/merge.
 
----
+**□ DEC-2 — Solo preflight topologia/versione ora**  
+Eseguo §2; se RS firmo Mode A; se standalone → DEC-1 o DEC-3.
 
-## 8. Impatto / durata / costo
+**□ DEC-3 — Voglio L4 prima di fidarmi del dump**  
+Non tratto Mode B come copia di fiducia piena; valuto EXT-002 / Mode A.
 
-| Voce | Stima |
-|------|-------|
-| Impatto DB | Lettura sostenuta; possibile latenza — fascia low-traffic |
-| Durata | NON MISURATA (ordine: minuti–decine di minuti se DB ≪ 5 GB) |
-| Spazio | ≤ footprint compresso; volume max 5 GB |
-| Costo A1 | ~$0,08/mese storage tipico P0; A2 = €0 |
-| Abort | Vedi §5 |
+**□ DEC-4 — Non firmare**  
+Freeze invariato.
+
+Firma / data (Europe/Rome): ________
 
 ---
 
-## 9. Testo di approvazione (firma Founder)
+## 9. Stop Cursor
 
-Compilare le opzioni:
-
-> **Approvo EXT-001 v2** per eseguire `mongodump` del DB commerciale `omnia` (servizio MongoDB / volume `mongodb-volume`) **senza** restore su produzione, **senza** restart/redeploy/rollback di `omnia-api`, secondo `docs/ops/FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md`.  
-> Destinazione: **[ ] A1 R2 `omnia-dr-commercial` WEUR** (incluso: **[ ] creo bucket se assente**) **[ ] A2 disco Founder cifrato**.  
-> Coerenza: accetto **Mode B** (no PIT se standalone) finché un preflight non dimostra replica set per Mode A.  
-> Esecutore: Founder (non Cloud Agent).  
-> Data (Europe/Rome): ________  Firma: ________
-
----
-
-## 10. Stop Cursor fino a nuova auth post-firma
-
-Nessun `mongodump` · nessun accesso Mongo commerciale · nessun snapshot · nessuna attivazione bucket senza riga A1 firmata · nessun merge/deploy commerciale.
+Nessun mongodump · nessun Mongo commerciale · nessun bucket/token creato da agent · nessun snapshot/restore/deploy/restart/rollback/merge.
