@@ -8,6 +8,8 @@
 | EXT-001 | 2026-11-30 | Dump commerciale (v2.1) | Commerciale Mongo | DB `omnia` | L4 gap se Mode B | A1 R2 TBD | **NON FIRMATA** — dump vietato | No | — |
 | EXT-001-DEC2 | 2026-11-30 | Preflight topologia/versione Mongo (solo Founder) | Commerciale console RO | Metadati non sensibili | Basso | €0 | **AUTORIZZATA** | **PASS** Founder | standalone 8.0.38; 57 coll.; Mode A N/A |
 | EXT-DR-PLAN | 2026-11-30 | Piano DR definitivo (solo docs) | Repo | — | Nullo | €0 | N/A (docs) | Docs only | `OMNIA-DR-FINAL-ARCHITECTURE-AND-EXECUTION-PLAN.md` |
+| EXT-DR-COMPLETE | 2026-11-30 | DR complete recovery + GTM readiness (docs) | Repo | — | Nullo | €0 | N/A (docs) | Docs only | `OMNIA-DR-COMPLETE-RECOVERY-AND-GTM-READINESS.md` |
+| AUTH-NAMES-57 | 2026-11-30 | Solo `getCollectionNames` (Founder) | Console Mongo RO | Solo nomi | Nullo | €0 | **Da eseguire Founder** | No | Chiude gap 6 collection |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
 | EXT-003 | — | Restore drill isolato da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-EXT-001 | No | — |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |

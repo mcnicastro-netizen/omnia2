@@ -117,3 +117,17 @@ db_omnia_exists: yes
 collection_count_omnia: 57
 notes_non_secret: mongosh 2.14.2; connect 127.0.0.1:27017 in-container; read-only
 ```
+
+---
+
+## 8. AUTH-NAMES-57 — solo nomi (nessun dato)
+
+Nella stessa console mongosh (come DEC-2):
+
+```javascript
+db.getSiblingDB("omnia").getCollectionNames().sort().forEach(c => print(c))
+print("COUNT=" + db.getSiblingDB("omnia").getCollectionNames().length)
+```
+
+Incollare in chat **solo** l’elenco nomi + `COUNT=…`.  
+Non stampare documenti, URI, password. Non eseguire dump.

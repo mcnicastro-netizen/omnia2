@@ -27,7 +27,8 @@
 - **DEC-2 PASS (2026-11-30):** mongod **8.0.38** · topologia **standalone** (`setName` assente) · DB `omnia` · **57** collection. Mode A (`--oplog`) **non** disponibile senza cambio topologia.  
 - Bak app codice: **51** collection in `BACKUP_COLLECTIONS` < 57 → JSONL **non** completo.  
 - Direzione DR: strategia **D ibrida** (dump B off-box + snapshot C + restore drill) — **raccomandata / non certificata** (`docs/reports/DEC2-DR-STRATEGY-DECISION-2026-11-30.md`).  
-- Piano definitivo (consistenza L1–L4, costi, sequenza EXT-001/002/003): `docs/reports/OMNIA-DR-FINAL-ARCHITECTURE-AND-EXECUTION-PLAN.md` — verdetto attuale: backup completo **FAIL** · restore **NON DIMOSTRATO**.
+- Piano definitivo (consistenza L1–L4, costi, sequenza EXT-001/002/003): `docs/reports/OMNIA-DR-FINAL-ARCHITECTURE-AND-EXECUTION-PLAN.md` — verdetto: backup completo **FAIL** · restore **NON DIMOSTRATO**.  
+- Recuperabilità servizio + media + anti-wipe + runbook: `docs/reports/OMNIA-DR-COMPLETE-RECOVERY-AND-GTM-READINESS.md` — snapshot Railway **non** isolabile in prod; dump off-box prioritario; media fuori dal solo `mongodump`.
 
 ---
 
