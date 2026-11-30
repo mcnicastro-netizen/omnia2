@@ -1,8 +1,9 @@
 # RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
-**Stato:** IN ATTESA — ultimo gate tecnico completato; **esecuzione non autorizzata**  
-**Versione:** 2.1 (2026-11-30 Europe/Rome)  
-**Esecutore dump:** **Founder** — non Cloud Agent  
+**Stato:** Dump **NON firmato**. Founder ha scelto **DEC-2** (solo preflight topologia/versione).  
+**Versione:** 2.1 + DEC-2 (2026-11-30 Europe/Rome)  
+**Esecutore dump (futuro):** **Founder** — non Cloud Agent  
+**Preflight DEC-2:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
 **SoT gate:** `docs/reports/EXT001-FINAL-GATE-BEFORE-SIGN-2026-11-30.md`
 
 ---
@@ -137,21 +138,18 @@ Ctrl+C sicuro sul DB. Archive incompleto → non upload → shred. `unset MONGO_
 
 ---
 
-## 8. Decisione esatta (barrare una)
+## 8. Decisioni
 
-**□ DEC-1 — Firmo Mode B + A1 (PASS-P0, gap L4 consapevole)**  
-Autorizzo creazione bucket R2 WEUR `omnia-dr-commercial` privato, token scoped, upload solo ciphertext, dump Mode B da Founder, senza restore/restart/merge.
+| ID | Stato Founder 2026-11-30 |
+|----|--------------------------|
+| DEC-1 Mode B+A1 | Non scelta |
+| **DEC-2 preflight only** | **SCELTA — in esecuzione Founder** |
+| DEC-3 L4-first | In valutazione dopo esito DEC-2 |
+| DEC-4 freeze totale | Non scelta (DEC-2 è un passo controllato) |
 
-**□ DEC-2 — Solo preflight topologia/versione ora**  
-Eseguo §2; se RS firmo Mode A; se standalone → DEC-1 o DEC-3.
+**EXT-001C (fsyncLock / stop scheduler):** non autorizzata; eventuale auth separata solo dopo valutazione dedicata.
 
-**□ DEC-3 — Voglio L4 prima di fidarmi del dump**  
-Non tratto Mode B come copia di fiducia piena; valuto EXT-002 / Mode A.
-
-**□ DEC-4 — Non firmare**  
-Freeze invariato.
-
-Firma / data (Europe/Rome): ________
+Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · **STOP** · serve nuova firma esplicita per qualsiasi dump.
 
 ---
 
