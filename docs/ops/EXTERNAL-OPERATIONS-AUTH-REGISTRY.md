@@ -11,6 +11,7 @@
 | EXT-DR-COMPLETE | 2026-11-30 | DR complete recovery + GTM readiness (docs) | Repo | — | Nullo | €0 | N/A (docs) | Docs only | `OMNIA-DR-COMPLETE-RECOVERY-AND-GTM-READINESS.md` |
 | AUTH-NAMES-57 | 2026-11-30 | Solo `getCollectionNames` (Founder) | Console Mongo RO | Solo nomi | Nullo | €0 | **AUTORIZZATA** | **PASS** | 57 nomi; diff 36/21/15 vs bak JSONL |
 | EXT-001-CHECK | 2026-11-30 | Pre-exec final check (docs only) | Repo | — | Nullo | €0 | N/A | Docs | PASS-P0 accettabile; L4 no; dump non eseguito |
+| EXT-001-OPS3 | 2026-11-30 | Chiusura ops: media/spazio/wipe locale (docs) | Repo | — | Nullo | €0 | N/A | Docs | §4.1–4.3 FOUNDER-AUTH; ancora non firmato/eseguito |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
 | EXT-003 | — | Restore drill isolato da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-EXT-001 | No | — |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |

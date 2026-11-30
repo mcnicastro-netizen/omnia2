@@ -50,7 +50,20 @@ Post-dump (senza dati in chiaro in chat): confrontare elenco ns nell’archive (
 | Anti-leak URI | `set +o history` · `read -s` · macchina single-user | `ps` può mostrare `--uri` durante dump |
 | Esecutore | Founder | Non Cloud Agent |
 
-**Gap eseguibilità:** (1) bucket A1 assente finché non firmato; (2) size media NON MISURATA; (3) path media commerciale **NON VERIFICATO** live in questo ciclo (docs dicono `/app/.media`).
+**Gap eseguibilità chiusi in docs (2026-11-30 follow-up Founder):** metodi concreti in `FOUNDER-AUTH-REQUEST-…` §4.1 media · §4.2 spazio misurato · §4.3 cancellazione senza affidarsi a `shred` su SSD.  
+**Ancora aperti fino a esecuzione Founder:** misure numeriche `du`/`df`/`db.stats`; creazione bucket A1.
+
+---
+
+## 2.bis Chiusura punti operativi (richiesta Founder)
+
+| Punto | Chiusura documentale |
+|-------|----------------------|
+| Media | Tar/gzip **read-only** da albero `LOCAL_STORAGE_ROOT` (tip. `/app/.media`); no write sul live tree; verify `gzip -t` + count file + SHA; age come dump |
+| Spazio | 5 GB = **cap volume Mongo**, non need operativo; preflight `dataSize`/`storageSize` + `du` media + `df` OUTDIR; STOP se libero &lt; need+30% |
+| Cancellazione | Primario = OUTDIR su disco **già cifrato**; post-upload `rm` plaintext; `shred` solo best-effort documentato come **non** garanzia su SSD |
+
+**Restano veri:** L1–L3 ≠ L4; EXT-003 necessario per recuperabilità dimostrata.
 
 ---
 

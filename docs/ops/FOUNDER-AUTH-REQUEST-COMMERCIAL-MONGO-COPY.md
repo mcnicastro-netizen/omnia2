@@ -98,7 +98,7 @@ set -o history
 
 Nota: `--uri` può comparire in `ps` per la durata del processo → macchina **single-user** Founder.
 
-Poi: `sha256sum` → `age`/`gpg` → upload **solo ciphertext** su A1 → verifica §1 A1 → `shred -u` plaintext.
+Poi: media §4.1 → `sha256sum` → `age`/`gpg` → upload **solo ciphertext** → verifica → eliminazione plaintext §4.3.
 
 Mode A (solo se RS), senza `--db`:
 
@@ -107,19 +107,86 @@ mongodump --uri="$MONGO_URL" --gzip --oplog \
   --archive="$OUTDIR/omnia-rs-${STAMP}.archive.gz"
 ```
 
+### 4.1 Media (`LOCAL_STORAGE_ROOT` / tip. `/app/.media`) — metodo concreto
+
+**Obiettivo:** copia **read-only** dell’albero media (foto/documenti) correlato ai path Mongo, **senza** smontare volumi, senza restart, senza scrivere nel tree live.
+
+| Passo | Azione |
+|-------|--------|
+| 1. Conferma path | Su servizio `omnia-api` (UI Variables): `LOCAL_STORAGE_ROOT` o default mount `/app/.media` (`RAILWAY_DEPLOY.md`). Annotare path **senza** stampare altri secret. |
+| 2. Accesso lettura | Founder: shell/SFTP/`railway volume browse` **solo lettura** sul volume media dell’API (non Cloud Agent). **Non** `chmod`/`rm` sul live tree. |
+| 3. Misura | `du -sb "$MEDIA_SRC"` → annotare byte (Europe/Rome). |
+| 4. Copia | Da host Founder (dopo pull read-only) **oppure** tar in streaming verso macchina Founder: |
+
+```bash
+# Esempio su macchina Founder, MEDIA_SRC = albero già letto in locale staging dir
+# oppure: ssh/sftp read-only → directory locale, poi:
+MEDIA_SRC="/path/to/copied/.media"   # mai path di produzione montato in scrittura
+tar -C "$(dirname "$MEDIA_SRC")" \
+  --warning=no-file-changed \
+  -cf - "$(basename "$MEDIA_SRC")" \
+  | gzip -1 > "$OUTDIR/media-commercial-${STAMP}.tar.gz"
+```
+
+**Interferenza app:** solo letture filesystem; file aperti in upload possono risultare tronchi (best-effort, analogo Mode B). Non usare `fsync` lock; non fermare scheduler.
+
+| 5. Verifica | `gzip -t` · `tar -tzf … \| wc -l` · confrontare conteggio file vs `find "$MEDIA_SRC" -type f \| wc -l` (tolleranza documentata se file cambiati mid-copy) · `sha256sum` dell’archive media |
+| 6. Cifratura | `age`/`gpg` su `media-commercial-*.tar.gz` come per il dump |
+| 7. MANIFEST | Aggiungere `media_bytes`, `media_file_count`, `media_sha256`, `media_consistency: best_effort_read_only` |
+
+**Alternativa (auth separata):** snapshot volume media Railway — stessa limitazione same-env di EXT-002; non sostituisce copia off-box.
+
+### 4.2 Spazio — misurazione obbligatoria (i 5 GB non bastano come cifra operativa)
+
+Il **5 GB** è la **capacità massima** nota del volume Mongo (`mongodb-volume`), **non** la size del dump né lo spazio libero su `$OUTDIR`.
+
+**Prima di firmare/eseguire, Founder misura e annota:**
+
+```bash
+# A) Size logica DB (mongosh read-only, già usato in DEC-2) — solo numeri:
+#    db.getSiblingDB("omnia").stats().dataSize
+#    db.getSiblingDB("omnia").stats().storageSize
+# B) Media: du -sb "$MEDIA_SRC"
+# C) Spazio libero destinazione locale:
+df -B1 "$OUTDIR"
+```
+
+**Stima fabbisogno locale (ordine di grandezza):**
+
+`need ≈ dump_gz_stimato + media_tar_gz + max(dump_gz, media_tar_gz)  # per copia age temporanea`  
+`dump_gz_stimato` tipicamente **&lt;** `storageSize` (compressione); usare **margin ≥ 30%**.  
+
+**STOP pre-dump se** `df` libero &lt; `need`.  
+Valori reali: **NON MISURATI** da Cursor in questo ciclo — vanno riempiti dal Founder nel MANIFEST.
+
+### 4.3 File temporanei e cancellazione locale
+
+`shred -u` **non** è garanzia su SSD, storage cloud, APFS/NTFS CoW o dischi gestiti (wear-leveling / copie shadow).
+
+| Misura | Dettaglio |
+|--------|-----------|
+| Primaria | `$OUTDIR` **solo** su volume già cifrato (FileVault / LUKS / BitLocker). Plaintext a riposo = cifrato dal FS. |
+| Durante | `umask 077` · directory `700` · niente Desktop/Downloads/`/tmp` world-readable |
+| Dopo verify remoto | Eliminare plaintext: `rm -f` dump/media gz **dopo** che `.age` è verificato off-box; opzionale overwrite best-effort (`shred -n 1` o `rm -P` su macOS) **documentando il limite SSD** |
+| Residuo | Tenere in chiaro **solo** `.sha256` + `MANIFEST.json` (no URI); ciphertext `.age` |
+| Se A2 only | Stesso disco cifrato; non lasciare plaintext dopo age |
+| Compromissione disco | Mitigazione = cifratura volume + passphrase age offline, non shred |
+
+Abort incompleto: cancellare archive parziali con `rm`; non upload; plaintext trattato come sopra.
+
 ---
 
 ## 5. Criterio PASS-P0 (accettazione Mode B)
 
-1. Preflight §2 compilato  
+1. Preflight §2 + misure spazio §4.2 compilate (`df` ≥ need)  
 2. Preferire fascia fuori trash/orphan  
 3. mongodump exit 0 · size > 0  
-4. SHA-256 plaintext  
-5. `mongorestore --dryRun` OK  
-6. Collection count coerente con preflight  
+4. Media §4.1: tar.gz + conteggio file + SHA (best-effort)  
+5. SHA-256 dump + media  
+6. `mongorestore --dryRun` OK · 57 nomi  
 7. Ciphertext su A1 (o A2) verificato post-transfer  
-8. Plaintext locale eliminato in modo sicuro  
-9. MANIFEST senza segreti  
+8. Plaintext rimosso secondo §4.3 (volume cifrato = controllo primario)  
+9. MANIFEST senza segreti · gap L4 dichiarato  
 
 **PASS-L4:** non incluso — richiede Mode A + EXT-003, oppure EXT-002, oppure freeze (EXT-001C, alto rischio).
 
