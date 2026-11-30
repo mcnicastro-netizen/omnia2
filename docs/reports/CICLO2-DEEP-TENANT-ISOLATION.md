@@ -136,7 +136,6 @@ Test FE automatizzato dedicato: **non presente** (nessun harness MembersPage); v
 | P1 | Redeploy **solo staging** tip Ciclo 2 (post-P1) + smoke HTTP RBAC/sospensione/sessioni + A/B autenticato |
 | P1 | Documenti/fascicolo download + chat attachment deep (prossimo perimetro; getter chat già 404) |
 | P2 | FE test automatizzati MembersPage |
-| P2 | FE test automatizzati MembersPage |
 | — | Multi-membership parallele | **non introdotte** (B01) |
 
 ---
