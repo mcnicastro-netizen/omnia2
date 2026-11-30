@@ -16,6 +16,22 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+_FORBIDDEN_DETAIL_KEYS = frozenset(
+    {
+        "actor_user_id",
+        "actor_role",
+        "target_user_id",
+        "organization_id",
+        "event",
+        "id",
+        "created_at",
+        "password",
+        "token",
+        "secret",
+    }
+)
+
+
 async def record_security_event(
     db,
     *,
@@ -26,16 +42,28 @@ async def record_security_event(
     organization_id: Optional[str] = None,
     detail: Optional[dict[str, Any]] = None,
 ) -> None:
-    """Best-effort append; failures must not break the primary mutation."""
+    """Best-effort append; failures must not break the primary mutation.
+
+    Actor/target/org are taken only from trusted keyword args — never from
+    ``detail`` — so callers cannot forge identity via nested payload keys.
+    """
+    safe_detail: dict[str, Any] = {}
+    for k, v in (detail or {}).items():
+        if k in _FORBIDDEN_DETAIL_KEYS:
+            continue
+        if isinstance(k, str) and k.lower() in _FORBIDDEN_DETAIL_KEYS:
+            continue
+        safe_detail[k] = v
     doc = {
         "id": str(uuid4()),
-        "event": event,
+        "event": str(event or "unknown")[:120],
         "actor_user_id": actor_user_id,
         "actor_role": actor_role,
         "target_user_id": target_user_id,
         "organization_id": organization_id,
-        "detail": detail or {},
+        "detail": safe_detail,
         "created_at": _now(),
+        "source": "server",
     }
     try:
         await db.security_events.insert_one(doc)

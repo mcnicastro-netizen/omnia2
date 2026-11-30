@@ -152,6 +152,8 @@ def test_get_current_user_prefers_membership_operational_role():
         user = _run(dep.get_current_user(fake_request))
     assert user["role"] == "agent"
     assert user.get("role_source") == "membership"
+    assert user.get("agency_ids") == ["ag1"]
+    assert user.get("active_agency_id") == "ag1"
 
 
 def test_get_current_user_super_admin_ignores_membership_overlay():

@@ -64,8 +64,18 @@ async def get_current_user(request: Request) -> dict:
                     detail="membership_suspended",
                 )
         op_role = (membership or {}).get("operational_role")
-        if op_role:
-            user = {**user, "role": op_role, "role_source": "membership"}
+        if op_role and membership:
+            # B01 — request-scoped bind: one org at a time. Stale multi agency_ids
+            # must not widen tenant context or enable cross-org CRM.
+            org_id = membership.get("organization_id")
+            user = {
+                **user,
+                "role": op_role,
+                "role_source": "membership",
+                "active_agency_id": org_id,
+                "agency_ids": [org_id] if org_id else [],
+                "membership_id": membership.get("id"),
+            }
         else:
             user = {**user, "role_source": "users.role"}
 
