@@ -57,7 +57,8 @@ Verificare che esista volume dedicato o destinazione esterna. **Stato commercial
 
 ## 4. Procedura backup completa (target)
 
-1. **Primario:** `mongodump` compresso off-box + SHA-256 (vedi `FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md`).  
+1. **Primario:** `mongodump` compresso off-box + SHA-256 (vedi `FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md` **v2** — destinazione R2 WEUR o disco Founder; Mode B non-PIT se standalone).  
+   Pre-firma: `docs/reports/EXT001-PRE-SIGN-VERIFICATION-2026-11-30.md`.  
 2. **Secondario:** backup plugin Railway con schedule ≤ 24h (richiede auth Founder).  
 3. **Terziario:** bak applicativo su storage persistente + retention.  
 4. Alert se ultimo backup > RPO.  
