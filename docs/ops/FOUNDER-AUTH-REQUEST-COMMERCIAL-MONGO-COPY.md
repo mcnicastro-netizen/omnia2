@@ -1,10 +1,11 @@
 # RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
-**Stato:** Dump **NON firmato** · DEC-2 PASS · AUTH-NAMES-57 PASS · pre-exec check pronto.  
+**Stato:** Dump **AUTORIZZATO** (Founder→Cursor, 2026-11-30) ma **NON ESEGUITO** — **STOP-PREFLIGHT** (A1/A2/URI commerciale/media/misure).  
 **Versione:** 2.1 + AUTH-NAMES-57 (2026-11-30 Europe/Rome)  
-**Esecutore dump (futuro):** **Founder** — non Cloud Agent  
+**Esecutore (SoT originale):** **Founder** — non Cloud Agent · **mandato override** Cursor ricevuto, bloccato da preflight  
 **Preflight:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
 **Ultimo check:** `docs/reports/EXT001-PRE-EXECUTION-FINAL-CHECK-2026-11-30.md`  
+**Stop exec:** `docs/reports/EXT001-EXECUTION-STOP-PREFLIGHT-2026-11-30.md`  
 **Verdetto check:** protezione iniziale **accettabile (PASS-P0)** · DR/L4 **non** certificato  
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude) **+** archivio media separato da `LOCAL_STORAGE_ROOT`.
