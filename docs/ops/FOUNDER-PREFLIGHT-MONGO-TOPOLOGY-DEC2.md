@@ -83,11 +83,15 @@ Segreti (password, URI, token, valori env): **non** registrati in questo documen
 
 ## 6. Decisioni DR ancora necessarie (Founder)
 
-1. Accettare protezione immediata **Mode B / PASS-P0 (L1–L3)** verso A1 R2? (EXT-001)  
-2. Autorizzare valutazione/esecuzione **EXT-002** snapshot Railway come secondo strato?  
-3. Aprire mandato separato per **conversione RS** (strada verso Mode A) — non ora senza analisi impatto?  
-4. Programmare **EXT-003** restore isolato prima di dichiarare L4?  
-5. **Non** autorizzare EXT-001C (fsyncLock/stop scheduler) senza valutazione dedicata.  
+0. **AUTH-NAMES-57 (prossimo passo):** §8 — solo nomi collection.  
+1. EXT-001 Mode B + **media** off-box (PASS-P0).  
+2. EXT-002a schedule snapshot (**senza** restore commerciale).  
+3. EXT-002b PoC restore snapshot su **staging** prima di EXT-002c prod.  
+4. EXT-003 restore dump isolato.  
+5. Mandato RS (L4) — non cutover diretto.  
+6. EXT-001C solo con paper impatto.  
+
+SoT: `docs/reports/OMNIA-DR-COMPLETE-RECOVERY-AND-GTM-READINESS.md`.  
 
 ---
 
