@@ -13,6 +13,28 @@ if [[ "${OMNIA_ENV:-}" == "dogfood" ]]; then
   exit 99
 fi
 
+# Post-incidente 2026-11-30 — questo script è LEGACY e pericoloso:
+# il vault RAILWAY_PROJECT_ID commerciale ha causato un railway up accidentale.
+# Preferire: bash scripts/railway-safe-deploy-staging.sh
+# Deploy commerciale: solo con OMNIA_ALLOW_COMMERCIAL_DEPLOY=1 esplicito (Founder).
+STAGING_PROJECT_ID_PIN="23ad930c-5061-4d8a-924c-30796f6d80d2"
+# Mai procedere a link/up senza flag esplicito (incidente 2026-11-30).
+if [[ "${OMNIA_ALLOW_COMMERCIAL_DEPLOY:-}" == "1" ]]; then
+  echo "WARN: OMNIA_ALLOW_COMMERCIAL_DEPLOY=1 — percorso commerciale deliberato (Founder)."
+elif [[ "${OMNIA_ALLOW_STAGING_DEPLOY:-}" == "1" ]]; then
+  if [[ "${RAILWAY_PROJECT_ID:-}" != "$STAGING_PROJECT_ID_PIN" ]]; then
+    echo "BLOCKED: OMNIA_ALLOW_STAGING_DEPLOY=1 ma RAILWAY_PROJECT_ID≠staging pin."
+    echo "Usare: bash scripts/railway-safe-deploy-staging.sh"
+    exit 42
+  fi
+  echo "WARN: legacy railway-deploy verso staging — preferire railway-safe-deploy-staging.sh"
+else
+  echo "BLOCKED: railway-deploy.sh richiede OMNIA_ALLOW_STAGING_DEPLOY=1 (solo pin staging)"
+  echo "  oppure OMNIA_ALLOW_COMMERCIAL_DEPLOY=1 (Founder, post-G1)."
+  echo "Per staging: bash scripts/railway-safe-deploy-staging.sh"
+  exit 42
+fi
+
 echo "=== railway-deploy ==="
 bash "$ROOT/scripts/railway-prep-check.sh"
 
