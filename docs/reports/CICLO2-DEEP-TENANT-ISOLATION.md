@@ -25,6 +25,7 @@ Verificare e rafforzare l’isolamento multi-tenant su backend/CRM, integrando i
 | PR #249 | **OPEN** · head `49e38c38718d98e94bd09f9866ea4fc6c9aac217` · base `main` · CI SUCCESS · MERGEABLE — **non alterata / non mergiata** |
 | Ancestry #249 vs `main` | `main` **is ancestor** of #249 (`c342fb0` = merge-base) |
 | Branch Ciclo 2 | creato da tip #249 `49e38c3` (include RBAC 1B senza push su branch #249) |
+| Tip PR #250 | `162b4e3263590109337757540497e0385c682f42` (P1 fail-closed MLS/draft/video) |
 
 ### Staging vs `main` vs vault URL
 
