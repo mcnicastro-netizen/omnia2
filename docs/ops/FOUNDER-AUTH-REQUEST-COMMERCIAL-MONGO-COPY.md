@@ -1,10 +1,13 @@
 # RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
-**Stato:** Dump **NON firmato**. Founder ha scelto **DEC-2** (solo preflight topologia/versione).  
-**Versione:** 2.1 + DEC-2 (2026-11-30 Europe/Rome)  
+**Stato:** Dump **NON firmato** · DEC-2 PASS · AUTH-NAMES-57 PASS · pre-exec check pronto.  
+**Versione:** 2.1 + AUTH-NAMES-57 (2026-11-30 Europe/Rome)  
 **Esecutore dump (futuro):** **Founder** — non Cloud Agent  
-**Preflight DEC-2:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
-**SoT gate:** `docs/reports/EXT001-FINAL-GATE-BEFORE-SIGN-2026-11-30.md`
+**Preflight:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
+**Ultimo check:** `docs/reports/EXT001-PRE-EXECUTION-FINAL-CHECK-2026-11-30.md`  
+**Verdetto check:** protezione iniziale **accettabile (PASS-P0)** · DR/L4 **non** certificato  
+
+**Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude) **+** archivio media separato da `LOCAL_STORAGE_ROOT`.
 
 ---
 
