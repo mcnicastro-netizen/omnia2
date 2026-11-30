@@ -97,9 +97,10 @@ Test FE automatizzato dedicato: **non presente** (nessun harness MembersPage); v
 |------|--------|
 | Host usato per lettura | Railway staging `…85845f42…` |
 | Host commerciale vault | **solo lettura OpenAPI** — no mutazioni |
-| Redeploy staging Ciclo 2 | da eseguire **solo** su progetto `omnia-api-staging` (`23ad930c…`) dopo push |
-| Smoke RBAC HTTP staging | **non verificato** finché endpoint 1B/2 non sono sul deploy staging |
-| Isolamento A/B HTTP staging | riusa evidenze W3 dual-tenant + unit inject; deep seed staging Ciclo 2 = **pending post-redeploy corretto** |
+| Redeploy staging Ciclo 2 | **eseguito** su `omnia-api-staging` · deploy `d22253a3-90a0-4d21-97c8-9fa3699cf7e6` · instance `1583f4cbae08:2` |
+| Smoke RBAC HTTP staging | OpenAPI role/suspend **PASS** · unauth 401 su role/suspend/clients/properties/active-agency **PASS** (6/6) · seed Mongo autenticato A/B **NOT VERIFIED** (CLI variables Mongo non disponibili in sessione) |
+| Isolamento A/B HTTP staging | unit inject + bind B01 **PASS**; HTTP autenticato cross-tenant **NOT VERIFIED** in questo ciclo |
+| Incident commerciale | OpenAPI su `api.omniarealestateecosystem.it` ha iniziato a mostrare `wipe_crm=false` + role endpoints dopo `railway up` errato — **P0 Founder**: verificare/ripristinare deploy progetto `omnia-api` |
 
 ---
 
