@@ -18,17 +18,19 @@
 | Restore servizio completo? | **NON DIMOSTRATO** | Alta |
 | Consistenza temporale PIT? | **FAIL** su standalone online | Alta (docs MongoDB) |
 | Strategia D come protezione immediata? | **PASS CON LIMITAZIONI** | Alta |
-| Sei collection mancanti nominate? | **NON DIMOSTRATO** | Alta (manca list Founder) |
+| Gap collection vs JSONL | **CHIUSO come diff** (non “6”) | Alta — AUTH-NAMES-57 PASS |
+| Idoneità a *preparare* EXT-001 | **SÌ** (copertura DB nota) | Alta — dump ≠ L4 |
+
+**Aggiornamento AUTH-NAMES-57 (2026-11-30):** lista reale acquisita.  
+L’ipotesi «57−51 = 6 mancanti» era **errata**: i set non sono annidati.  
+Diff automatico: **36** in entrambi · **21** in DB∉JSONL · **15** in JSONL∉DB.
 
 **Raccomandazione:**  
-1) Acquisire nomi delle 57 collection (read-only Founder).  
-2) **EXT-001** dump Mode B off-box cifrato + **backup media** separato (volume `.media` / object store) — rete materiale.  
-3) **EXT-003** restore drill del dump in isolato (+ smoke senza email/Stripe live).  
-4) **EXT-002** schedule snapshot volume Mongo (e, se distinto, volume API media) — **senza** restore commerciale automatico.  
-5) PoC restore snapshot su **staging** (Railway consente restore solo same project+env).  
-6) Percorso L4 strutturale pre-GTM: mandato **RS** (PoC staging → prod) — non cutover diretto; EXT-001C solo paper dedicato.
+1) ~~Nomi 57~~ **FATTO**.  
+2) **EXT-001** dump Mode B `--db=omnia` (copre tutte le **57**) + **media** off-box — rete materiale PASS-P0.  
+3) EXT-003 → EXT-002a → … (invariato).  
 
-**Prossimo singolo passo Founder:** eseguire la procedura §1.4 (solo nomi collection) e restituire l’elenco in chat.
+**Prossimo passo Founder:** decidere firma EXT-001 (ancora non eseguita).
 
 ---
 
@@ -46,36 +48,58 @@ Inventario da operazioni Mongo (`find`/`insert`/`update`/… ) + indici in `shar
 File evidenza locale: `/opt/cursor/artifacts/dr-collection-refined.json`.  
 **B non è C:** il codice può riferire collection assenti o vuote in prod; prod può avere collection legacy non referenziate.
 
-### C. Collection commerciali Founder
+### C. Collection commerciali Founder — AUTH-NAMES-57 **PASS**
 
-**57** rilevate · **nomi non acquisiti** in SoT agent.  
-Gap A vs C: **6** · **nomi NON DIMOSTRATI** (divieto di inventarli).
+**57** nomi acquisiti 2026-11-30 (sola lettura). Fixture: `backend/tests/fixtures/omnia_commercial_collections_auth_names_57.txt`.
 
-### Matrice (pattern)
+### Diff automatico (non a vista)
 
-| Collection | Fonte | In BACKUP_COLLECTIONS | Uso | Criticità | Se esclusa |
-|------------|-------|----------------------|-----|-----------|------------|
-| *(ciascuna delle 51 in A)* | codice `backup_scope` | sì | vedi dominio | alta/media (vedi piano precedente) | perdita dominio |
-| *(6 in C ∖ A)* | **NON DIMOSTRATO** | no | ? | ? | incompletezza bak app / rischio se solo JSONL |
-| *(B ∖ A, es. `password_reset_tokens`)* | codice | no | auth/MLS/… | variabile | candidata a inclusione dump completo |
+| Insieme | N | Significato |
+|---------|---|-------------|
+| C ∩ A | **36** | In DB e in JSONL bak |
+| C ∖ A | **21** | In DB, **escluse** dal bak JSONL |
+| A ∖ C | **15** | In `BACKUP_COLLECTIONS` ma **assenti** dal DB commerciale attuale |
+| Ipotesi «6 mancanti» | — | **INVALIDATA** (set non annidati) |
 
-### 1.4 Procedura Founder — solo nomi (dopo verifiche repo)
+Test CI: `tests/test_backup_collection_classification.py` (4 passed).
 
-**Quando:** ora (repo esaurito senza lista C).  
-**Dove:** console container Mongo commerciale (come DEC-2) · `127.0.0.1:27017`.  
-**Cosa NON fare:** dump, export documenti, screenshot URI/password, copia dati in chat.
+### 21 in DB ma non in `BACKUP_COLLECTIONS`
 
-```javascript
-// Solo nomi, ordinati — nessun documento
-db.getSiblingDB("omnia").getCollectionNames().sort().forEach(c => print(c))
-print("COUNT=" + db.getSiblingDB("omnia").getCollectionNames().length)
-```
+| Collection | Uso codice (evidenza) | Criticità | Se persa | Ricostruibile? | In EXT-001 mongodump? |
+|------------|----------------------|-----------|----------|----------------|------------------------|
+| `email_verification_tokens` | `apps/core/auth.py` | **Alta** auth | Blocco verifica email | No (token) | **Sì (obbligatoria)** |
+| `password_reset_tokens` | `apps/core/auth.py` | **Alta** auth | Reset password rotto | No | **Sì** |
+| `login_attempts` | `shared/auth/brute_force.py` | Alta sicurezza | Perdita anti-bruteforce storico | Parziale | **Sì** |
+| `credit_compensate_journal` | wallet D-193 / indici | **Alta** wallet | Compensazioni non ricostruibili | Difficile | **Sì** |
+| `credit_transactions` | plan credits / assisted billing | **Alta** billing | Storico credit agency | Difficile | **Sì** |
+| `mls_document_requests` | `collaborations.py` | **Alta** MLS | Richieste doc collab | No | **Sì** |
+| `mls_visit_feedback` | `collaborations.py` | Alta MLS | Feedback visite | No | **Sì** |
+| `mls_rating_dispute_audit` | `collaborations.py` | Media–alta MLS | Audit dispute | No | **Sì** |
+| `matches` | presente in DB; **nessun** `db.matches` nel tip attuale | Media–alta (legacy?) | Dati matching storici | **NON VERIFICATO** schema | **Sì** |
+| `request_match_notifications` | matching jobs | Media | Dedup notif matching | Parziale | **Sì** |
+| `al_audit` | AL agent audit | Media | Audit AI | No | **Sì** |
+| `al_legal_sessions` | AL legal router | Media | Sessioni legal | No | **Sì** |
+| `hal_knowledge_*` (3) | HAL ingest | Media | Knowledge HAL | Re-ingest corpus | **Sì** (o esclusione documentata post-policy) |
+| `lead_score_cache` | clients_smart / matches | Bassa–media | Cache score | Ricostruibile | Consigliata |
+| `domain_checks` | marketing domain | Bassa–media | Check dominio | Ripetibile | Consigliata |
+| `ops_alerts` | ops_alerts.py | Media ops | Alert ops | Parziale | **Sì** |
+| `portal_news_cache` | portal_news | Bassa | Cache news | Ricostruibile | Consigliata |
+| `property_stat_days` | listing_stats | Media B2C | Stats listing | Parziale | **Sì** |
+| `rate_limit_events` | rate_limit.py | Media sicurezza | Contatori rate | Ripetibile | Consigliata |
 
-**In parole semplici:** chiede a Mongo l’elenco dei nomi delle “scatole” (collection) nel database `omnia` e li stampa uno per riga; non legge il contenuto.
+### 15 in `BACKUP_COLLECTIONS` ma non in DB commerciale
 
-**Restituire in chat:** solo l’elenco nomi + `COUNT=57` (o il count reale). Niente URI.
+activities, ai_client_import_drafts, b2c_visura_orders, commercial_reactivation_derogations, favorites, groups, mls_chat_messages, mls_inventory, mls_offers, mls_partners, modulistica_documents, provider_flags, publishing_connections, saved_searches, **security_events**.
 
-**Auth richiesta:** già coperta da DEC-2 read-only / scheda **AUTH-NAMES-57** sotto.
+**Nota critica:** `security_events` e `mls_chat_messages` sono nel bak JSONL ma **assenti** dalla lista commerciale attuale — possibili ambienti non allineati / feature non ancora popolate / rename. Dump EXT-001 del DB reale non le inventa; il JSONL le aspetta inutilmente.
+
+### Manutenzione futura
+
+Controllo automatico (implementato in test, **non** cambia `backup_job`): ogni collection in fixture 57 deve essere in `BACKUP_COLLECTIONS` **oppure** in `KNOWN_JSONL_GAPS`; ogni phantom bak deve restare in `BACKUP_PHANTOMS_NOT_IN_COMMERCIAL_57`. Se il DB evolve, il test fallisce finché non si aggiorna la classificazione.
+
+### 1.4 AUTH-NAMES-57 — completata
+
+Procedura eseguita Founder · COUNT=57 · nessuna modifica dati.
 
 ---
 
@@ -330,16 +354,26 @@ Topologia attuale: L4–L5 **raggiungibili** con dump Mode B + media (caveat ske
 
 1. Copertura oggi: **FAIL** (nessuna copia fresca dimostrata; JSONL 51/57; media NON VERIFICATA).  
 2. Non protetto: media/blob, segreti, FE/DNS, Stripe/Resend state, 6 collection ignote nel bak, SHA↔digest.  
-3. Sei mancanti: **NON DIMOSTRATO**.  
+3. «Sei mancanti»: **INVALIDATO** — reali **21** DB∉JSONL + **15** JSONL∉DB.  
 4. Recuperare DB oggi: **NON DIMOSTRATO**.  
 5. Intero servizio: **NON DIMOSTRATO**.  
 6. Consistenza temporale: **FAIL** (standalone online).  
 7. D immediata: **PASS CON LIMITAZIONI**.  
-8. Limiti D: PIT; snapshot non isolabile in prod; wipe; media; integrazioni.  
-9. Percorso sicuro: nomi → EXT-001+media → EXT-003 → EXT-002a → 002b staging → RS mandato → L5/L6.  
-10. Prossimo passo: **AUTH-NAMES-57**.
+8. Limiti D: PIT; snapshot; wipe; media; JSONL stale.  
+9. Percorso: EXT-001+media → EXT-003 → EXT-002a → …  
+10. Prossimo passo: **decisione Founder su firma EXT-001**.
 
-**Verdetto complessivo recuperabilità pre-GTM:** **FAIL** (capacità attuale) · piano **PASS CON LIMITAZIONI** (direzione).
+**Verdetto complessivo recuperabilità pre-GTM:** **FAIL** (capacità attuale) · piano **PASS CON LIMITAZIONI** · **EXT-001 preparabile** (copertura) ma **non** DR certificato.
+
+### Verdetto idoneità EXT-001 (post AUTH-NAMES-57)
+
+| Dimensione | Stato |
+|------------|--------|
+| Copertura dati DB | Gap **definito**; mongodump `--db=omnia` include le **57** |
+| Consistenza temporale | **Invariata** — Mode B gap L4 |
+| Ripristinabilità | **Non dimostrata** finché manca EXT-003 (+ media) |
+| Accettabile come protezione iniziale? | **Sì**, con accettazione Mode B + media separata + no claim L4 |
+| DR certificato? | **No** |
 
 ---
 

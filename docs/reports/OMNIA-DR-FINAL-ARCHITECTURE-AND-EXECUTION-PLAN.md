@@ -24,6 +24,18 @@ Su topologia **standalone**, un `mongodump` con l’applicazione che scrive **no
 
 **Verdetto globale DR oggi:** **FAIL** (backup completo verificato) / ripristino **NON DIMOSTRATO** / strategia D **PASS CON LIMITAZIONI** come direzione, **non** come DR certificato.
 
+### Addendum AUTH-NAMES-57 (2026-11-30)
+
+Lista reale acquisita. Diff automatico vs `BACKUP_COLLECTIONS` (51):
+
+- **36** in entrambi  
+- **21** in DB ma non in JSONL (non «6»)  
+- **15** in JSONL ma non in DB commerciale  
+
+L’aritmetica 57−51=6 è **fuorviante**.  
+EXT-001 `mongodump --db=omnia` copre comunque le **57** reali; il gap JSONL resta un problema del bak app.  
+Dettaglio: `OMNIA-DR-COMPLETE-RECOVERY-AND-GTM-READINESS.md` §1 aggiornato · test `test_backup_collection_classification.py`.
+
 ---
 
 ## 1. Consistenza del backup — risposte non ambigue
