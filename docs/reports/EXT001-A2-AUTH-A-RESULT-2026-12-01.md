@@ -75,4 +75,5 @@ Nomi collection: artifact `auth-a-collection-names.txt` / JSON evidence (57 nomi
 
 **AUTH A PASS**
 
-Auth B resta **non concessa** e richiede decisione Founder separata.
+Auth B resta **non concessa**. Richiesta dedicata (senza dump):  
+`docs/ops/FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md`. Non rifare Auth A.

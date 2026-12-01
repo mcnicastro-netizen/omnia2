@@ -253,7 +253,9 @@ exit
 
 ## 10. Dump Mode B — **solo Auth B**
 
-Prerequisiti: Auth B firmata · Auth A PASS · `V:` montato · TEMP su `V:` · tunnel su `$RailMongo`.
+Prerequisiti: Auth B firmata (`FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md`) · Auth A **PASS** (non rifare) · `V:` montato · TEMP su `V:` · tunnel su **`MongoDB`**.
+
+**Credenziali:** **vietato** passare la password su argv (`--password …`). Usare prompt interattivo oppure env di sessione non echo-ata, poi rimuovere. (Residuo Auth A: password in argv — non ripetere.)
 
 ```powershell
 $Stamp = Get-Date -Format "yyyyMMddTHHmmss"
@@ -264,6 +266,7 @@ $free = (Get-Volume -DriveLetter V).SizeRemaining
 if ($free -lt 100MB) { Write-Error "STOP spazio $free" }
 
 $Archive = Join-Path $OutDir "omnia-commercial-$Stamp.archive.gz"
+# Password: prompt (omettere --password) OPPURE env non loggata — mai argv
 mongodump --host 127.0.0.1 --port 27017 -u $MongoUser --authenticationDatabase admin `
   --db omnia --gzip --archive="$Archive"
 $code = $LASTEXITCODE
@@ -403,8 +406,11 @@ OMNIA — AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2 — runbook docs/ops/EXT
 
 ### Auth B — dump
 
+Testo completo da firmare: `docs/ops/FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md` §9.  
+Sintesi (non sostituisce §9):
+
 ```
-OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runbook v1.4 — Auth A PASS — Mode B non-PIT accettato — cifratura=solo VeraCrypt — dryRun solo host/port espliciti — mongod locale non su V: — nessuna cancellazione dell'unica copia L1 PASS
+OMNIA — AUTORIZZAZIONE ESPLICITA AUTH B — EXT-001 A2 — runbook v1.4 + FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md — Auth A PASS non ripetere — Mode B non-PIT accettato — dump solo su V: VeraCrypt — SHA + dryRun host/port espliciti — no password su argv — no Auth C/restore/snapshot/mutate Railway — esecutore Founder PC+Toshiba
 ```
 
 ### Auth C — restore drill (futura, isolata)

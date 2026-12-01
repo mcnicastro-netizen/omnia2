@@ -11,6 +11,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 RUNBOOK = REPO / "docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md"
 AUTH_REQ = REPO / "docs/ops/FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md"
+AUTH_B_REQ = REPO / "docs/ops/FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md"
 REGISTRY = REPO / "docs/ops/EXTERNAL-OPERATIONS-AUTH-REGISTRY.md"
 COMPLETION = REPO / "docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md"
 BITLOCKER = REPO / "docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md"
@@ -43,7 +44,8 @@ def test_runbook_version_is_1_4_final(runbook: str):
 
 def test_auth_a_b_c_templates_present(runbook: str):
     assert "AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2" in runbook
-    assert "AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2" in runbook
+    assert "AUTORIZZAZIONE ESPLICITA AUTH B" in runbook
+    assert "FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md" in runbook
     assert "AUTORIZZAZIONE RESTORE DRILL EXT-001 / EXT-003" in runbook
     assert "Auth A = **PASS**" in runbook
     assert "Auth B = **non concessa**" in runbook
@@ -110,7 +112,9 @@ def test_mode_b_non_pit_declared(runbook: str):
 
 def test_dump_not_without_auth_b(runbook: str):
     assert "solo Auth B" in runbook or "Solo Auth B" in runbook or "**solo Auth B**" in runbook
-    assert "Prerequisiti: Auth B firmata · Auth A PASS" in runbook
+    assert "Prerequisiti: Auth B firmata" in runbook
+    assert "Auth A **PASS**" in runbook or "Auth A PASS" in runbook
+    assert "vietato** passare la password su argv" in runbook or "vietato" in runbook.lower()
 
 
 def test_no_dangerous_destructive_commands(runbook: str):
@@ -154,8 +158,24 @@ def test_auth_req_aligned_to_v1_4(auth_req: str):
 
 def test_registry_has_a2v4(registry: str):
     assert "EXT-001-A2V4" in registry
-    assert "PRONTA PER AUTH A" in registry
-    assert "Auth A/B/C NON concesse" in registry or "NON concesse" in registry
+    assert "EXT-001-A2-AUTH-A" in registry
+    assert "EXT-001-A2-AUTH-B-REQ" in registry
+    assert "NON concessa" in registry or "NON concesse" in registry
+
+
+def test_auth_b_request_ready_no_dump_authorization():
+    text = AUTH_B_REQ.read_text(encoding="utf-8")
+    assert "Auth B **NON concessa**" in text or "NON concessa" in text
+    assert "Auth A **PASS**" in text or "Auth A PASS" in text
+    assert "non-PIT" in text or "non_PIT" in text or "point-in-time" in text
+    assert "mongodump" in text
+    assert "VIETATO" in text
+    assert "Auth C" in text
+    assert "password su argv" in text.lower() or "password su argv" in text
+    assert "AUTORIZZAZIONE ESPLICITA AUTH B" in text
+    assert "Cursor non avvia il dump" in text or "non avvia il dump" in text.lower()
+    # Must not claim dump already authorized
+    assert "**AUTORIZZATA**" not in text.split("## 10")[0]
 
 
 def test_completion_report_verdict():

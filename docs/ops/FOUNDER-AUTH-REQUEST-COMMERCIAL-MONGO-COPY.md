@@ -7,7 +7,8 @@
 **Cifratura A2:** solo VeraCrypt · **Auth A** ≠ **Auth B** ≠ **Auth C**  
 **Versione:** 2.8 + A2-VeraCrypt-v1.4 (2026-12-01 Europe/Rome)  
 **Verdetto:** Auth A **PASS** (2026-12-01) · Auth B/C **non** concesse · dump **STOP** · mongod dryRun **non** su V: (~201 MB misurati)  
-**Report Auth A:** `docs/reports/EXT001-A2-AUTH-A-RESULT-2026-12-01.md`
+**Report Auth A:** `docs/reports/EXT001-A2-AUTH-A-RESULT-2026-12-01.md`  
+**Richiesta Auth B (pronta a firma):** `docs/ops/FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md` — **non** avviare dump senza firma §9
 
 **Inclusione obbligatoria se si firma Auth B:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
