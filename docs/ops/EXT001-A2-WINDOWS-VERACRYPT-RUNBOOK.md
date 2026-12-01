@@ -1,7 +1,7 @@
 # EXT-001 — Runbook A2 · Windows 10 Home + VeraCrypt (Toshiba)
 
-**Versione:** **1.3** · 2026-12-01 Europe/Rome  
-**Sostituisce:** v1.2 (fix dryRun / identità Mongo / auth A≠B)  
+**Versione:** **1.3.1** · 2026-12-01 Europe/Rome  
+**Sostituisce:** v1.3 (footprint mongod locale misurato · installer MSI)  
 **Esecutore:** Founder · **non** Cloud Agent  
 
 | Questo documento è | Questo documento **non** è |
@@ -88,16 +88,18 @@ Preparare/montare il contenitore **≠** Auth A **≠** Auth B.
 | Voce | Bound | Natura |
 |------|-------|--------|
 | `db.stats` data | ≈ 10,92 MB | **Misurato** Founder |
-| Archive `mongodump --gzip` | ≤ ~15 MB | **STIMA** (non misurata; bound conservativo, non garanzia) |
+| Archive `mongodump --gzip` | ≤ ~15 MB | **STIMA** (non misurata) |
 | Temp / buffering tool | ≤ ~20 MB | **STIMA** |
 | `.sha256`, exit, MANIFEST | ≤ ~1 MB | **STIMA** |
-| DryRun su mongod **locale** 27018 | metadata temp ≪ 10 MB | **STIMA** |
-| Margine | ≥ **50 MB** | operativo |
-| **Need totale** | **≪ 100 MB** | **STIMA** aggregata |
-| Contenitore | 512 MB | **Misurato** (file creato) |
+| **mongod locale vuoto (WiredTiger)** | ≈ **201 MB** dbpath dopo init | **MISURATO in lab** (Linux, Mongo **8.0.38**, 2026-12-01) — ordine di grandezza; Windows può variare |
+| Margine su `V:` | ≥ **100 MB** free (STOP) | operativo |
+| Contenitore | 512 MB | **Misurato** |
 
-**Verdetto spazio:** 512 MB **adeguati rispetto alle stime attuali** · STOP se free `V:` &lt; 100 MB.  
-**Non** ricreare il contenitore. La size reale del dump si conosce **solo dopo** Auth B + mongodump.
+**Conseguenza:** mettere `mongod --dbpath` **dentro** `V:` (512 MB) insieme a dump + margine è **sconsigliato / spesso inadeguato**. La stima precedente «≪ 10 MB» per il dry-run locale era **errata** e viene **ritirata**.
+
+**Verdetto spazio `V:`:** adeguato per **dump + SHA + MANIFEST** (stime ≪ 100 MB).  
+**Non** adeguato come host sicuro del dbpath mongod locale (~200 MB+) senza rischiare il free-space STOP.  
+**Non** ricreare il contenitore. Size dump reale: solo dopo Auth B.
 
 **STOP spazio (prima del dump):**
 
@@ -131,28 +133,34 @@ Atteso: `$free` ≥ 104857600 · STOP se minore.
 
 ## 4. Preparazione PC (senza Railway Mongo)
 
-### 4.1 Firma installer VeraCrypt (ancora aperta)
+### 4.1 Firma / integrità installer VeraCrypt (caso concreto: **MSI**)
 
-Il path esatto dipende da dove hai salvato il file (Download, Desktop, …). **Non** assumere un solo nome.
+Il Founder ha usato un installer **MSI** (non solo EXE). Cerca **entrambi**:
 
 ```powershell
-# 1) Trova l'installer (adatta il percorso radice se serve)
-Get-ChildItem -Path "$env:USERPROFILE\Downloads","$env:USERPROFILE\Desktop","C:\Users\Public\Downloads" `
-  -Filter "VeraCrypt*.exe" -Recurse -ErrorAction SilentlyContinue |
-  Select-Object FullName,Length,LastWriteTime
-
-# 2) Copia il FullName reale nella variabile, poi:
-$VcSetup = "INCOLLA_FULLNAME_ESATTO_DEL_FILE_EXE"
-Get-Item $VcSetup | Format-List FullName,Length
-Get-AuthenticodeSignature $VcSetup | Format-List Status,SignerCertificate
-Get-FileHash -Algorithm SHA256 $VcSetup
+Get-ChildItem -Path "$env:USERPROFILE\Downloads","$env:USERPROFILE\Desktop" `
+  -Include "VeraCrypt*.msi","VeraCrypt*.exe" -Recurse -ErrorAction SilentlyContinue |
+  Select-Object FullName,Length,LastWriteTime,Extension
 ```
 
-| Atteso | STOP / annotazione |
-|--------|-------------------|
-| Status **Valid** · signer IDRIX / VeraCrypt Foundation | Status ≠ Valid · oppure `firma=NON_VERIFICATA` in checklist |
+```powershell
+$VcSetup = "INCOLLA_FULLNAME_ESATTO"   # .msi oppure .exe
+Get-Item $VcSetup | Format-List FullName,Length,Extension
+Get-FileHash -Algorithm SHA256 $VcSetup
+# Authenticode (spesso utile su .exe; su .msi può essere assente o diverso):
+Get-AuthenticodeSignature $VcSetup | Format-List Status,SignerCertificate,StatusMessage
+```
 
-Se hai scaricato un **MSI** (non EXE): la tab «Firme digitali» / Authenticode può non apparire come sull’EXE — usa checksum SHA dal sito ufficiale o firma PGP ([Digital Signatures](https://veracrypt.io/en/Digital%20Signatures.html)).
+| Tipo file | Verifica preferita |
+|-----------|-------------------|
+| **`.msi`** | SHA256 confrontato con hash ufficiale Downloads VeraCrypt **1.26.31** · e/o firma PGP del pacchetto · Authenticode se presente |
+| **`.exe`** | `Get-AuthenticodeSignature` Status=Valid (IDRIX) · + SHA256 |
+
+| Atteso | Annotazione |
+|--------|-------------|
+| Hash allineato al sito **oppure** Authenticode Valid | altrimenti `firma=NON_VERIFICATA` in checklist |
+
+PGP: [Digital Signatures](https://veracrypt.io/en/Digital%20Signatures.html).
 
 ### 4.2 Tool
 
@@ -416,16 +424,20 @@ Get-FileHash -Algorithm SHA256 $Archive | Tee-Object -FilePath "$Archive.sha256"
 |----------|------|
 | Hash scritto · Length &gt; 0 | File assente |
 
-### 11.2 L2b — dryRun su **mongod locale porta 27018** (raccomandato)
+### 11.2 L2b — dryRun su mongod locale `:27018` (opzionale)
 
-Richiede `mongod` installato sul PC (Database Tools / MongoDB Community). **Non** usa il tunnel.
+**Misura lab (2026-12-01):** `mongod` 8.0.38 con dbpath vuoto occupa ≈ **201 MB** su disco subito dopo l’avvio (WiredTiger).  
+Quindi:
+
+- **VIETATO** usare `V:\tmp\…` come `--dbpath` sul contenitore da **512 MB** (conflitto con dump + STOP 100 MB free).  
+- Se fai L2b: metti il dbpath throwaway su **`C:`** (solo motore vuoto; `--dryRun` non importa documenti). L’**archive resta su `V:`**.
 
 ```powershell
-# Terminale C — mongod usa path SOLO su V:
-$LocalDb = "V:\tmp\mongod-dryrun-db"
+# Prerequisito: mongod installato. Tunnel commerciale: preferibile GIÀ CHIUSO.
+$LocalDb = Join-Path $env:LOCALAPPDATA "omnia-ext001-dryrun-mongod"
 New-Item -ItemType Directory -Force -Path $LocalDb | Out-Null
-# Avvia mongod in un'altra finestra (esempio):
-# mongod --dbpath "V:\tmp\mongod-dryrun-db" --port 27018 --bind_ip 127.0.0.1
+# Altra finestra PowerShell:
+# mongod --dbpath "$env:LOCALAPPDATA\omnia-ext001-dryrun-mongod" --port 27018 --bind_ip 127.0.0.1
 
 mongorestore `
   --host 127.0.0.1 `
@@ -441,14 +453,15 @@ $dry
 
 | PASS L2b | STOP |
 |----------|------|
-| exit 0 · log mostra collection `omnia.*` · `0 document(s) restored` | exit ≠ 0 · hai omesso host/port · hai usato 27017 con tunnel su |
+| exit 0 · `omnia.*` nel log · `0 document(s) restored` | host/port omessi · dbpath su `V:` · restore non-dry |
 
-Poi spegni il mongod locale (chiudi la finestra / stop processo).  
-Conteggio documenti sul locale deve restare irrilevante (DB throwaway).
+Cleanup: spegni mongod · `Remove-Item -Recurse -Force $LocalDb` (motore vuoto su C:, non il backup).
 
-### 11.3 L2b-fallback — dryRun sul tunnel (solo se manca mongod locale)
+**Se `mongod` non è installato:** salta L2b · L2a (SHA) resta obbligatorio · per L3 ns usa §11.3 solo con Auth A.
 
-**Resta Auth A** · tunnel ancora su · **host/port/user espliciti**:
+### 11.3 L2b-alt — dryRun sul tunnel (Auth A; host/port espliciti)
+
+Solo se serve elenco ns e non hai mongod locale. **Non** è offline.
 
 ```powershell
 mongorestore `
@@ -463,12 +476,11 @@ mongorestore `
   -v
 ```
 
-Password al prompt.  
-Questo **è** un contatto RO col commerciale: non importa dati (`--dryRun`), ma **non** è verifica offline. Preferire §11.2.
+Password al prompt. Contatto RO commerciale; `--dryRun` non importa (lab: `0 document(s) restored`).
 
 | PASS | STOP |
 |------|------|
-| exit 0 · `0 document(s) restored` · ns `omnia.*` | Comando senza host/port · restore non-dry |
+| exit 0 · `0 document(s) restored` | senza host/port · senza Auth A |
 
 ### 11.4 L3
 
@@ -593,13 +605,13 @@ Eject Toshiba.
 ### Auth A — preflight commerciale read-only (**non** dump)
 
 ```
-OMNIA — AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2 — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3 — checklist §14 A completata — consentito: railway status/connect tunnel + mongosh RO su Mongo identificato via reference omnia-api — VIETATO: mongodump, restore non-dryRun, mutate Railway, deploy
+OMNIA — AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2 — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3.1 — checklist §14 A completata — consentito: railway status/connect tunnel + mongosh RO su Mongo identificato via reference omnia-api — VIETATO: mongodump, restore non-dryRun, mutate Railway, deploy
 ```
 
 ### Auth B — dump Mode B (solo dopo Auth A PASS)
 
 ```
-OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3 — Auth A PASS — checklist §14 B PASS — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato — dryRun solo con host/port espliciti
+OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3.1 — Auth A PASS — checklist §14 B PASS — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato — dryRun solo con host/port espliciti — mongod locale non su V:
 ```
 
 **Regole**
@@ -617,16 +629,17 @@ OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runboo
 | dryRun senza target implicito | §11 · lab locale dryRun | **PASS doc v1.3** |
 | Identità Mongo tra due servizi | §7.3 reference `${{Servizio.MONGO_URL}}` | **PASS doc** (prova a carico Founder in Auth A) |
 | Auth A ≠ Auth B | §14–15 | **PASS doc** |
-| Budget 15 MB come stima | §2 | **PASS** (etichettato STIMA) |
-| MANIFEST comando | §13.1 | **PASS doc** |
-| Dump / preflight eseguiti | — | **NO** |
+| Budget dump su V: | §2 stime ≪100 MB vs 512 MB | **PASS** (stima) |
+| mongod locale su V: | lab ≈201 MB | **NON OK** — vietato in §11.2 |
+| Installer MSI | §4.1 Include .msi+.exe | **PASS doc** |
+| MANIFEST | §13.1 | **PASS doc** |
+| Dump / preflight / Auth A-B | — | **NO / non concesse** |
 | L4 | standalone | **FAIL / non obiettivo** |
 
-**Rischi residui:** echo tunnel · leak OS C: · non-PIT · USB yank · firma installer · SPOF Toshiba · fallback dryRun-on-tunnel (se usato) = contatto RO commerciale.
+**Rischi residui:** echo tunnel · leak OS C: (anche dbpath throwaway L2b) · non-PIT · USB yank · firma MSI aperta · SPOF Toshiba · dryRun-on-tunnel = RO commerciale.
 
 ### Decisione
 
-**A2 PRONTA PER REVISIONE FOUNDER** (v1.3 corregge i tre STOP documentali).  
+**A2 PRONTA PER REVISIONE FOUNDER** (v1.3.1 chiude le due riserve: footprint mongod + MSI).  
 
-**NON PRONTA** per Auth B (dump).  
-**NON AUTORIZZATA** Auth A in questo ciclo — da valutare **separatamente** dal Founder.
+**NON PRONTA** per Auth B. **Auth A non concessa** qui.

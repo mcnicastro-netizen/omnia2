@@ -19,7 +19,8 @@
 | EXT-001-A2V | 2026-12-01 | Runbook A2 VeraCrypt Toshiba NTFS | Founder PC | DB omnia | L4 gap + leak OS | €0 | **PREP ONLY** | Docs | Pronta verifica manuale; no dump; no format D: |
 | EXT-001-A2V1 | 2026-12-01 | Completamento runbook v1.1 (anti-link, prompt pwd, age offline) | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.2 |
 | EXT-001-A2V2 | 2026-12-01 | Revisione finale runbook v1.2 (comandi, Railway, solo VeraCrypt) | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.3 |
-| EXT-001-A2V3 | 2026-12-01 | Fix v1.3 dryRun/host, Mongo match, Auth A≠B | Repo | — | Nullo | €0 | N/A | Docs | PRONTA REVISIONE; Auth A/B NON concesse |
+| EXT-001-A2V3 | 2026-12-01 | Fix v1.3 dryRun/host, Mongo match, Auth A≠B | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.3.1 |
+| EXT-001-A2V31 | 2026-12-01 | v1.3.1 footprint mongod ~201MB + MSI | Lab+docs | — | Nullo | €0 | N/A | Docs | mongod non su V:; Auth A/B NON concesse |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
 | EXT-003 | — | Restore drill isolato da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-EXT-001 | No | — |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |

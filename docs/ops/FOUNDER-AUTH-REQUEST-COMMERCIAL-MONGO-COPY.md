@@ -2,11 +2,11 @@
 
 **Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2.  
 **Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` —  
-`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.3**  
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.3.1**  
 **Report:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
-**Cifratura A2:** solo VeraCrypt · **Auth A** (preflight RO) ≠ **Auth B** (dump)  
-**Versione:** 2.6 + A2-VeraCrypt-v1.3 (2026-12-01 Europe/Rome)  
-**Verdetto:** runbook **pronta per revisione Founder** · **né Auth A né Auth B** concesse qui · dump **STOP**
+**Cifratura A2:** solo VeraCrypt · **Auth A** ≠ **Auth B**  
+**Versione:** 2.7 + A2-VeraCrypt-v1.3.1 (2026-12-01 Europe/Rome)  
+**Verdetto:** runbook **pronta per revisione Founder** · Auth A/B **non** concesse · dump **STOP** · mongod dryRun **non** su V: (~201 MB misurati)
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -82,7 +82,7 @@ Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** 
 
 ## 4. Autenticazione ed esecuzione A2 (Windows + VeraCrypt) — anti-leak
 
-**SoT:** runbook **v1.3**.
+**SoT:** runbook **v1.3.1**.
 
 1. Checklist PC §14 A  
 2. **Auth A** → match Mongo via reference `omnia-api` → tunnel esplicito → mongosh RO  
@@ -218,4 +218,4 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
 
-**Gate:** frasi esatte runbook v1.3 §15 — prima **Auth A** (preflight RO), poi eventuale **Auth B** (dump). Nessuna delle due è attiva finché il Founder non le scrive.
+**Gate:** frasi esatte runbook v1.3.1 §15 — prima **Auth A**, poi eventuale **Auth B**. Nessuna attiva finché il Founder non le scrive.

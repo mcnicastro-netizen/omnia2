@@ -1,43 +1,36 @@
-# Report — Fix finale runbook A2 VeraCrypt **v1.3**
+# Report — Controllo riserve v1.3 → **v1.3.1**
 
 **Data:** 2026-12-01 Europe/Rome  
-**Base:** v1.2 @ `72456ff` · **nessun** tunnel/dump/Mongo commerciale in questo ciclo  
+**Scope:** solo lab locale + docs · **nessun** Railway / Toshiba / Mongo commerciale  
 
 ---
 
-## 1. Correzioni bloccanti
+## 1. Riserva A — footprint `mongod` per dryRun
 
-| # | Problema | Fix v1.3 |
-|---|----------|----------|
-| 1 | `mongorestore --dryRun` senza host/port → default `localhost:27017` (tunnel) | §11: comando implicito **VIETATO**; L2a SHA offline; L2b dryRun su **27018 locale** esplicito; fallback tunnel solo con host/port/user espliciti; lab: dryRun → `0 document(s) restored` |
-| 2 | Due Mongo; anti-API insufficiente | §7.3: nome servizio = reference `${{Servizio.MONGO_URL}}` su `omnia-api` + check host; STOP se non dimostrabile |
-| 3 | Checklist preflight prima di firma dump | §14 A/B/C · §15 **Auth A** ≠ **Auth B** |
+| Misura | Valore |
+|--------|--------|
+| Lab | MongoDB **8.0.38** · Linux agent · dbpath vuoto |
+| Size dopo init | **209 796 015 bytes ≈ 201 MB** (`du -sb`) |
+| Dopo dryRun | ≈ 201 MB (invariato ordine) |
+| Stima runbook v1.3 «≪ 10 MB» | **FALSA — ritirata** |
 
-Altri: path installer VeraCrypt via `Get-ChildItem`; budget 15 MB etichettato **STIMA**; MANIFEST con `ConvertTo-Json` completo.
+**Conclusione:** non ospitare `--dbpath` su `V:` (contenitore 512 MB).  
+**Alternativa documentata:** L2a SHA obbligatorio; L2b opzionale con dbpath su `%LOCALAPPDATA%\omnia-ext001-dryrun-mongod` (C:, motore vuoto); oppure dryRun tunnel esplicito (Auth A).
 
-## 2. Test locali
+## 2. Riserva B — installer MSI
 
-| Test | Esito |
-|------|--------|
-| mongorestore --dryRun su archive di lab | exit 0 · `0 document(s) restored` · count DB invariato |
-| Default host docs MongoDB | localhost:27017 |
-| `railway connect --help` | `--project` `--environment` |
-| Accesso commerciale | **NON eseguito** |
+§4.1 aggiornato: ricerca `VeraCrypt*.msi` **e** `*.exe`; priorità SHA256/PGP per MSI; Authenticode se disponibile.
 
-## 3. File
+## 3. Test eseguiti
 
-- `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` v1.3  
-- questo report  
-- `docs/ops/FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md`  
-- `docs/ops/EXTERNAL-OPERATIONS-AUTH-REGISTRY.md`  
+- Avvio `mongod` vuoto porta 27019 · `du` dbpath · dryRun archive sintetico · cleanup  
+- Nessun accesso commerciale  
 
 ## 4. Verdetto
 
-**A2 PRONTA PER REVISIONE FOUNDER** (documentazione).  
+**A2 PRONTA PER REVISIONE FOUNDER** (v1.3.1).  
+**Auth A / Auth B:** non concesse. **Dump:** STOP.
 
-**NON PRONTA** per autorizzare il dump (Auth B).  
-**Auth A non concessa** da questo ciclo — da valutare separatamente.
+## 5. Commit atteso
 
-## 5. STOP
-
-Nessuna operazione commerciale autorizzata o eseguita.
+Branch `cursor/ciclo2-deep-tenant-isolation-b894` · runbook **v1.3.1**.
