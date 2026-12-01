@@ -2,12 +2,11 @@
 
 **Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2.  
 **Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` —  
-`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.2** (contenitore già creato; dump **non** autorizzato)  
-**Report revisione:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
-**Cifratura A2:** **solo VeraCrypt** (age fuori scope)  
-**Versione:** 2.5 + A2-VeraCrypt-v1.2 (2026-12-01 Europe/Rome)  
-**Esecutore dump (futuro):** Founder · `connect` con project/env/service espliciti · **no** link/up  
-**Verdetto:** A2 **pronta per revisione Founder** · dump solo checklist §14 voci 1–9 + frase §15
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.3**  
+**Report:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
+**Cifratura A2:** solo VeraCrypt · **Auth A** (preflight RO) ≠ **Auth B** (dump)  
+**Versione:** 2.6 + A2-VeraCrypt-v1.3 (2026-12-01 Europe/Rome)  
+**Verdetto:** runbook **pronta per revisione Founder** · **né Auth A né Auth B** concesse qui · dump **STOP**
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -37,12 +36,12 @@ Firma Mode B = accettazione consapevole di una copia **PASS-P0 (L1–L3)** con *
 | Host | PC Windows 10 Home Founder · `C:` non cifrato |
 | Host disk | Toshiba esterno `D:` NTFS · **no** format · **no** wipe file esistenti |
 | Volume cifrato | File-container VeraCrypt (es. `D:\OMNIA-DR\omnia-ext001.hc`) montato come `V:` |
-| Rete | `railway connect MongoDB --tunnel-only -P 27017` (SSH; **no** Mongo pubblico) |
-| Dump | `mongodump` → **OUTDIR solo su `V:`** · TEMP/TMP su `V:\tmp` |
-| Cifratura file | VeraCrypt (a riposo) + `age` (file) · chiave age **solo** su `V:\keys` |
-| Media | Skip se 0 file |
-| Runbook | `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` |
-| SPOF | Toshiba (+ bisogno copia `.hc`) finché A1 non esiste |
+| Rete | `railway connect $RailMongo --project … --environment … --tunnel-only -P 27017` (Auth A) |
+| Identità Mongo | Nome servizio da reference `${{…MONGO_URL}}` su `omnia-api` (due Mongo possibili) |
+| Dump | Solo **Auth B** · OUTDIR su `V:` · dryRun con host/port **espliciti** (no default) |
+| Cifratura | Solo VeraCrypt a riposo |
+| Runbook | v1.3 |
+| SPOF | Toshiba (+ copia `.hc`) |
 
 ### A1 — Cloudflare R2 (differita)
 
@@ -83,18 +82,15 @@ Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** 
 
 ## 4. Autenticazione ed esecuzione A2 (Windows + VeraCrypt) — anti-leak
 
-**SoT:** runbook **v1.2**.
+**SoT:** runbook **v1.3**.
 
-1. Monta `.hc` → `V:` · TEMP=`V:\tmp`  
-2. `railway status/connect` con `--project` + `--environment` + servizio Mongo (mai senza flag)  
-3. `mongosh`/`mongodump` con password **al prompt** su `127.0.0.1`  
-4. Identity 8.0.38 / standalone / 57 — STOP se fallisce  
-5. Dump solo su `V:` · SHA · dryRun · MANIFEST  
-6. Dismount VeraCrypt (cifratura a riposo = **solo** VeraCrypt; **no** age in questo runbook)  
+1. Checklist PC §14 A  
+2. **Auth A** → match Mongo via reference `omnia-api` → tunnel esplicito → mongosh RO  
+3. **Auth B** (separata) → mongodump su `V:` → SHA → dryRun su **27018 locale** (o tunnel con host/port espliciti) → MANIFEST → dismount  
 
-**Vietato:** `railway link`/`up` · format `D:` · ricreare `.hc` · Mongo pubblico · Cloud Agent · chiave age nel contenitore.
+**Vietato:** Auth B senza Auth A · dryRun senza `--host/--port` · `railway link`/`up` · format `D:` · age in questo path.
 
-Mode A — **non** applicabile (standalone DEC-2).
+Mode A mongodump — **non** applicabile (standalone DEC-2).
 
 ### 4.1 Media (`LOCAL_STORAGE_ROOT` / tip. `/app/.media`) — metodo concreto
 
@@ -222,5 +218,4 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
 
-**Per eseguire A2:** checklist runbook v1.2 §14 voci 1–9, poi:  
-`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.2 — checklist §14 pre-dump voci 1-9 completate — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato`
+**Gate:** frasi esatte runbook v1.3 §15 — prima **Auth A** (preflight RO), poi eventuale **Auth B** (dump). Nessuna delle due è attiva finché il Founder non le scrive.

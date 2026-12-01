@@ -1,17 +1,17 @@
 # EXT-001 — Runbook A2 · Windows 10 Home + VeraCrypt (Toshiba)
 
-**Versione:** **1.2** · 2026-12-01 Europe/Rome  
-**Sostituisce:** v1.1 (stesso file; incongruenze age / checklist / rinvii corrette)  
+**Versione:** **1.3** · 2026-12-01 Europe/Rome  
+**Sostituisce:** v1.2 (fix dryRun / identità Mongo / auth A≠B)  
 **Esecutore:** Founder · **non** Cloud Agent  
 
 | Questo documento è | Questo documento **non** è |
 |--------------------|----------------------------|
-| Procedura completa, comandi PowerShell inline, STOP | Autorizzazione al dump |
-| Checklist §14 con evidenze | Permesso a `railway link` / `up` / deploy |
-| Architettura cifratura **unica** e coerente | Certificazione L4 / PIT |
+| Procedura completa, comandi PowerShell inline, STOP | Autorizzazione al dump **né** al preflight |
+| Due firme distinte: **Auth A** (preflight RO) e **Auth B** (dump) | Permesso a `railway link` / `up` / deploy |
+| Architettura cifratura **unica** (solo VeraCrypt) | Certificazione L4 / PIT |
 
-**STOP documentale:** nessun dump finché non esiste la firma §15.  
-Preparare/montare il contenitore **≠** autorizzare Mongo.
+**STOP:** Auth A e Auth B sono **separate**. Nessuna è concessa da questo documento.  
+Preparare/montare il contenitore **≠** Auth A **≠** Auth B.
 
 ---
 
@@ -26,15 +26,15 @@ Preparare/montare il contenitore **≠** autorizzare Mongo.
 | 4 | Prep PC (tool, firma installer) |
 | 5 | Mount VeraCrypt → `V:` |
 | 6 | TEMP su `V:` |
-| 7 | Railway: identità esplicita **prima** del tunnel |
-| 8 | Tunnel (comando completo con project/env/service) |
-| 9 | Preflight Mongo read-only |
-| 10 | Dump Mode B — comandi completi (solo post-firma §15) |
-| 11 | Verifica L1–L3 |
-| 12 | Cancellazione plaintext / residui |
+| 7 | Railway: identità progetto/env + **quale** Mongo (due servizi) |
+| 8 | Tunnel (solo dopo **Auth A**) |
+| 9 | Preflight Mongo read-only (solo dopo **Auth A**) |
+| 10 | Dump Mode B (solo dopo **Auth B**) |
+| 11 | Verifica archivio — SHA offline + dryRun **senza target implicito** |
+| 12 | Residui |
 | 13 | MANIFEST + dismount |
-| 14 | Checklist Founder |
-| 15 | Frase autorizzazione dump |
+| 14 | Checklist (PC / Auth A / Auth B) |
+| 15 | Frasi **Auth A** e **Auth B** |
 | 16 | Matrice + decisione |
 
 **Nessun rinvio** al runbook BitLocker. Tutti i comandi sono qui.
@@ -85,18 +85,19 @@ Preparare/montare il contenitore **≠** autorizzare Mongo.
 
 `db.stats` ≈ 10,92 MB **non** è la size del dump da sola. Budget operativo su **spazio libero interno a `V:`**:
 
-| Voce | Bound conservativo |
-|------|-------------------|
-| Archive `mongodump --gzip` | ≤ ~15 MB (≫ dataSize compresso tipico; bound alto) |
-| Copia temp / buffering tool | ≤ ~20 MB |
-| File `.sha256`, `mongodump.exit`, MANIFEST | ≤ ~1 MB |
-| Round-trip dryRun (stream, no secondo archive pieno) | ≈ 0 extra su disco se `--archive` dryRun |
-| Margine operativo | ≥ **50 MB** |
-| **Totale need stimato** | **≪ 100 MB** |
-| Contenitore | **512 MB** usable interno ≈ 500 MB dopo FS |
+| Voce | Bound | Natura |
+|------|-------|--------|
+| `db.stats` data | ≈ 10,92 MB | **Misurato** Founder |
+| Archive `mongodump --gzip` | ≤ ~15 MB | **STIMA** (non misurata; bound conservativo, non garanzia) |
+| Temp / buffering tool | ≤ ~20 MB | **STIMA** |
+| `.sha256`, exit, MANIFEST | ≤ ~1 MB | **STIMA** |
+| DryRun su mongod **locale** 27018 | metadata temp ≪ 10 MB | **STIMA** |
+| Margine | ≥ **50 MB** | operativo |
+| **Need totale** | **≪ 100 MB** | **STIMA** aggregata |
+| Contenitore | 512 MB | **Misurato** (file creato) |
 
-**Verdetto spazio:** 512 MB **sufficienti** per lo stato misurato attuale, con margine ampio.  
-**Non** ricreare il contenitore.
+**Verdetto spazio:** 512 MB **adeguati rispetto alle stime attuali** · STOP se free `V:` &lt; 100 MB.  
+**Non** ricreare il contenitore. La size reale del dump si conosce **solo dopo** Auth B + mongodump.
 
 **STOP spazio (prima del dump):**
 
@@ -132,16 +133,26 @@ Atteso: `$free` ≥ 104857600 · STOP se minore.
 
 ### 4.1 Firma installer VeraCrypt (ancora aperta)
 
+Il path esatto dipende da dove hai salvato il file (Download, Desktop, …). **Non** assumere un solo nome.
+
 ```powershell
-Get-AuthenticodeSignature ".\VeraCrypt Setup x64.exe" | Format-List Status,SignerCertificate
-Get-FileHash -Algorithm SHA256 ".\VeraCrypt Setup x64.exe"
+# 1) Trova l'installer (adatta il percorso radice se serve)
+Get-ChildItem -Path "$env:USERPROFILE\Downloads","$env:USERPROFILE\Desktop","C:\Users\Public\Downloads" `
+  -Filter "VeraCrypt*.exe" -Recurse -ErrorAction SilentlyContinue |
+  Select-Object FullName,Length,LastWriteTime
+
+# 2) Copia il FullName reale nella variabile, poi:
+$VcSetup = "INCOLLA_FULLNAME_ESATTO_DEL_FILE_EXE"
+Get-Item $VcSetup | Format-List FullName,Length
+Get-AuthenticodeSignature $VcSetup | Format-List Status,SignerCertificate
+Get-FileHash -Algorithm SHA256 $VcSetup
 ```
 
-| Atteso | STOP consigliato pre-dump |
-|--------|---------------------------|
-| Status Valid · signer IDRIX | Status non Valid · o annotare `firma=NON_VERIFICATA` e accettare rischio a firma dump |
+| Atteso | STOP / annotazione |
+|--------|-------------------|
+| Status **Valid** · signer IDRIX / VeraCrypt Foundation | Status ≠ Valid · oppure `firma=NON_VERIFICATA` in checklist |
 
-Alternativa PGP: [Digital Signatures](https://veracrypt.io/en/Digital%20Signatures.html).
+Se hai scaricato un **MSI** (non EXE): la tab «Firme digitali» / Authenticode può non apparire come sull’EXE — usa checksum SHA dal sito ufficiale o firma PGP ([Digital Signatures](https://veracrypt.io/en/Digital%20Signatures.html)).
 
 ### 4.2 Tool
 
@@ -202,63 +213,76 @@ Vietato: `Start-Transcript` · sleep/hibernation · stacco USB.
 
 ---
 
-## 7. Railway — identità esplicita **prima** del tunnel
+## 7. Railway — identità progetto/env + **quale Mongo** (due servizi)
+
+> §7–9 richiedono **Auth A** (§15). Senza Auth A: **STOP** — niente tunnel, niente mongosh commerciale.
 
 ### 7.1 Divieti assoluti
 
-Non eseguire mai in questa procedura:
+`railway link` · `unlink` · `up` · `redeploy` · `down` · `deploy` · mutate env/service · `--no-ssh`
 
-`railway link` · `railway unlink` · `railway up` · `railway redeploy` · `railway down` · `railway deploy` · `railway environment` (mutate) · `railway service` (mutate) · `--no-ssh`
+### 7.2 Project + environment (UI → foglio, non repo)
 
-### 7.2 Valori da UI (foglio Founder, non repo)
-
-Dal browser Railway (account Founder):
-
-- **Project ID** (UUID, Settings)  
-- **Environment** (nome esatto UI)  
-- **Service Mongo** (nome esatto del plugin DB — tipicamente `MongoDB`, **mai** `omnia-api`)
-
-### 7.3 Variabili di sessione (obbligatorie)
+- **Project ID** (UUID)  
+- **Environment** (nome esatto UI)
 
 ```powershell
-# Incolla SOLO valori letti dalla UI — non inventare
 $RailProject = "INCOLLA_PROJECT_ID"
 $RailEnv     = "INCOLLA_ENV_NAME"
-$RailMongo   = "INCOLLA_NOME_SERVIZIO_MONGODB"   # es. MongoDB
-
-if ($RailProject -notmatch '^[0-9a-fA-F-]{36}$') { Write-Error 'STOP: Project ID non sembra UUID' }
-if ($RailMongo -match '(?i)api|omnia-api') { Write-Error 'STOP: servizio sembra API, non Mongo' }
-```
-
-### 7.4 Prove di identità (sola lettura)
-
-```powershell
+if ($RailProject -notmatch '^[0-9a-fA-F-]{36}$') { Write-Error 'STOP: Project ID non UUID' }
 railway whoami
 railway status --project $RailProject --environment $RailEnv
 ```
 
 | Atteso | STOP |
 |--------|------|
-| Account Founder · progetto/env = commerciali attesi | Account/progetto/env errati |
+| Account Founder · progetto/env commerciali | Qualsiasi mismatch |
+
+Ignora `railway status` senza flag (contesto cartella). **Non** fare `link`.
+
+### 7.3 Quale dei **due** Mongo — prova di corrispondenza (senza copiare secret)
+
+Esistono due servizi Mongo nel progetto. **Non** basta che il nome contenga “Mongo” o non sia `omnia-api`.
+
+**Passo A — Cosa usa `omnia-api` (solo riferimento variabile)**
+
+1. Railway → servizio **`omnia-api`** (API, non DB) → **Variables**.  
+2. Trova `MONGO_URL` (o `DATABASE_URL` se presente).  
+3. Se è una **Reference** Railway, il testo è del tipo:  
+   `${{NomeServizioMongo.MONGO_URL}}`  
+4. Annota **solo** `NomeServizioMongo` → questa è `$RailMongoRequired`.  
+5. **Non** aprire/copiare il valore segreto dell’URI. **Non** screenshot.
+
+**Passo B — Host privato (solo hostname, niente password)**
+
+1. Sul servizio Mongo candidato (quello il cui nome = `$RailMongoRequired`): Variables → annota **solo** `MONGOHOST` / `RAILWAY_PRIVATE_DOMAIN` (hostname, es. `*.railway.internal`).  
+2. Opzionale controllo: su `omnia-api`, se la UI mostra un’anteprima host della reference, verifica che l’host coincida — **senza** copiare user/password/query.
+
+**Passo C — Bind sessione**
 
 ```powershell
-# Contesto implicito della cartella: IGNORARE se diverso
-railway status
+$RailMongoRequired = "INCOLLA_NOME_DA_REFERENCE_OMNIA_API"  # esatto da ${{…}}
+$RailMongo         = $RailMongoRequired
+if ($RailMongo -match '(?i)api|omnia-api') { Write-Error 'STOP: non è un servizio Mongo' }
+if (-not $RailMongo) { Write-Error 'STOP: nome Mongo da reference assente' }
+# STOP se non hai completato Passo A: non indovinare il nome
 ```
 
-Se questo (senza flag) mostra altro progetto: **non** fare `link` · continua solo con `$RailProject` / `$RailEnv`.
+| PASS | STOP |
+|------|------|
+| `$RailMongo` = nome dentro `${{…MONGO_URL}}` di `omnia-api` | Nome indovinato · due Mongo e reference non letta · mismatch host |
 
-**STOP** se non puoi dimostrare a voce alta: “sto per connettermi al servizio Mongo del progetto X env Y”.
+**Non assumere** che un servizio chiamato semplicemente `MongoDB` sia quello giusto se la reference dice altrimenti (es. `MongoDB-xxxx`).
 
 ---
 
-## 8. Tunnel — comando **completo** (non è il dump)
+## 8. Tunnel — solo dopo **Auth A**
 
-**Terminale A** (resta aperto):
+**Terminale A:**
 
 ```powershell
-# VIETATO: railway connect MongoDB --tunnel-only -P 27017
-# (manca project/env → rischio contesto implicito)
+# VIETATO (contesto implicito):
+# railway connect MongoDB --tunnel-only -P 27017
 
 railway connect $RailMongo `
   --project $RailProject `
@@ -269,26 +293,22 @@ railway connect $RailMongo `
 
 | Atteso | STOP |
 |--------|------|
-| Tunnel su `127.0.0.1:27017` · hold fino a Ctrl+C | Errore progetto · connette API · chiede `--no-ssh` |
+| Tunnel `127.0.0.1:27017` | Progetto/env/service errati · API |
 
-Se la CLI stampa password/URI: **non** salvare · usa solo la porta `27017` · username da UI Variables del servizio **Mongo** · password solo ai prompt successivi · a fine `Ctrl+C` + `cls`.
-
-**Interruzione tunnel:** Ctrl+C · non dump · dismount `V:` se chiudi sessione.
+Secret stampati dalla CLI: non salvare · `cls` a fine · username da UI del **medesimo** `$RailMongo`.
 
 ---
 
-## 9. Preflight Mongo read-only (identity gate)
+## 9. Preflight Mongo read-only — solo dopo **Auth A**
 
-**Terminale B** · TEMP già su `V:\tmp` · tunnel su.
+**Terminale B** · TEMP=`V:\tmp` · tunnel su · `$RailMongo` già bindato (§7.3).
 
 ```powershell
-$MongoUser = "INCOLLA_MONGO_USERNAME"   # da UI Variables servizio Mongo
+$MongoUser = "INCOLLA_MONGO_USERNAME"  # Variables del servizio $RailMongo — non dell'API
 mongosh --host 127.0.0.1 --port 27017 -u $MongoUser --authenticationDatabase admin
 ```
 
-Password al prompt (niente `--password` in chiaro).
-
-In `mongosh`:
+Password al prompt.
 
 ```javascript
 db.version()
@@ -300,29 +320,27 @@ exit
 
 | Check | Atteso | STOP |
 |-------|--------|------|
-| version | ~8.0.38 | altra major inattesa |
-| hello | no `setName` (standalone) | replica set inattesa |
+| version | ~8.0.38 | mismatch |
+| hello | standalone (no setName) | RS inattesa |
 | count | **57** | ≠ 57 |
-| dataSize | ~1e7 byte | ordine GB senza spiegazione |
+| dataSize | ~10–12e6 | ordine inatteso |
 
-Fallimento → Ctrl+C tunnel · Dismount · **nessun** dump.
+Annota solo metadati (no URI/password). Fallimento → Ctrl+C tunnel · Dismount · **nessun** dump.
 
-Annota solo: version, standalone, 57, dataSize circa, ora Europe/Rome.
+**Auth A termina qui** se non c’è ancora Auth B: puoi chiudere tunnel e dismount senza dump.
 
 ---
 
-## 10. Dump Mode B — comandi completi
+## 10. Dump Mode B — solo dopo **Auth B** (§15)
 
-> **Eseguire solo dopo firma §15.**  
-> Senza firma: fermarsi qui.
+> Senza **Auth B**: fermarsi. Auth A **non** autorizza questa sezione.
 
 ### 10.0 Prerequisiti immediati
 
-- `V:` montato NTFS · free ≥ 100 MB (§2, §5)  
-- TEMP=`V:\tmp` (§6)  
-- Tunnel attivo (§8)  
-- Identity gate PASS (§9)  
-- Firma §15 presente  
+- **Auth B** presente (§15)  
+- **Auth A** già PASS (identità Mongo §7.3 + tunnel + mongosh)  
+- `V:` montato · free ≥ 100 MB · TEMP=`V:\tmp`  
+- Tunnel attivo su `$RailMongo` corretto  
 
 ### 10.1 Crea OUTDIR
 
@@ -371,22 +389,90 @@ $code
 
 ---
 
-## 11. Verifica archivio (L2–L3)
+## 11. Verifica archivio (L2–L3) — **niente target implicito**
+
+### 11.0 Fatto tecnico (verificato in lab locale agent, 2026-12-01)
+
+- `mongorestore --dryRun` **non importa** documenti (summary: `0 document(s) restored`), ma **si collega comunque** a un server Mongo.  
+- Default MongoDB Tools: **`localhost:27017`** se ometti `--host`/`--port`.  
+- Con tunnel Railway su `27017`, un dryRun **senza** host/port punta al **commerciale** (o fallisce/inganna).  
+- **VIETATO:**
+
+```powershell
+# VIETATO — target implicito
+mongorestore --gzip --archive="$Archive" --dryRun --nsInclude="omnia.*"
+```
+
+### 11.1 L2a — offline (sempre, **senza** Mongo)
+
+Preferibile **chiudere il tunnel** (`Ctrl+C` sul Terminale A) **prima** del dryRun, così `27017` non è il commerciale.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 $Archive | Tee-Object -FilePath "$Archive.sha256"
-mongorestore --gzip --archive="$Archive" --dryRun --nsInclude="omnia.*"
+(Get-Item $Archive).Length
+```
+
+| PASS L2a | STOP |
+|----------|------|
+| Hash scritto · Length &gt; 0 | File assente |
+
+### 11.2 L2b — dryRun su **mongod locale porta 27018** (raccomandato)
+
+Richiede `mongod` installato sul PC (Database Tools / MongoDB Community). **Non** usa il tunnel.
+
+```powershell
+# Terminale C — mongod usa path SOLO su V:
+$LocalDb = "V:\tmp\mongod-dryrun-db"
+New-Item -ItemType Directory -Force -Path $LocalDb | Out-Null
+# Avvia mongod in un'altra finestra (esempio):
+# mongod --dbpath "V:\tmp\mongod-dryrun-db" --port 27018 --bind_ip 127.0.0.1
+
+mongorestore `
+  --host 127.0.0.1 `
+  --port 27018 `
+  --gzip `
+  --archive="$Archive" `
+  --dryRun `
+  --nsInclude="omnia.*" `
+  -v
 $dry = $LASTEXITCODE
 $dry
 ```
 
-| PASS L2 | STOP |
-|---------|------|
-| `$dry -eq 0` · `.sha256` esiste | dryRun fail → conserva archive su `V:` · investiga · non cancellare alla cieca |
+| PASS L2b | STOP |
+|----------|------|
+| exit 0 · log mostra collection `omnia.*` · `0 document(s) restored` | exit ≠ 0 · hai omesso host/port · hai usato 27017 con tunnel su |
 
-L3: dal log dryRun, namespace `omnia.*` coerenti con 57 — senza stampare documenti.
+Poi spegni il mongod locale (chiudi la finestra / stop processo).  
+Conteggio documenti sul locale deve restare irrilevante (DB throwaway).
 
-**Interruzione dryRun:** non cancella l’archive · ripeti dryRun.
+### 11.3 L2b-fallback — dryRun sul tunnel (solo se manca mongod locale)
+
+**Resta Auth A** · tunnel ancora su · **host/port/user espliciti**:
+
+```powershell
+mongorestore `
+  --host 127.0.0.1 `
+  --port 27017 `
+  --username $MongoUser `
+  --authenticationDatabase admin `
+  --gzip `
+  --archive="$Archive" `
+  --dryRun `
+  --nsInclude="omnia.*" `
+  -v
+```
+
+Password al prompt.  
+Questo **è** un contatto RO col commerciale: non importa dati (`--dryRun`), ma **non** è verifica offline. Preferire §11.2.
+
+| PASS | STOP |
+|------|------|
+| exit 0 · `0 document(s) restored` · ns `omnia.*` | Comando senza host/port · restore non-dry |
+
+### 11.4 L3
+
+Dal log `-v` dryRun: presenza delle collection attese (ordine di **57**) — **senza** stampare documenti.
 
 ---
 
@@ -409,9 +495,43 @@ MANIFEST: `secure_delete=not_guaranteed; primary_control=veracrypt_dismount; age
 
 ## 13. MANIFEST + dismount
 
-### 13.1 MANIFEST.json (su `V:\omnia-dr\p0-…\`)
+### 13.1 MANIFEST.json — comando completo (no secret)
 
-Campi minimi (no secret): `stamp`, `mode:B`, `topology:standalone`, `mongo_version`, `collections_expected:57`, `dataSize_approx`, `archive_sha256`, `media_file_count:0`, `consistency:non_PIT_standalone`, `l4:false`, `destination:A2_veracrypt`, `container:omnia-ext001.hc`, `container_mb:512`, `age_used:false`, `encryption_at_rest:veracrypt_only`, `veracrypt_installer_signature:verified|not_verified`.
+Esegui **dopo** L2a (hash disponibile). Adatta i valori `INCOLLA_*` dai tuoi appunti preflight (solo metadati).
+
+```powershell
+$ManifestPath = Join-Path $OutDir "MANIFEST.json"
+$sha = (Get-Content "$Archive.sha256" | Select-Object -First 1)
+# Se Tee-Object ha scritto un oggetto, usa:
+$hash = (Get-FileHash -Algorithm SHA256 $Archive).Hash
+$manifest = [ordered]@{
+  stamp = $Stamp
+  mode = "B"
+  topology = "standalone"
+  mongo_version = "INCOLLA_VERSIONE"          # es. 8.0.38
+  collections_expected = 57
+  dataSize_approx = "INCOLLA_DATASIZE"        # numero da preflight
+  archive_bytes = (Get-Item $Archive).Length
+  archive_sha256 = $hash
+  media_file_count = 0
+  media_skipped = $true
+  consistency = "non_PIT_standalone"
+  l4 = $false
+  destination = "A2_veracrypt"
+  container = "omnia-ext001.hc"
+  container_mb = 512
+  age_used = $false
+  encryption_at_rest = "veracrypt_only"
+  railway_mongo_service_matched_via_api_reference = $true
+  dump_archive_size_budget_note = "15MB_estimate_not_measured"
+  veracrypt_installer_signature = "INCOLLA_verified_or_not_verified"
+  dryRun_target = "INCOLLA_local_27018_or_tunnel_27017_explicit"
+}
+$manifest | ConvertTo-Json | Set-Content -Path $ManifestPath -Encoding utf8
+Get-Content $ManifestPath
+```
+
+Atteso: file JSON su `V:\…` · **nessuna** password/URI.
 
 ### 13.2 Dismount
 
@@ -436,39 +556,57 @@ Eject Toshiba.
 
 ## 14. Checklist Founder
 
-### Pre-dump (obbligatorie prima della firma §15)
+### A — Solo PC (nessun commerciale; nessuna auth)
 
-| # | Passo | Evidenza / risultato atteso | ☐ |
-|---|-------|-----------------------------|---|
-| 1 | OS/ESU/VeraCrypt 1.26.31 | Come §0 | |
-| 2 | Firma installer §4.1 | Valid **o** `NON_VERIFICATA` annotata | |
-| 3 | Tool railway + mongodump/mongosh | Comandi §4.2 OK | |
-| 4 | `.hc` 512 MB intatto | `Get-Item` Length OK · non ricreato | |
-| 5 | Mount `V:` NTFS free≥100MB | `Get-Volume` | |
-| 6 | TEMP=`V:\tmp` | echo §6 | |
-| 7 | `$RailProject/$RailEnv/$RailMongo` + `status --project/--environment` | Progetto/env commerciali · Mongo≠API | |
-| 8 | Tunnel con **tutti** i flag §8 | 127.0.0.1:27017 | |
-| 9 | mongosh identity | 8.0.38 · standalone · 57 | |
+| # | Passo | Evidenza | ☐ |
+|---|-------|----------|---|
+| A1 | OS/ESU/VeraCrypt | §0 | |
+| A2 | Firma installer | §4.1 Valid o NON_VERIFICATA | |
+| A3 | Tool | §4.2 | |
+| A4 | `.hc` intatto | Length ~512 MB | |
+| A5 | Mount `V:` + TEMP | NTFS · free≥100MB · TEMP=V:\tmp | |
 
-### Post-firma (solo dopo §15)
+### B — Solo dopo **Auth A** (§15)
 
-| # | Passo | Atteso | ☐ |
-|---|-------|--------|---|
-| 10 | Firma §15 | Testo esatto | |
-| 11 | mongodump §10 | L1 | |
-| 12 | SHA+dryRun §11 | L2 | |
-| 13 | MANIFEST §13 | Scritto | |
-| 14 | Dismount + eject | `Test-Path V:\` False | |
+| # | Passo | Evidenza | ☐ |
+|---|-------|----------|---|
+| B1 | Auth A firmata | Testo §15 A | |
+| B2 | Project/env status | §7.2 | |
+| B3 | Mongo match via reference `omnia-api` | §7.3 `$RailMongo` = nome in `${{…}}` | |
+| B4 | Tunnel esplicito | §8 | |
+| B5 | mongosh RO identity | 8.0.38 · standalone · 57 | |
+
+### C — Solo dopo **Auth B** (§15)
+
+| # | Passo | Evidenza | ☐ |
+|---|-------|----------|---|
+| C1 | Auth B firmata | Testo §15 B | |
+| C2 | mongodump | L1 | |
+| C3 | SHA + dryRun **esplicito** | §11 (no default host) | |
+| C4 | MANIFEST | §13.1 | |
+| C5 | Dismount | `Test-Path V:\` False | |
 
 ---
 
-## 15. Frase esatta autorizzazione dump
+## 15. Due autorizzazioni distinte (frasi esatte)
+
+### Auth A — preflight commerciale read-only (**non** dump)
 
 ```
-OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.2 — checklist §14 pre-dump voci 1-9 completate — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato
+OMNIA — AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2 — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3 — checklist §14 A completata — consentito: railway status/connect tunnel + mongosh RO su Mongo identificato via reference omnia-api — VIETATO: mongodump, restore non-dryRun, mutate Railway, deploy
 ```
 
-Senza questa frase: **nessun** §10.
+### Auth B — dump Mode B (solo dopo Auth A PASS)
+
+```
+OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3 — Auth A PASS — checklist §14 B PASS — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato — dryRun solo con host/port espliciti
+```
+
+**Regole**
+
+- Auth A **non** implica Auth B.  
+- Auth B **non** sostituisce Auth A (il preflight deve risultare PASS).  
+- Questo file / questo commit **non** concedono né A né B.
 
 ---
 
@@ -476,18 +614,19 @@ Senza questa frase: **nessun** §10.
 
 | Requisito | Evidenza | Verdetto |
 |-----------|----------|----------|
-| Comandi dump completi inline | §10–13 | **PASS doc v1.2** |
-| Railway project/env/service espliciti | §7–8 · comando vietato documentato | **PASS doc** |
-| age coerente | §1 solo VeraCrypt | **PASS** (contraddizione rimossa) |
-| 512 MB + temp | §2 budget + STOP 100MB | **PASS** bound attuale |
-| Checklist / frase allineate | §14–15 | **PASS** |
+| dryRun senza target implicito | §11 · lab locale dryRun | **PASS doc v1.3** |
+| Identità Mongo tra due servizi | §7.3 reference `${{Servizio.MONGO_URL}}` | **PASS doc** (prova a carico Founder in Auth A) |
+| Auth A ≠ Auth B | §14–15 | **PASS doc** |
+| Budget 15 MB come stima | §2 | **PASS** (etichettato STIMA) |
+| MANIFEST comando | §13.1 | **PASS doc** |
+| Dump / preflight eseguiti | — | **NO** |
 | L4 | standalone | **FAIL / non obiettivo** |
-| Dump eseguito | — | **NO** |
 
-**Rischi residui:** echo tunnel CLI · leak OS su C: · non-PIT · USB yank · firma installer aperta · SPOF Toshiba.
+**Rischi residui:** echo tunnel · leak OS C: · non-PIT · USB yank · firma installer · SPOF Toshiba · fallback dryRun-on-tunnel (se usato) = contatto RO commerciale.
 
 ### Decisione
 
-**A2 PRONTA PER REVISIONE FOUNDER** (runbook v1.2 coerente).  
+**A2 PRONTA PER REVISIONE FOUNDER** (v1.3 corregge i tre STOP documentali).  
 
-**A2 NON PRONTA all’esecuzione dump** finché checklist §14 voci 1–9 + frase §15.
+**NON PRONTA** per Auth B (dump).  
+**NON AUTORIZZATA** Auth A in questo ciclo — da valutare **separatamente** dal Founder.

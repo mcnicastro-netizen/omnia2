@@ -1,45 +1,43 @@
-# Report — Revisione finale runbook A2 VeraCrypt **v1.2**
+# Report — Fix finale runbook A2 VeraCrypt **v1.3**
 
 **Data:** 2026-12-01 Europe/Rome  
-**Mandato:** correzione criticità Founder · **nessun** dump/tunnel/Mongo commerciale  
-**Runbook SoT:** `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.2**
+**Base:** v1.2 @ `72456ff` · **nessun** tunnel/dump/Mongo commerciale in questo ciclo  
 
 ---
 
-## 1. Criticità Founder → correzione
+## 1. Correzioni bloccanti
 
-| # | Criticità | Correzione v1.2 |
-|---|-----------|-----------------|
-| 1 | Dump con rinvio BitLocker / comandi incompleti | §10–13 comandi PowerShell completi, STOP, interruzione; **zero** rinvii BitLocker |
-| 2 | `connect` senza project/env | §8 comando obbligatorio con `$RailProject` `$RailEnv` `$RailMongo`; riga **vietata** senza flag |
-| 3 | Contraddizione age (dentro vs fuori) | §1: **solo VeraCrypt**; age **fuori scope** EXT-001 A2; niente `V:\keys` |
-| 4 | Checklist §9 vs §12 | Checklist = **§14**; auth = **§15**; frase aggiornata a v1.2 |
+| # | Problema | Fix v1.3 |
+|---|----------|----------|
+| 1 | `mongorestore --dryRun` senza host/port → default `localhost:27017` (tunnel) | §11: comando implicito **VIETATO**; L2a SHA offline; L2b dryRun su **27018 locale** esplicito; fallback tunnel solo con host/port/user espliciti; lab: dryRun → `0 document(s) restored` |
+| 2 | Due Mongo; anti-API insufficiente | §7.3: nome servizio = reference `${{Servizio.MONGO_URL}}` su `omnia-api` + check host; STOP se non dimostrabile |
+| 3 | Checklist preflight prima di firma dump | §14 A/B/C · §15 **Auth A** ≠ **Auth B** |
 
-## 2. Spazio 512 MB
+Altri: path installer VeraCrypt via `Get-ChildItem`; budget 15 MB etichettato **STIMA**; MANIFEST con `ConvertTo-Json` completo.
 
-Budget §2: dump+temp+meta+margine ≪ 100 MB vs ~500 MB usable · STOP se `SizeRemaining < 100MB` · **non** ricreare `.hc`.
-
-## 3. Test locali (statici)
+## 2. Test locali
 
 | Test | Esito |
 |------|--------|
-| `railway connect --help` | `--project` `--environment` `--tunnel-only` `-P` presenti |
-| Assenza stringa BitLocker reuse / `V:\keys` / age-keygen nel runbook v1.2 | Verificato con ripgrep |
-| Assenza URI con credenziali | OK |
-| Tunnel/mongodump commerciali | **NON eseguiti** |
+| mongorestore --dryRun su archive di lab | exit 0 · `0 document(s) restored` · count DB invariato |
+| Default host docs MongoDB | localhost:27017 |
+| `railway connect --help` | `--project` `--environment` |
+| Accesso commerciale | **NON eseguito** |
 
-## 4. File toccati
+## 3. File
 
-- `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` (v1.2)
-- questo report
-- `docs/ops/FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md`
-- `docs/ops/EXTERNAL-OPERATIONS-AUTH-REGISTRY.md`
+- `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` v1.3  
+- questo report  
+- `docs/ops/FOUNDER-AUTH-REQUEST-COMMERCIAL-MONGO-COPY.md`  
+- `docs/ops/EXTERNAL-OPERATIONS-AUTH-REGISTRY.md`  
 
-## 5. Verdetto
+## 4. Verdetto
 
-**A2 PRONTA PER REVISIONE FOUNDER.**  
-**NON PRONTA all’esecuzione dump** (serve §14 voci 1–9 + frase §15).
+**A2 PRONTA PER REVISIONE FOUNDER** (documentazione).  
 
-## 6. STOP
+**NON PRONTA** per autorizzare il dump (Auth B).  
+**Auth A non concessa** da questo ciclo — da valutare separatamente.
 
-Questo mandato **non** autorizza EXT-001 dump.
+## 5. STOP
+
+Nessuna operazione commerciale autorizzata o eseguita.
