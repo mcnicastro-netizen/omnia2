@@ -80,33 +80,22 @@ Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** 
 
 ---
 
-## 4. Autenticazione ed esecuzione (anti-leak URI)
+## 4. Autenticazione ed esecuzione A2 (Windows) — anti-leak
 
-```bash
-set +o history
-umask 077
-OUTDIR="$HOME/Secure/omnia-dr/p0-$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p "$OUTDIR" && chmod 700 "$OUTDIR"
-STAMP=$(basename "$OUTDIR" | sed 's/p0-//')
+**SoT comandi:** `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md` §3.
 
-read -s MONGO_URL && export MONGO_URL   # nessun echo
-mongodump --uri="$MONGO_URL" --db=omnia --gzip \
-  --archive="$OUTDIR/omnia-commercial-${STAMP}.archive.gz"
-echo $? > "$OUTDIR/mongodump.exit"
-unset MONGO_URL
-set -o history
-```
+1. OUTDIR su lettera BitLocker verificata  
+2. Terminale A: `railway connect MongoDB --tunnel-only -P 27017` (niente `--no-ssh`)  
+3. Terminale B: username + password via `Read-Host -AsSecureString` → URI solo in memoria verso `127.0.0.1`  
+4. Identity gate: version / `hello` / 57 collection — **STOP** se ≠ DEC-2  
+5. `mongodump --uri=… --db=omnia --gzip --archive=OUTDIR\…`  
+6. `Get-FileHash SHA256` · `mongorestore --dryRun`  
+7. `age -r <recipient> -o ….age` · delete plaintext `.archive.gz`  
+8. MANIFEST senza URI · chiudi tunnel  
 
-Nota: `--uri` può comparire in `ps` per la durata del processo → macchina **single-user** Founder.
+**Vietato:** stampare URI · salvare URI in file · usare `MONGO_PUBLIC_URL` come via primaria · dump su Desktop/Download non cifrati · esecuzione da Cloud Agent.
 
-Poi: media §4.1 → `sha256sum` → `age`/`gpg` → upload **solo ciphertext** → verifica → eliminazione plaintext §4.3.
-
-Mode A (solo se RS), senza `--db`:
-
-```bash
-mongodump --uri="$MONGO_URL" --gzip --oplog \
-  --archive="$OUTDIR/omnia-rs-${STAMP}.archive.gz"
-```
+Mode A (solo se RS in futuro) — **non** applicabile allo stato standalone DEC-2.
 
 ### 4.1 Media (`LOCAL_STORAGE_ROOT` / tip. `/app/.media`) — metodo concreto
 
