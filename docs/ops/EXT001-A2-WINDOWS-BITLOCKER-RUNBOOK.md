@@ -1,12 +1,17 @@
 # EXT-001 — Runbook A2 Windows (BitLocker) · Mode B
 
-**Stato:** procedura **pronta per verifica prerequisiti Founder** · dump **NON autorizzato** da questo documento  
+> **STORICO / NON PRIMARIO sul PC Founder attuale (2026-12-01).**  
+> Win10 Home + Toshiba `D:` → path operativo sostitutivo:  
+> **`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md`** (file-container VeraCrypt, senza formattare `D:`).  
+> Questo file resta come riferimento se in futuro esiste un volume BitLocker nativo.
+
+**Stato:** sostituito per il Founder PC corrente · dump **NON autorizzato**  
 **Esecutore:** Founder su PC Windows · **non** Cloud Agent  
-**Destinazione:** volume locale **già cifrato BitLocker** (A2)  
+**Destinazione (originale):** volume BitLocker (A2)  
 **Metodo rete:** Railway CLI **SSH tunnel** (`railway connect … --tunnel-only`) → `mongodump` su `127.0.0.1`  
 **Divieti:** Mongo pubblico · TCP proxy pubblico come via primaria · dump su disco non cifrato · Cursor VM  
 
-Auth precedente EXT-001 / STOP-PREFLIGHT **non** autorizza l’esecuzione di questo runbook. Serve **nuova conferma** dopo i check §1–2.
+Auth precedente EXT-001 / STOP-PREFLIGHT **non** autorizza l’esecuzione. Per VeraCrypt: nuova checklist + nuova firma sul runbook sostitutivo.
 
 ---
 

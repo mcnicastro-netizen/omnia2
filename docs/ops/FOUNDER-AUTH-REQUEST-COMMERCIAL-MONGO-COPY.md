@@ -1,13 +1,15 @@
 # RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
-**Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2 Windows.  
-**Percorso operativo scelto:** **A2 Windows BitLocker** — runbook `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md`  
-**Versione:** 2.2 + A2-Windows (2026-12-01 Europe/Rome)  
-**Esecutore dump:** **Founder su Windows** (tunnel Railway CLI + mongodump locale) — **non** Cloud Agent  
+**Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2.  
+**Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` (NTFS, file-container) —  
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md`  
+**Storico BitLocker:** `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md` (non primario su Win10 Home)  
+**Versione:** 2.3 + A2-VeraCrypt (2026-12-01 Europe/Rome)  
+**Esecutore dump:** **Founder su Windows** (tunnel Railway CLI + mongodump su volume VeraCrypt) — **non** Cloud Agent  
 **Preflight:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
 **Media coverage:** `docs/reports/EXT001-MEDIA-COVERAGE-FINAL-VERDICT-2026-11-30.md` (A sufficiente; media 0 file)  
 **Stop Cursor:** `docs/reports/EXT001-EXECUTION-STOP-PREFLIGHT-2026-11-30.md`  
-**Verdetto:** PASS-P0 accettabile · L4 **no** · esecuzione A2 richiede **nuova firma** post-checklist BitLocker/tool
+**Verdetto:** PASS-P0 accettabile · L4 **no** · dump richiede checklist VeraCrypt + **nuova firma**
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -30,18 +32,19 @@ Firma Mode B = accettazione consapevole di una copia **PASS-P0 (L1–L3)** con *
 
 ## 1. Destinazione — **A2 attiva (scelta operativa)** · A1 differita
 
-### A2 — Disco Founder Windows cifrato (BitLocker) — **SCELTA**
+### A2 — Toshiba + VeraCrypt file-container — **SCELTA** (Win10 Home)
 
 | Campo | Valore operativo |
 |-------|------------------|
-| Host | PC Windows Founder |
-| Volume | Lettera con BitLocker **Fully Encrypted + Protection On** (evidenza `manage-bde -status`) |
+| Host | PC Windows 10 Home Founder · `C:` non cifrato |
+| Host disk | Toshiba esterno `D:` NTFS · **no** format · **no** wipe file esistenti |
+| Volume cifrato | File-container VeraCrypt (es. `D:\OMNIA-DR\omnia-ext001.hc`) montato come `V:` |
 | Rete | `railway connect MongoDB --tunnel-only -P 27017` (SSH; **no** Mongo pubblico) |
-| Dump | `mongodump --db=omnia --gzip --archive=…` su `127.0.0.1` → **OUTDIR solo su BitLocker** |
-| Cifratura file | `age` → resta `.age` + `.sha256` + MANIFEST; plaintext eliminato |
-| Media | Skip se 0 file (stato misurato) |
-| Runbook | `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md` |
-| SPOF | Dispositivo Founder finché A1 non esiste |
+| Dump | `mongodump` → **OUTDIR solo su `V:`** · TEMP/TMP su `V:\tmp` |
+| Cifratura file | VeraCrypt (a riposo) + `age` (file) · chiave age **solo** su `V:\keys` |
+| Media | Skip se 0 file |
+| Runbook | `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` |
+| SPOF | Toshiba (+ bisogno copia `.hc`) finché A1 non esiste |
 
 ### A1 — Cloudflare R2 (differita)
 
@@ -80,22 +83,21 @@ Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** 
 
 ---
 
-## 4. Autenticazione ed esecuzione A2 (Windows) — anti-leak
+## 4. Autenticazione ed esecuzione A2 (Windows + VeraCrypt) — anti-leak
 
-**SoT comandi:** `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md` §3.
+**SoT:** `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md`.
 
-1. OUTDIR su lettera BitLocker verificata  
-2. Terminale A: `railway connect MongoDB --tunnel-only -P 27017` (niente `--no-ssh`)  
-3. Terminale B: username + password via `Read-Host -AsSecureString` → URI solo in memoria verso `127.0.0.1`  
-4. Identity gate: version / `hello` / 57 collection — **STOP** se ≠ DEC-2  
-5. `mongodump --uri=… --db=omnia --gzip --archive=OUTDIR\…`  
-6. `Get-FileHash SHA256` · `mongorestore --dryRun`  
-7. `age -r <recipient> -o ….age` · delete plaintext `.archive.gz`  
-8. MANIFEST senza URI · chiudi tunnel  
+1. Monta contenitore VeraCrypt → `V:` · TEMP/TMP = `V:\tmp`  
+2. Terminale A: `railway connect MongoDB --tunnel-only -P 27017`  
+3. Terminale B: SecureString → URI `127.0.0.1`  
+4. Identity gate DEC-2 — **STOP** se fallisce  
+5. `mongodump --db=omnia --gzip --archive` **solo sotto `V:`**  
+6. SHA-256 · `mongorestore --dryRun` · `age` · delete plaintext  
+7. MANIFEST · **Dismount** VeraCrypt · (opz.) copia `.hc` backup  
 
-**Vietato:** stampare URI · salvare URI in file · usare `MONGO_PUBLIC_URL` come via primaria · dump su Desktop/Download non cifrati · esecuzione da Cloud Agent.
+**Vietato:** dump/chiave age su `C:` · format `D:` · sovrascrivere file Toshiba esistenti · Mongo pubblico · Cloud Agent.
 
-Mode A (solo se RS in futuro) — **non** applicabile allo stato standalone DEC-2.
+Mode A — **non** applicabile (standalone DEC-2).
 
 ### 4.1 Media (`LOCAL_STORAGE_ROOT` / tip. `/app/.media`) — metodo concreto
 
@@ -209,7 +211,7 @@ Ctrl+C sicuro sul DB. Archive incompleto → non upload → shred. `unset MONGO_
 |----|--------------------------|
 | DEC-1 Mode B+A1 | Differita (R2 non creato) |
 | **DEC-2 preflight** | **PASS** (standalone 8.0.38 · 57) |
-| **DEC-A2** Mode B su BitLocker Windows | Procedura **pronta** · exec **attende** checklist + nuova firma |
+| **DEC-A2** Mode B su VeraCrypt (Toshiba) | Procedura **pronta a verifica Founder** · dump **attende** checklist + nuova firma |
 | DEC-3 L4-first | Dopo A2 / EXT-003 |
 | DEC-4 freeze totale | Non scelta |
 
@@ -223,5 +225,5 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
 
-**Per eseguire A2:** Founder completa checklist runbook §2.6, poi firma esplicita del tipo:  
-`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS BITLOCKER` (riferimento runbook HEAD).
+**Per eseguire A2:** Founder completa checklist VeraCrypt §9, poi firma:  
+`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT` (riferimento runbook HEAD).
