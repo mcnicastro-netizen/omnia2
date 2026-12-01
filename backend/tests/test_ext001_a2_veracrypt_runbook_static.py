@@ -37,15 +37,15 @@ def registry() -> str:
 
 def test_runbook_version_is_1_4_final(runbook: str):
     assert "**Versione:** **1.4 FINAL**" in runbook
-    assert "PRONTA PER AUTH A" in runbook
-    assert "NON PRONTA PER AUTH B" in runbook
+    assert "AUTH A PASS" in runbook
+    assert "Auth B:" in runbook and "non concessa" in runbook
 
 
 def test_auth_a_b_c_templates_present(runbook: str):
     assert "AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2" in runbook
     assert "AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2" in runbook
     assert "AUTORIZZAZIONE RESTORE DRILL EXT-001 / EXT-003" in runbook
-    assert "Auth A = **non concessa**" in runbook
+    assert "Auth A = **PASS**" in runbook
     assert "Auth B = **non concessa**" in runbook
     assert "Auth C = **non concessa**" in runbook
 
@@ -56,7 +56,7 @@ def test_auth_a_does_not_require_mount(runbook: str):
 
 
 def test_mongo_identity_two_services(runbook: str):
-    assert "MongoDB-mkDx" in runbook
+    assert "MongoDB-mkOx" in runbook
     assert "omnia-api" in runbook
     assert "${{NomeServizio.MONGO_URL}}" in runbook or "${{" in runbook
 
@@ -145,11 +145,11 @@ def test_never_delete_only_l1_pass_copy(runbook: str):
 
 def test_auth_req_aligned_to_v1_4(auth_req: str):
     assert "v1.4 FINAL" in auth_req
-    assert "PRONTA PER AUTH A" in auth_req
+    assert "Auth A **PASS**" in auth_req or "Auth A PASS" in auth_req
     assert "Auth C" in auth_req
     assert "v1.3.1" not in auth_req.split("Versione:")[0]  # header must not pin 1.3.1 as SoT
     assert "**v1.4 FINAL**" in auth_req
-    assert "MongoDB-mkDx" in auth_req
+    assert "MongoDB-mkOx" in auth_req
 
 
 def test_registry_has_a2v4(registry: str):
@@ -173,8 +173,8 @@ def test_bitlocker_points_to_veracrypt_v1_4():
 def test_dr_complete_mentions_a2_veracrypt():
     text = DR_COMPLETE.read_text(encoding="utf-8")
     assert "VeraCrypt" in text
-    assert "PRONTA PER AUTH A" in text
-    assert "Auth A ≠ Auth B ≠ Auth C" in text or "Auth A" in text
+    assert "Auth A" in text and "PASS" in text
+    assert "Auth B" in text
 
 
 def test_size_thresholds_are_estimates(runbook: str):

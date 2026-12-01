@@ -6,7 +6,8 @@
 **Report:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
 **Cifratura A2:** solo VeraCrypt · **Auth A** ≠ **Auth B** ≠ **Auth C**  
 **Versione:** 2.8 + A2-VeraCrypt-v1.4 (2026-12-01 Europe/Rome)  
-**Verdetto documentale:** runbook **PRONTA PER AUTH A** · Auth A/B/C **non** concesse · dump **STOP** · mongod dryRun **non** su V: (~201 MB misurati)
+**Verdetto:** Auth A **PASS** (2026-12-01) · Auth B/C **non** concesse · dump **STOP** · mongod dryRun **non** su V: (~201 MB misurati)  
+**Report Auth A:** `docs/reports/EXT001-A2-AUTH-A-RESULT-2026-12-01.md`
 
 **Inclusione obbligatoria se si firma Auth B:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -37,7 +38,7 @@ Firma Mode B = accettazione consapevole di una copia **PASS-P0 (L1–L3)** con *
 | Host disk | Toshiba esterno `D:` NTFS · **no** format · **no** wipe file esistenti |
 | Volume cifrato | File-container VeraCrypt `D:\OMNIA-DR\omnia-ext001.hc` (512 MB) · mount `V:` **solo per Auth B** |
 | Rete | `railway connect $RailMongo --project … --environment … --tunnel-only -P 27017` (**Auth A**) |
-| Identità Mongo | Nome servizio da reference `${{…MONGO_URL}}` su `omnia-api` (due Mongo possibili: tip. `MongoDB` / `MongoDB-mkDx`) |
+| Identità Mongo | Auth A PASS: reference `omnia-api` → **`MongoDB`** (altro servizio presente: `MongoDB-mkOx`) |
 | Dump | Solo **Auth B** · OUTDIR su `V:` · dryRun con host/port **espliciti** (no default) |
 | Cifratura | Solo VeraCrypt a riposo |
 | Runbook | **v1.4 FINAL** |
@@ -53,7 +54,7 @@ Non attivata. Nessuna creazione bucket in questo mandato. Dopo A2, sync cipherte
 
 ### 2.1 UI Railway
 
-Progetto commerciale / ambiente produzione / servizio Mongo **identificato** dalla reference `MONGO_URL` di `omnia-api` (non indovinare tra `MongoDB` e `MongoDB-mkDx`). Aprire URI in Variables **senza** screenshot del valore.
+Progetto commerciale / ambiente `production` / servizio Mongo **identificato** dalla reference `MONGO_URL` di `omnia-api` (Auth A: **`MongoDB`**, non `MongoDB-mkOx`). Aprire URI in Variables **senza** screenshot del valore.
 
 ### 2.2 Topologia e versione (mongosh Founder — Auth A)
 
@@ -204,7 +205,7 @@ Ctrl+C sicuro sul DB. Archive incompleto → non upload → rimuovere solo parzi
 |----|--------------------------|
 | DEC-1 Mode B+A1 | Differita (R2 non creato) |
 | **DEC-2 preflight** | **PASS** (standalone 8.0.38 · 57) — storico Founder; Auth A A2 ancora da firmare/eseguire sul path VeraCrypt |
-| **DEC-A2** Mode B su VeraCrypt (Toshiba) | Documentazione **PRONTA PER AUTH A** · dump **attende** Auth A PASS + Auth B |
+| **DEC-A2** Mode B su VeraCrypt (Toshiba) | Auth A **PASS** · dump **attende** Auth B separata |
 | DEC-3 L4-first | Dopo A2 / EXT-003 (Auth C) |
 | DEC-4 freeze totale | Non scelta |
 

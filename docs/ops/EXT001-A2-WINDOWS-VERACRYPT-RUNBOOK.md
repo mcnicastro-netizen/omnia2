@@ -10,8 +10,8 @@
 | Tre gate: **Auth A** · **Auth B** · **Auth C** (modelli futuri) | Certificazione L4 / PIT / DR indipendente dal Toshiba |
 | Comandi PowerShell completi inline | Permesso a `railway link` / `up` / deploy / merge |
 
-**Stato auth (ora):** Auth A = **non concessa** · Auth B = **non concessa** · Auth C = **non concessa**.  
-Preparare il contenitore ≠ Auth A ≠ Auth B ≠ Auth C.
+**Stato auth (ora):** Auth A = **PASS** (2026-12-01 · report `EXT001-A2-AUTH-A-RESULT-2026-12-01.md`) · Auth B = **non concessa** · Auth C = **non concessa**.  
+Auth A PASS ≠ Auth B ≠ Auth C.
 
 ---
 
@@ -43,7 +43,7 @@ Preparare il contenitore ≠ Auth A ≠ Auth B ≠ Auth C.
 | Contenitore | `D:\OMNIA-DR\omnia-ext001.hc` · **512 MB** · AES · SHA-512/PBKDF2 · interno **NTFS** · **vuoto di backup** (nessun dump) |
 | Mongo noto (DEC-2 / Founder) | `omnia` · standalone **8.0.38** · **57** coll. · ≈ **10,92 MB** |
 | Media | `STORAGE_BACKEND=local` · `/app/.media` **0 file** |
-| Servizi Railway Mongo | Esistono **due**: tipicamente `MongoDB` e `MongoDB-mkDx` — identità da dimostrare in Auth A |
+| Servizi Railway Mongo | Due: `MongoDB` e `MongoDB-mkOx` (docs storici: mkDx) — Auth A 2026-12-01: reference `omnia-api` → **`MongoDB`** · **PASS** |
 
 **Vietato sempre:** ricreare/sovrascrivere `.hc` · formattare `D:` · cancellare file Toshiba · montare il volume **in questo mandato agent**.
 
@@ -178,7 +178,7 @@ if ($env:TEMP -notlike 'V:\*') { Write-Error 'STOP: TEMP non su V:' }
 
 ---
 
-## 7. Identità Railway + quale Mongo (`MongoDB` vs `MongoDB-mkDx`) — **Auth A**
+## 7. Identità Railway + quale Mongo (`MongoDB` vs `MongoDB-mkOx`) — **Auth A**
 
 ### 7.1 Divieti
 
@@ -200,7 +200,7 @@ Ignora `railway status` senza flag. **Non** `link`.
 
 1. UI → servizio **`omnia-api`** → Variables → `MONGO_URL` come **Reference**  
    forma `${{NomeServizio.MONGO_URL}}` → annota **solo** `NomeServizio`  
-   (es. `MongoDB` **oppure** `MongoDB-mkDx` — quello che appare nella reference).  
+   (es. `MongoDB` **oppure** `MongoDB-mkOx` — quello che appare nella reference; Auth A: **`MongoDB`**).  
 2. **Non** aprire il secret URI · **non** screenshot.  
 3. Sul servizio così nominato: annota solo `MONGOHOST` / private hostname.  
 4. Bind:
@@ -429,7 +429,8 @@ OMNIA — AUTORIZZAZIONE RESTORE DRILL EXT-001 / EXT-003 — ambiente locale o i
 | non-PIT dichiarato | §10 | **PASS** (limite) |
 | Installer authenticity | hash match official | **APERTO** finché Founder non confronta |
 | Copia DR indipendente `.hc` | — | **NON DIMOSTRATO** |
-| Auth A/B eseguite | — | **NO** |
+| Auth A eseguita | report 2026-12-01 | **PASS** |
+| Auth B eseguita | — | **NO** |
 | L4 / restore commerciale | — | **FAIL / vietato** |
 
 ### Capacità DR oggi
@@ -442,13 +443,10 @@ OMNIA — AUTORIZZAZIONE RESTORE DRILL EXT-001 / EXT-003 — ambiente locale o i
 | Indipendenza dal Toshiba | **No** (manca seconda copia `.hc` / A1) |
 | Restore drill | **No** (Auth C futura) |
 
-### Decisione finale (documentale)
+### Decisione finale
 
-**PRONTA PER AUTH A**
+**AUTH A PASS** (eseguita 2026-12-01 · tunnel chiuso · no dump).
 
-Il Founder può decidere consapevolmente se concedere Auth A (preflight RO) senza ulteriori chiarimenti documentali obbligatori.  
-Rischi residui Auth A (echo tunnel, leak OS, installer hash non matched) restano da **accettare esplicitamente** nella firma Auth A, oppure il Founder può esigere prima `hash_matched_official=yes`.
-
-**NON PRONTA PER AUTH B** (manca Auth A PASS + dump non autorizzato).  
-**Auth C** futura.  
-Questo ciclo **non** concede Auth A/B/C e **non** esegue operazioni commerciali.
+**Auth B:** ancora **non concessa** — richiede firma Founder separata.  
+**Auth C:** futura.  
+Non procedere al dump senza Auth B.

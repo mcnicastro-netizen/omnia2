@@ -30,13 +30,13 @@ Diff automatico: **36** in entrambi · **21** in DB∉JSONL · **15** in JSONL�
 2) **EXT-001** dump Mode B `--db=omnia` (copre tutte le **57**) + **media** off-box — rete materiale PASS-P0.  
 3) EXT-003 → EXT-002a → … (invariato).  
 
-**Prossimo passo Founder:** decidere **Auth A** sul path A2 VeraCrypt (runbook v1.4), non “dump” diretto.
+**Prossimo passo Founder:** decidere **Auth B** (dump) sul path A2 VeraCrypt — Auth A già **PASS**; non procedere automaticamente.
 
 **Aggiornamento destinazione A2 (2026-12-01):** path operativo Founder PC =  
 `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.4 FINAL** · Toshiba file-container ·  
 cifratura = **solo VeraCrypt** (age fuori scope A2) · A1 R2 **differita**.  
-Verdetto documentale: **PRONTA PER AUTH A**. Copia materiale DB off-box: **ancora assente**.  
-Auth A ≠ Auth B ≠ Auth C (restore drill = EXT-003). Capacità DR pre-GTM: **invariata FAIL** finché non esiste dump L1–L3 off-box.
+Verdetto Auth A: **PASS** (2026-12-01). Copia materiale DB off-box: **ancora assente** (dump = Auth B, non concessa).  
+Auth A PASS ≠ Auth B ≠ Auth C (restore drill = EXT-003). Capacità DR pre-GTM: **invariata FAIL** finché non esiste dump L1–L3 off-box.
 
 ---
 
@@ -129,7 +129,7 @@ Procedura eseguita Founder · COUNT=57 · nessuna modifica dati.
 ### Domande obbligatorie
 
 1. **Solo `mongodump --db=omnia` basta a ricostruire il servizio?** **No.**  
-2. **Fuori dal dump:** media/blob, variabili/segreti, utenti Mongo, FE, DNS, Stripe/Resend state, eventuali DB secondari (`MongoDB-mkDx` ruolo **NON VERIFICATO**).  
+2. **Fuori dal dump:** media/blob, variabili/segreti, utenti Mongo, FE, DNS, Stripe/Resend state, eventuali DB secondari (`MongoDB-mkOx` ruolo **NON VERIFICATO**; Auth A: API usa `MongoDB`).  
 3. **Foto/documenti protetti separatamente?** Solo se volume media + bak job +/o object store esterni sono effettivi — **NON DIMOSTRATO** in commerciale.  
 4. **Credenziali recuperabili senza chiaro nel backup?** Sì come **riferimenti** + vault Founder/provider — non come plaintext nell’archive.  
 5. **Collegamento DB↔storage↔codice?** Path in documenti Mongo + `LOCAL_STORAGE_ROOT` + immagine deploy — richiede inventario path + digest.  

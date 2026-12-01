@@ -22,6 +22,7 @@
 | EXT-001-A2V3 | 2026-12-01 | Fix v1.3 dryRun/host, Mongo match, Auth A≠B | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.3.1 |
 | EXT-001-A2V31 | 2026-12-01 | v1.3.1 footprint mongod ~201MB + MSI | Lab+docs | — | Nullo | €0 | N/A | Docs | Superato da v1.4 |
 | EXT-001-A2V4 | 2026-12-01 | Chiusura documentale v1.4 FINAL · Auth A/B/C · test statici | Repo+lab | — | Nullo | €0 | N/A | Docs | **PRONTA PER AUTH A**; Auth A/B/C NON concesse; no ops commerciali |
+| EXT-001-A2-AUTH-A | 2026-12-01 | Auth A preflight RO tunnel+mongosh | Commerciale `omnia-api`/`production`/`MongoDB` | Metadati DB | Basso (echo tunnel) | €0 | **AUTORIZZATA** Founder | **PASS** | 8.0.38 standalone · 57 coll. · dataSize 10768436 · tunnel chiuso · no dump · report `EXT001-A2-AUTH-A-RESULT-2026-12-01.md` |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
 | EXT-003 | — | Restore drill isolato (Auth C) da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-Auth B · Auth C dedicata | No | Mai su Mongo commerciale |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |
