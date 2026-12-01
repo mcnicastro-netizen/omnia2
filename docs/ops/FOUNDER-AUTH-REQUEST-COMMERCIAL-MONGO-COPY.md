@@ -1,15 +1,13 @@
 # RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
 **Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2.  
-**Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` (NTFS, file-container) —  
-`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md`  
-**Storico BitLocker:** `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md` (non primario su Win10 Home)  
-**Versione:** 2.3 + A2-VeraCrypt (2026-12-01 Europe/Rome)  
-**Esecutore dump:** **Founder su Windows** (tunnel Railway CLI + mongodump su volume VeraCrypt) — **non** Cloud Agent  
-**Preflight:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
-**Media coverage:** `docs/reports/EXT001-MEDIA-COVERAGE-FINAL-VERDICT-2026-11-30.md` (A sufficiente; media 0 file)  
-**Stop Cursor:** `docs/reports/EXT001-EXECUTION-STOP-PREFLIGHT-2026-11-30.md`  
-**Verdetto:** PASS-P0 accettabile · L4 **no** · dump richiede checklist VeraCrypt + **nuova firma**
+**Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` —  
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.1** (contenitore Founder già creato; dump **non** autorizzato)  
+**Completamento prep:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
+**Storico BitLocker:** `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md`  
+**Versione:** 2.4 + A2-VeraCrypt-v1.1 (2026-12-01 Europe/Rome)  
+**Esecutore dump (futuro):** Founder Windows · tunnel con `--project/--environment` espliciti · **no** `railway link`/`up`  
+**Verdetto:** A2 **pronta per revisione Founder** · dump solo con checklist §12 + frase §13 del runbook v1.1
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -225,5 +223,5 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
 
-**Per eseguire A2:** Founder completa checklist VeraCrypt §9, poi firma:  
-`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT` (riferimento runbook HEAD).
+**Per eseguire A2:** checklist runbook v1.1 §12 righe 1–9, poi frase esatta §13:  
+`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.1 — checklist §12 righe 1–9 completate — Mode B non-PIT accettato`
