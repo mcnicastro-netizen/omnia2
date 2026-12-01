@@ -2,12 +2,12 @@
 
 **Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2.  
 **Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` —  
-`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.1** (contenitore Founder già creato; dump **non** autorizzato)  
-**Completamento prep:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
-**Storico BitLocker:** `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md`  
-**Versione:** 2.4 + A2-VeraCrypt-v1.1 (2026-12-01 Europe/Rome)  
-**Esecutore dump (futuro):** Founder Windows · tunnel con `--project/--environment` espliciti · **no** `railway link`/`up`  
-**Verdetto:** A2 **pronta per revisione Founder** · dump solo con checklist §12 + frase §13 del runbook v1.1
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.2** (contenitore già creato; dump **non** autorizzato)  
+**Report revisione:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
+**Cifratura A2:** **solo VeraCrypt** (age fuori scope)  
+**Versione:** 2.5 + A2-VeraCrypt-v1.2 (2026-12-01 Europe/Rome)  
+**Esecutore dump (futuro):** Founder · `connect` con project/env/service espliciti · **no** link/up  
+**Verdetto:** A2 **pronta per revisione Founder** · dump solo checklist §14 voci 1–9 + frase §15
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -83,17 +83,16 @@ Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** 
 
 ## 4. Autenticazione ed esecuzione A2 (Windows + VeraCrypt) — anti-leak
 
-**SoT:** `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md`.
+**SoT:** runbook **v1.2**.
 
-1. Monta contenitore VeraCrypt → `V:` · TEMP/TMP = `V:\tmp`  
-2. Terminale A: `railway connect MongoDB --tunnel-only -P 27017`  
-3. Terminale B: SecureString → URI `127.0.0.1`  
-4. Identity gate DEC-2 — **STOP** se fallisce  
-5. `mongodump --db=omnia --gzip --archive` **solo sotto `V:`**  
-6. SHA-256 · `mongorestore --dryRun` · `age` · delete plaintext  
-7. MANIFEST · **Dismount** VeraCrypt · (opz.) copia `.hc` backup  
+1. Monta `.hc` → `V:` · TEMP=`V:\tmp`  
+2. `railway status/connect` con `--project` + `--environment` + servizio Mongo (mai senza flag)  
+3. `mongosh`/`mongodump` con password **al prompt** su `127.0.0.1`  
+4. Identity 8.0.38 / standalone / 57 — STOP se fallisce  
+5. Dump solo su `V:` · SHA · dryRun · MANIFEST  
+6. Dismount VeraCrypt (cifratura a riposo = **solo** VeraCrypt; **no** age in questo runbook)  
 
-**Vietato:** dump/chiave age su `C:` · format `D:` · sovrascrivere file Toshiba esistenti · Mongo pubblico · Cloud Agent.
+**Vietato:** `railway link`/`up` · format `D:` · ricreare `.hc` · Mongo pubblico · Cloud Agent · chiave age nel contenitore.
 
 Mode A — **non** applicabile (standalone DEC-2).
 
@@ -223,5 +222,5 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
 
-**Per eseguire A2:** checklist runbook v1.1 §12 righe 1–9, poi frase esatta §13:  
-`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.1 — checklist §12 righe 1–9 completate — Mode B non-PIT accettato`
+**Per eseguire A2:** checklist runbook v1.2 §14 voci 1–9, poi:  
+`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.2 — checklist §14 pre-dump voci 1-9 completate — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato`
