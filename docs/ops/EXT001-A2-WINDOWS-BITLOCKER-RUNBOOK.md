@@ -2,10 +2,10 @@
 
 > **STORICO / NON PRIMARIO sul PC Founder attuale (2026-12-01).**  
 > Win10 Home + Toshiba `D:` → path operativo sostitutivo:  
-> **`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md`** (file-container VeraCrypt, senza formattare `D:`).  
+> **`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` v1.4 FINAL** (file-container VeraCrypt, senza formattare `D:`).  
 > Questo file resta come riferimento se in futuro esiste un volume BitLocker nativo.
 
-**Stato:** sostituito per il Founder PC corrente · dump **NON autorizzato**  
+**Stato:** sostituito per il Founder PC corrente · Auth A/B/C **non** concesse · dump **NON autorizzato**  
 **Esecutore:** Founder su PC Windows · **non** Cloud Agent  
 **Destinazione (originale):** volume BitLocker (A2)  
 **Metodo rete:** Railway CLI **SSH tunnel** (`railway connect … --tunnel-only`) → `mongodump` su `127.0.0.1`  

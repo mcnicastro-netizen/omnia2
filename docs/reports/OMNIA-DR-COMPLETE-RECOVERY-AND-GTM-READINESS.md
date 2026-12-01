@@ -30,7 +30,13 @@ Diff automatico: **36** in entrambi · **21** in DB∉JSONL · **15** in JSONL�
 2) **EXT-001** dump Mode B `--db=omnia` (copre tutte le **57**) + **media** off-box — rete materiale PASS-P0.  
 3) EXT-003 → EXT-002a → … (invariato).  
 
-**Prossimo passo Founder:** decidere firma EXT-001 (ancora non eseguita).
+**Prossimo passo Founder:** decidere **Auth A** sul path A2 VeraCrypt (runbook v1.4), non “dump” diretto.
+
+**Aggiornamento destinazione A2 (2026-12-01):** path operativo Founder PC =  
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.4 FINAL** · Toshiba file-container ·  
+cifratura = **solo VeraCrypt** (age fuori scope A2) · A1 R2 **differita**.  
+Verdetto documentale: **PRONTA PER AUTH A**. Copia materiale DB off-box: **ancora assente**.  
+Auth A ≠ Auth B ≠ Auth C (restore drill = EXT-003). Capacità DR pre-GTM: **invariata FAIL** finché non esiste dump L1–L3 off-box.
 
 ---
 
@@ -178,11 +184,13 @@ Ordine precedente EXT-001→EXT-003→EXT-002 **resta valido** per dump; snapsho
 ### A. EXT-001
 
 - Copertura: tutte le collection `omnia` (post nomi: assert 57).  
-- Media: archivio separato da `LOCAL_STORAGE_ROOT` / volume API.  
-- Consistenza: Mode B gap L4.  
-- Crypto: age/gpg + R2 SSE; chiavi Founder offline.  
-- Verify 57 senza dati: `mongorestore --dryRun` / tool che elenca ns; confronta set nomi.  
-- Size/durata: **NON MISURATE** (volume Mongo max 5GB ⇒ upper bound grezzo).
+- Media: archivio separato da `LOCAL_STORAGE_ROOT` / volume API (oggi 0 file → opzionale).  
+- Consistenza: Mode B gap L4 · **non-PIT** su standalone.  
+- Destinazione attuale: **A2 VeraCrypt** (`EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` v1.4) · A1 R2 differita.  
+- Crypto a riposo A2: **solo VeraCrypt**; age/R2 SSE restano per path A1 futuro.  
+- Verify: `mongorestore --dryRun` con **host/port espliciti** · confronta ns `omnia.*`.  
+- Size/durata dump: **NON MISURATE** (stima runbook; dataSize ~10,92 MB).  
+- Gate: Auth A (RO) → Auth B (dump) → Auth C/EXT-003 (restore isolato).
 
 ### B. EXT-002
 

@@ -2,13 +2,13 @@
 
 **Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2.  
 **Percorso operativo scelto:** **A2 VeraCrypt** su Toshiba `D:` —  
-`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.3.1**  
+`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.4 FINAL**  
 **Report:** `docs/reports/EXT001-A2-VERACRYPT-COMPLETION-2026-12-01.md`  
-**Cifratura A2:** solo VeraCrypt · **Auth A** ≠ **Auth B**  
-**Versione:** 2.7 + A2-VeraCrypt-v1.3.1 (2026-12-01 Europe/Rome)  
-**Verdetto:** runbook **pronta per revisione Founder** · Auth A/B **non** concesse · dump **STOP** · mongod dryRun **non** su V: (~201 MB misurati)
+**Cifratura A2:** solo VeraCrypt · **Auth A** ≠ **Auth B** ≠ **Auth C**  
+**Versione:** 2.8 + A2-VeraCrypt-v1.4 (2026-12-01 Europe/Rome)  
+**Verdetto documentale:** runbook **PRONTA PER AUTH A** · Auth A/B/C **non** concesse · dump **STOP** · mongod dryRun **non** su V: (~201 MB misurati)
 
-**Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
+**Inclusione obbligatoria se si firma Auth B:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
 
 ---
@@ -35,13 +35,13 @@ Firma Mode B = accettazione consapevole di una copia **PASS-P0 (L1–L3)** con *
 |-------|------------------|
 | Host | PC Windows 10 Home Founder · `C:` non cifrato |
 | Host disk | Toshiba esterno `D:` NTFS · **no** format · **no** wipe file esistenti |
-| Volume cifrato | File-container VeraCrypt (es. `D:\OMNIA-DR\omnia-ext001.hc`) montato come `V:` |
-| Rete | `railway connect $RailMongo --project … --environment … --tunnel-only -P 27017` (Auth A) |
-| Identità Mongo | Nome servizio da reference `${{…MONGO_URL}}` su `omnia-api` (due Mongo possibili) |
+| Volume cifrato | File-container VeraCrypt `D:\OMNIA-DR\omnia-ext001.hc` (512 MB) · mount `V:` **solo per Auth B** |
+| Rete | `railway connect $RailMongo --project … --environment … --tunnel-only -P 27017` (**Auth A**) |
+| Identità Mongo | Nome servizio da reference `${{…MONGO_URL}}` su `omnia-api` (due Mongo possibili: tip. `MongoDB` / `MongoDB-mkDx`) |
 | Dump | Solo **Auth B** · OUTDIR su `V:` · dryRun con host/port **espliciti** (no default) |
 | Cifratura | Solo VeraCrypt a riposo |
-| Runbook | v1.3 |
-| SPOF | Toshiba (+ copia `.hc`) |
+| Runbook | **v1.4 FINAL** |
+| SPOF | Toshiba (+ manca ancora seconda copia `.hc`) |
 
 ### A1 — Cloudflare R2 (differita)
 
@@ -53,9 +53,9 @@ Non attivata. Nessuna creazione bucket in questo mandato. Dopo A2, sync cipherte
 
 ### 2.1 UI Railway
 
-Progetto `omnia-api` / `produzione` / servizio `MongoDB` / volume `mongodb-volume`. Aprire URI in Variables **senza** screenshot del valore.
+Progetto commerciale / ambiente produzione / servizio Mongo **identificato** dalla reference `MONGO_URL` di `omnia-api` (non indovinare tra `MongoDB` e `MongoDB-mkDx`). Aprire URI in Variables **senza** screenshot del valore.
 
-### 2.2 Topologia e versione (mongosh Founder)
+### 2.2 Topologia e versione (mongosh Founder — Auth A)
 
 ```javascript
 db.version()
@@ -66,7 +66,7 @@ db.getSiblingDB("omnia").getCollectionNames().length
 Registrare solo: version, topologia, conteggio collection, ora Europe/Rome.  
 **Mode A** solo se `setName` presente. Altrimenti **solo Mode B**.
 
-Dettaglio: gate report §1.
+Dettaglio: gate report §1 · runbook v1.4 §7–9.
 
 ---
 
@@ -82,13 +82,14 @@ Mitigazione debole: dump fuori 02:30–04:45 UTC — riduce collisioni, **non** 
 
 ## 4. Autenticazione ed esecuzione A2 (Windows + VeraCrypt) — anti-leak
 
-**SoT:** runbook **v1.3.1**.
+**SoT:** runbook **v1.4 FINAL**.
 
-1. Checklist PC §14 A  
+1. Checklist PC §14 P (Toshiba può restare chiuso per Auth A)  
 2. **Auth A** → match Mongo via reference `omnia-api` → tunnel esplicito → mongosh RO  
-3. **Auth B** (separata) → mongodump su `V:` → SHA → dryRun su **27018 locale** (o tunnel con host/port espliciti) → MANIFEST → dismount  
+3. **Auth B** (separata) → mount `V:` → mongodump su `V:` → SHA → dryRun su **27018 locale** (dbpath non su V:) o tunnel con host/port espliciti → MANIFEST → dismount  
+4. **Auth C** (futura) → restore drill solo ambiente isolato · **mai** su Mongo commerciale  
 
-**Vietato:** Auth B senza Auth A · dryRun senza `--host/--port` · `railway link`/`up` · format `D:` · age in questo path.
+**Vietato:** Auth B senza Auth A · dryRun senza `--host/--port` · `railway link`/`up` · format `D:` · age in questo path · cancellare l’unica copia L1 PASS.
 
 Mode A mongodump — **non** applicabile (standalone DEC-2).
 
@@ -121,7 +122,7 @@ tar -C "$(dirname "$MEDIA_SRC")" \
 **Interferenza app:** solo letture filesystem; file aperti in upload possono risultare tronchi (best-effort, analogo Mode B). Non usare `fsync` lock; non fermare scheduler.
 
 | 5. Verifica | `gzip -t` · `tar -tzf … \| wc -l` · confrontare conteggio file vs `find "$MEDIA_SRC" -type f \| wc -l` (tolleranza documentata se file cambiati mid-copy) · `sha256sum` dell’archive media |
-| 6. Cifratura | `age`/`gpg` su `media-commercial-*.tar.gz` come per il dump |
+| 6. Cifratura | Su path A2: protezione a riposo = **VeraCrypt** (age fuori scope A2). Su altri path con auth dedicata: `age`/`gpg` come da piano. |
 | 7. MANIFEST | Aggiungere `media_bytes`, `media_file_count`, `media_sha256`, `media_consistency: best_effort_read_only` |
 
 **Alternativa (auth separata):** snapshot volume media Railway — stessa limitazione same-env di EXT-002; non sostituisce copia off-box.
@@ -130,52 +131,51 @@ tar -C "$(dirname "$MEDIA_SRC")" \
 
 Il **5 GB** è la **capacità massima** nota del volume Mongo (`mongodb-volume`), **non** la size del dump né lo spazio libero su `$OUTDIR`.
 
-**Prima di firmare/eseguire, Founder misura e annota:**
+**Prima di firmare/eseguire Auth B, Founder misura e annota:**
 
 ```bash
-# A) Size logica DB (mongosh read-only, già usato in DEC-2) — solo numeri:
+# A) Size logica DB (mongosh read-only, Auth A) — solo numeri:
 #    db.getSiblingDB("omnia").stats().dataSize
 #    db.getSiblingDB("omnia").stats().storageSize
 # B) Media: du -sb "$MEDIA_SRC"
-# C) Spazio libero destinazione locale:
-df -B1 "$OUTDIR"
+# C) Spazio libero destinazione (V: su A2):
+#    PowerShell: (Get-Volume -DriveLetter V).SizeRemaining  — soglia runbook ≥ 100 MB
 ```
 
-**Stima fabbisogno locale (ordine di grandezza):**
+**Stima fabbisogno A2 (ordine di grandezza, non garanzia):**
 
-`need ≈ dump_gz_stimato + media_tar_gz + max(dump_gz, media_tar_gz)  # per copia age temporanea`  
-`dump_gz_stimato` tipicamente **&lt;** `storageSize` (compressione); usare **margin ≥ 30%**.  
+`need ≈ dump_gz_stimato (~≤15 MB tipico vs dataSize ~11 MB) + media_tar_gz`  
+Margin: free `V:` ≥ **100 MB** (runbook). Allarme se archive **> 100 MB** con dataSize ~11 MB → STOP investigare, **non** cancellare.  
 
-**STOP pre-dump se** `df` libero &lt; `need`.  
-Valori reali: **NON MISURATI** da Cursor in questo ciclo — vanno riempiti dal Founder nel MANIFEST.
+**STOP pre-dump se** free `V:` &lt; 100 MB.  
+Valori reali dump: **NON MISURATI** da Cursor — solo dopo Auth B.
 
 ### 4.3 File temporanei e cancellazione locale
 
-`shred -u` **non** è garanzia su SSD, storage cloud, APFS/NTFS CoW o dischi gestiti (wear-leveling / copie shadow).
+Su A2: plaintext del dump **dentro** `V:`; residui OS su `C:` (pagefile, history, echo tunnel) **non** sono cifrati da VeraCrypt — vedi runbook §3.
 
 | Misura | Dettaglio |
 |--------|-----------|
-| Primaria | `$OUTDIR` **solo** su volume già cifrato (FileVault / LUKS / BitLocker). Plaintext a riposo = cifrato dal FS. |
-| Durante | `umask 077` · directory `700` · niente Desktop/Downloads/`/tmp` world-readable |
-| Dopo verify remoto | Eliminare plaintext: `rm -f` dump/media gz **dopo** che `.age` è verificato off-box; opzionale overwrite best-effort (`shred -n 1` o `rm -P` su macOS) **documentando il limite SSD** |
-| Residuo | Tenere in chiaro **solo** `.sha256` + `MANIFEST.json` (no URI); ciphertext `.age` |
-| Se A2 only | Stesso disco cifrato; non lasciare plaintext dopo age |
-| Compromissione disco | Mitigazione = cifratura volume + passphrase age offline, non shred |
+| Primaria A2 | `$OUTDIR` **solo** su `V:` montato; TEMP/TMP = `V:\tmp` |
+| Durante | History PS disabilitata in sessione · niente Desktop/Downloads |
+| Dopo L1 PASS | **Non** cancellare l’unica copia valida; protezione = dismount |
+| Abort incompleto | Solo archive **parziali/falliti** → `Remove-Item`; non upload |
+| Residuo OS | Accettazione consapevole in firma Auth A/B |
 
-Abort incompleto: cancellare archive parziali con `rm`; non upload; plaintext trattato come sopra.
+`shred` **non** è garanzia su SSD/NTFS.
 
 ---
 
 ## 5. Criterio PASS-P0 (accettazione Mode B)
 
-1. Preflight §2 + misure spazio §4.2 compilate (`df` ≥ need)  
+1. Auth A PASS (§2 + runbook §7–9) + spazio §4.2  
 2. Preferire fascia fuori trash/orphan  
 3. mongodump exit 0 · size > 0  
-4. Media §4.1: tar.gz + conteggio file + SHA (best-effort)  
-5. SHA-256 dump + media  
-6. `mongorestore --dryRun` OK · 57 nomi  
-7. Ciphertext su A1 (o A2) verificato post-transfer  
-8. Plaintext rimosso secondo §4.3 (volume cifrato = controllo primario)  
+4. Media §4.1: se tree non vuoto → tar.gz + conteggio + SHA (best-effort); se 0 file → documentare  
+5. SHA-256 dump (+ media se presente)  
+6. `mongorestore --dryRun` con **host/port espliciti** · ns `omnia.*`  
+7. Ciphertext a riposo su A2 (dismount) o A1 se attivato  
+8. Nessuna cancellazione dell’unica copia L1 PASS  
 9. MANIFEST senza segreti · gap L4 dichiarato  
 
 **PASS-L4:** non incluso — richiede Mode A + EXT-003, oppure EXT-002, oppure freeze (EXT-001C, alto rischio).
@@ -184,7 +184,7 @@ Abort incompleto: cancellare archive parziali con `rm`; non upload; plaintext tr
 
 ## 6. Abort
 
-Ctrl+C sicuro sul DB. Archive incompleto → non upload → shred. `unset MONGO_URL`.
+Ctrl+C sicuro sul DB. Archive incompleto → non upload → rimuovere solo parziale. Non stampare URI.
 
 ---
 
@@ -200,12 +200,12 @@ Ctrl+C sicuro sul DB. Archive incompleto → non upload → shred. `unset MONGO_
 
 ## 8. Decisioni
 
-| ID | Stato Founder 2026-11-30 |
+| ID | Stato Founder 2026-12-01 |
 |----|--------------------------|
 | DEC-1 Mode B+A1 | Differita (R2 non creato) |
-| **DEC-2 preflight** | **PASS** (standalone 8.0.38 · 57) |
-| **DEC-A2** Mode B su VeraCrypt (Toshiba) | Procedura **pronta a verifica Founder** · dump **attende** checklist + nuova firma |
-| DEC-3 L4-first | Dopo A2 / EXT-003 |
+| **DEC-2 preflight** | **PASS** (standalone 8.0.38 · 57) — storico Founder; Auth A A2 ancora da firmare/eseguire sul path VeraCrypt |
+| **DEC-A2** Mode B su VeraCrypt (Toshiba) | Documentazione **PRONTA PER AUTH A** · dump **attende** Auth A PASS + Auth B |
+| DEC-3 L4-first | Dopo A2 / EXT-003 (Auth C) |
 | DEC-4 freeze totale | Non scelta |
 
 **EXT-001C (fsyncLock / stop scheduler):** non autorizzata; eventuale auth separata solo dopo valutazione dedicata.
@@ -216,6 +216,6 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 ## 9. Stop Cursor / gate nuova auth
 
-Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
+Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge · nessun mount/format Toshiba da agent.
 
-**Gate:** frasi esatte runbook v1.3.1 §15 — prima **Auth A**, poi eventuale **Auth B**. Nessuna attiva finché il Founder non le scrive.
+**Gate:** frasi esatte runbook **v1.4** §15 — prima **Auth A**, poi eventuale **Auth B**, poi eventuale **Auth C**. Nessuna attiva finché il Founder non le scrive.

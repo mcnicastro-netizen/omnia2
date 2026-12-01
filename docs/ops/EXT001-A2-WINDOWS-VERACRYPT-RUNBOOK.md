@@ -1,141 +1,121 @@
 # EXT-001 — Runbook A2 · Windows 10 Home + VeraCrypt (Toshiba)
 
-**Versione:** **1.3.1** · 2026-12-01 Europe/Rome  
-**Sostituisce:** v1.3 (footprint mongod locale misurato · installer MSI)  
-**Esecutore:** Founder · **non** Cloud Agent  
+**Versione:** **1.4 FINAL** · 2026-12-01 Europe/Rome  
+**Baseline precedente:** v1.3.1 @ `b7cb330`  
+**Esecutore operativo (futuro):** Founder · **non** Cloud Agent  
 
 | Questo documento è | Questo documento **non** è |
 |--------------------|----------------------------|
-| Procedura completa, comandi PowerShell inline, STOP | Autorizzazione al dump **né** al preflight |
-| Due firme distinte: **Auth A** (preflight RO) e **Auth B** (dump) | Permesso a `railway link` / `up` / deploy |
-| Architettura cifratura **unica** (solo VeraCrypt) | Certificazione L4 / PIT |
+| Runbook completo e verificabile per decisione Founder | Autorizzazione Auth A / B / C già concessa |
+| Tre gate: **Auth A** · **Auth B** · **Auth C** (modelli futuri) | Certificazione L4 / PIT / DR indipendente dal Toshiba |
+| Comandi PowerShell completi inline | Permesso a `railway link` / `up` / deploy / merge |
 
-**STOP:** Auth A e Auth B sono **separate**. Nessuna è concessa da questo documento.  
-Preparare/montare il contenitore **≠** Auth A **≠** Auth B.
+**Stato auth (ora):** Auth A = **non concessa** · Auth B = **non concessa** · Auth C = **non concessa**.  
+Preparare il contenitore ≠ Auth A ≠ Auth B ≠ Auth C.
 
 ---
 
 ## Indice
 
-| § | Contenuto |
-|---|-----------|
-| 0 | Stato Founder già fatto (non rifare) |
-| 1 | Architettura cifratura **unica** (solo VeraCrypt) |
-| 2 | Spazio 512 MB — budget e STOP |
-| 3 | Sicurezza Windows (dimostrato / mitigato / residuo) |
-| 4 | Prep PC (tool, firma installer) |
-| 5 | Mount VeraCrypt → `V:` |
-| 6 | TEMP su `V:` |
-| 7 | Railway: identità progetto/env + **quale** Mongo (due servizi) |
-| 8 | Tunnel (solo dopo **Auth A**) |
-| 9 | Preflight Mongo read-only (solo dopo **Auth A**) |
-| 10 | Dump Mode B (solo dopo **Auth B**) |
-| 11 | Verifica archivio — SHA offline + dryRun **senza target implicito** |
-| 12 | Residui |
-| 13 | MANIFEST + dismount |
-| 14 | Checklist (PC / Auth A / Auth B) |
-| 15 | Frasi **Auth A** e **Auth B** |
-| 16 | Matrice + decisione |
-
-**Nessun rinvio** al runbook BitLocker. Tutti i comandi sono qui.
+| § | Contenuto | Auth richiesta |
+|---|-----------|----------------|
+| 0 | Stato Founder (non rifare) | nessuna |
+| 1 | Architettura (VeraCrypt only; layer DR) | nessuna |
+| 2 | Spazio 512 MB + soglie | nessuna |
+| 3 | Sicurezza Windows (mitigabile / residuo / STOP) | nessuna |
+| 4 | Prep PC + installer MSI/EXE | nessuna |
+| 5–6 | Mount `V:` + TEMP (solo percorso dump) | prima di Auth B |
+| 7–9 | Identità Railway/Mongo + tunnel + mongosh RO | **Auth A** |
+| 10–13 | Dump + verify + MANIFEST + dismount | **Auth B** |
+| 14 | Checklist A / Auth A / Auth B | — |
+| 15 | Modelli Auth A / B / C | — |
+| 16 | Matrice + verdetto documentale | — |
 
 ---
 
-## 0. Stato reale già preparato — NON rifare
+## 0. Stato reale già preparato — NON rifare / NON montare in questo ciclo agent
 
 | Voce | Valore |
 |------|--------|
-| OS | Win10 Home 22H2 · build 19045.6466 · ESU → 2027-10-12 |
-| VeraCrypt | 1.26.31 · firma installer **non** ancora verificata (§4.1) |
-| Toshiba | `D:` NTFS · ~3,63 TB liberi · **non** formattato |
-| Contenitore | `D:\OMNIA-DR\omnia-ext001.hc` · **512 MB** · AES · SHA-512/PBKDF2 · interno **NTFS** |
-| Mount | Test OK come `V:` · poi smontato |
-| Mongo noto | `omnia` · standalone 8.0.38 · 57 coll. · ≈ 10,92 MB |
-| Media | local · `/app/.media` 0 file |
-| Dump | **mai** eseguito |
+| OS | Win10 Home 22H2 · build **19045.6466** · ESU → 2027-10-12 |
+| VeraCrypt | **1.26.31** installato · autenticità installer **non** ancora confrontata con fonte ufficiale (§4.1) |
+| Toshiba `D:` | NTFS · ~3,63 TB liberi · **non** formattato · **non** toccato da Cursor |
+| Contenitore | `D:\OMNIA-DR\omnia-ext001.hc` · **512 MB** · AES · SHA-512/PBKDF2 · interno **NTFS** · **vuoto di backup** (nessun dump) |
+| Mongo noto (DEC-2 / Founder) | `omnia` · standalone **8.0.38** · **57** coll. · ≈ **10,92 MB** |
+| Media | `STORAGE_BACKEND=local` · `/app/.media` **0 file** |
+| Servizi Railway Mongo | Esistono **due**: tipicamente `MongoDB` e `MongoDB-mkDx` — identità da dimostrare in Auth A |
 
-**Vietato:** ricreare/sovrascrivere `.hc` · formattare `D:` · cancellare altri file Toshiba · modificare il contenitore senza nuova auth dedicata.
+**Vietato sempre:** ricreare/sovrascrivere `.hc` · formattare `D:` · cancellare file Toshiba · montare il volume **in questo mandato agent**.
 
 ---
 
-## 1. Architettura cifratura — **UNA sola scelta**
+## 1. Architettura
 
-### Scelta ufficiale EXT-001 A2 (questa procedura)
+### 1.1 Cifratura A2
 
 | Layer | Ruolo |
 |-------|--------|
-| **VeraCrypt** (`omnia-ext001.hc`) | **Unica** cifratura a riposo del backup |
-| File su `V:` a volume montato | Plaintext operativo temporaneo |
-| Volume **smontato** | Backup inaccessibile senza password VeraCrypt |
-| **age** | **Fuori scope** di EXT-001 A2 in questa revisione |
+| File-container VeraCrypt | **Unica** cifratura a riposo del backup |
+| `V:` montato | Solo workspace operativo Auth B |
+| **age** | **Fuori scope** EXT-001 A2 |
+| Copia `.hc` su secondo supporto | Unica via verso DR **meno** dipendente dal singolo Toshiba |
 
-**Perché niente age qui**
+### 1.2 Tre oggetti (non confondere)
 
-- Mettere chiave privata age **dentro** `V:` / `.hc` = stessa custodia del backup → falsa separazione.  
-- Mettere age senza procedura di recupero offline verificata = rischio di backup irrecuperabile.  
-- VeraCrypt già soddisfa A2 (disco Founder cifrato).  
+| Oggetto | Cos’è | Dove |
+|---------|-------|------|
+| **Volume cifrato** | `omnia-ext001.hc` | `D:\OMNIA-DR\` |
+| **Archivio backup** | `omnia-commercial-*.archive.gz` (+ SHA/MANIFEST) | Dentro `V:` dopo Auth B |
+| **Copia DR indipendente** | Secondo file `.hc` (o futuro A1) | Altro disco/offline — **oggi NON esiste** |
 
-**Se in futuro** si vorrà VeraCrypt + age: auth **separata**, chiave privata age su supporto **diverso** dal Toshiba del `.hc`, con prova di recover. **Non** in questo runbook.
-
-**Vietato in questo runbook:** `V:\keys`, `age-keygen` sul volume di backup, istruzioni contraddittorie “chiave dentro / fuori”.
+**SPO F:** finché c’è un solo `.hc` sul Toshiba, il recupero dipende da quel dispositivo + password VeraCrypt. **NON DIMOSTRATO** recupero indipendente.
 
 ---
 
-## 2. Capacità 512 MB — budget e STOP
-
-`db.stats` ≈ 10,92 MB **non** è la size del dump da sola. Budget operativo su **spazio libero interno a `V:`**:
+## 2. Spazio e soglie
 
 | Voce | Bound | Natura |
 |------|-------|--------|
-| `db.stats` data | ≈ 10,92 MB | **Misurato** Founder |
-| Archive `mongodump --gzip` | ≤ ~15 MB | **STIMA** (non misurata) |
-| Temp / buffering tool | ≤ ~20 MB | **STIMA** |
-| `.sha256`, exit, MANIFEST | ≤ ~1 MB | **STIMA** |
-| **mongod locale vuoto (WiredTiger)** | ≈ **201 MB** dbpath dopo init | **MISURATO in lab** (Linux, Mongo **8.0.38**, 2026-12-01) — ordine di grandezza; Windows può variare |
-| Margine su `V:` | ≥ **100 MB** free (STOP) | operativo |
-| Contenitore | 512 MB | **Misurato** |
+| dataSize DB | ≈ 10,92 MB | Misurato Founder |
+| Archive gzip atteso | tipicamente ≤ ~15 MB | **STIMA** |
+| Archive **min** accettabile post-dump | Length **> 0** e stabile | Gate L1 |
+| Archive **max** allarme | se Length **> 100 MB** con dataSize ~11 MB → **STOP investigare** (non cancellare) | **STIMA** soglia |
+| mongod locale dbpath vuoto | ≈ **201 MB** | **MISURATO** lab Linux 8.0.38 |
+| Free su `V:` prima dump | ≥ **100 MB** | STOP se minore |
+| Contenitore | 512 MB | Misurato |
 
-**Conseguenza:** mettere `mongod --dbpath` **dentro** `V:` (512 MB) insieme a dump + margine è **sconsigliato / spesso inadeguato**. La stima precedente «≪ 10 MB» per il dry-run locale era **errata** e viene **ritirata**.
-
-**Verdetto spazio `V:`:** adeguato per **dump + SHA + MANIFEST** (stime ≪ 100 MB).  
-**Non** adeguato come host sicuro del dbpath mongod locale (~200 MB+) senza rischiare il free-space STOP.  
-**Non** ricreare il contenitore. Size dump reale: solo dopo Auth B.
-
-**STOP spazio (prima del dump):**
+**`mongod --dbpath` su `V:`: VIETATO.**  
+**`V:` adeguato** per dump+SHA+MANIFEST (stime). Size reale dump: solo dopo Auth B.
 
 ```powershell
 $free = (Get-Volume -DriveLetter V).SizeRemaining
-echo $free
-if ($free -lt 100MB) { Write-Error "STOP: spazio libero V: < 100 MB" }
+if ($free -lt 100MB) { Write-Error "STOP: V: free < 100MB" }
 ```
 
-Atteso: `$free` ≥ 104857600 · STOP se minore.
+---
+
+## 3. Sicurezza Windows
+
+| Area | Classe | Note |
+|------|--------|------|
+| TEMP/TMP dump su `V:\tmp` | **Mitigabile** | Obbligatorio in Auth B |
+| Password via prompt (no argv) | **Mitigabile** | |
+| No `railway link` / flag espliciti | **Mitigabile** | |
+| `--tunnel-only` stampa secret | **Residuo** (consenso Auth A) | `cls`; non salvare |
+| pagefile / hibernation / crash dump | **Residuo** | Non ibernare in sessione sensibile |
+| Prefetch / Recent / Event Log | **Residuo** | Mount as removable aiuta poco |
+| dbpath mongod su `%LOCALAPPDATA%` | **Residuo** | Solo motore vuoto; cleanup dopo L2b |
+| VeraCrypt non cifra ciò che sta su `C:` | **Fatto** | Non dichiarare il contrario |
+| Credenziali in chat/repo/screenshot | **STOP** | |
+| `railway up` / deploy / restore commerciale | **STOP** | |
+| dryRun senza `--host/--port` | **STOP** | |
+| dbpath mongod su `V:` | **STOP** | |
 
 ---
 
-## 3. Sicurezza Windows — dimostrato / mitigato / residuo
+## 4. Prep PC (nessuna auth commerciale)
 
-| Area | Controllo nel runbook | Classe |
-|------|------------------------|--------|
-| TEMP/TMP dump | Forzati a `V:\tmp` (§6) | **Mitigato** (dimostrabile con `echo $env:TEMP`) |
-| PowerShell history | `SaveNothing` in sessione | **Mitigato** (sessione) |
-| Argomenti processo | No password in argv; prompt | **Mitigato** (best practice Mongo docs) |
-| `--tunnel-only` echo secret | Non salvare; `cls`; chiudi terminale | **Residuo** schermo/CLI |
-| pagefile / hibernation | Non ibernare a `V:` montato | **Residuo** (non disabilitiamo pagefile globalmente) |
-| Event Log / Recent / Prefetch | Mount as removable; no claim di wipe | **Residuo** |
-| Crash dump | Non dimostrato assente | **Residuo** |
-| Railway CLI cache | Nessun `link`; comandi con flag espliciti | **Mitigato** design |
-| Cancellazione SSD | `Remove-Item` ≠ forense; controllo = dismount | **Residuo** dichiarato |
-
-**Non** si dichiara “C: pulito al 100%”.
-
----
-
-## 4. Preparazione PC (senza Railway Mongo)
-
-### 4.1 Firma / integrità installer VeraCrypt (caso concreto: **MSI**)
-
-Il Founder ha usato un installer **MSI** (non solo EXE). Cerca **entrambi**:
+### 4.1 Installer VeraCrypt — MSI (caso Founder) ed EXE
 
 ```powershell
 Get-ChildItem -Path "$env:USERPROFILE\Downloads","$env:USERPROFILE\Desktop" `
@@ -144,27 +124,22 @@ Get-ChildItem -Path "$env:USERPROFILE\Downloads","$env:USERPROFILE\Desktop" `
 ```
 
 ```powershell
-$VcSetup = "INCOLLA_FULLNAME_ESATTO"   # .msi oppure .exe
-Get-Item $VcSetup | Format-List FullName,Length,Extension
-Get-FileHash -Algorithm SHA256 $VcSetup
-# Authenticode (spesso utile su .exe; su .msi può essere assente o diverso):
+$VcSetup = "INCOLLA_FULLNAME_ESATTO"
+Get-FileHash -Algorithm SHA256 $VcSetup   # = hash CALCOLATO localmente
 Get-AuthenticodeSignature $VcSetup | Format-List Status,SignerCertificate,StatusMessage
 ```
 
-| Tipo file | Verifica preferita |
-|-----------|-------------------|
-| **`.msi`** | SHA256 confrontato con hash ufficiale Downloads VeraCrypt **1.26.31** · e/o firma PGP del pacchetto · Authenticode se presente |
-| **`.exe`** | `Get-AuthenticodeSignature` Status=Valid (IDRIX) · + SHA256 |
+| Passo | Significato |
+|-------|-------------|
+| Hash calcolato | Solo prova di integrità locale del file che hai |
+| Hash **confrontato** | Solo se uguale a hash/PGP da [veracrypt.io](https://veracrypt.io) / IDRIX Digital Signatures |
+| Authenticode Valid | Tipico su EXE; su **MSI** può mancare |
 
-| Atteso | Annotazione |
-|--------|-------------|
-| Hash allineato al sito **oppure** Authenticode Valid | altrimenti `firma=NON_VERIFICATA` in checklist |
+**Non** dichiarare “firma verificata” se manca il confronto con fonte ufficiale.  
+Annotare: `hash_calculated=…` · `hash_matched_official=yes|no|not_checked` · `authenticode=…`.  
+**Non** reinstallare VeraCrypt 1.26.31 già installato.
 
-PGP: [Digital Signatures](https://veracrypt.io/en/Digital%20Signatures.html).
-
-### 4.2 Tool
-
-Esegui uno per volta; STOP se manca lo strumento necessario al dump (`mongodump`).
+### 4.2 Tool (verifica presenza)
 
 ```powershell
 veracrypt /version
@@ -172,151 +147,93 @@ railway version
 mongodump --version
 mongorestore --version
 mongosh --version
+# opzionale L2b:
+mongod --version
 Get-PSDrive D | Select-Object Name,Used,Free
 Get-Item "D:\OMNIA-DR\omnia-ext001.hc" | Format-List FullName,Length
 ```
 
-Atteso: VeraCrypt 1.26.x · CLI railway · tools Mongo · `D:` presente · `.hc` Length ~512 MB.
+Atteso: tool presenti · `.hc` ~512 MB · `D:` presente.  
+Per **Auth A** bastano: `railway`, `mongosh` (e account Railway).  
+Per **Auth B** servono anche: `mongodump`, `mongorestore`, VeraCrypt mount, `.hc`.
 
 ---
 
-## 5. Mount contenitore → `V:`
+## 5–6. Mount `V:` + TEMP — **solo prima di Auth B** (non richiesti per Auth A)
 
-1. Collega Toshiba → aspetta `D:`.  
-2. VeraCrypt → lettera **`V:`** → Select File → **solo** `D:\OMNIA-DR\omnia-ext001.hc`.  
-3. Spunta **Mount as removable medium** se c’è.  
-4. Mount + password (mai in chat).
+Auth A (preflight RO) **non** richiede montare il Toshiba. Il contenitore può restare smontato.
 
-```powershell
-Get-Volume -DriveLetter V | Select-Object DriveLetter,FileSystem,SizeRemaining
-New-Item -ItemType Directory -Force -Path V:\tmp, V:\omnia-dr | Out-Null
-```
+Quando (e solo quando) si prepara Auth B:
 
-| Atteso | STOP |
-|--------|------|
-| NTFS · SizeRemaining ≥ 100 MB | Assente / non NTFS / free &lt; 100 MB |
-
-**Interruzione:** se mount fallisce → non procedere · non Force · non ricreare `.hc`.
-
----
-
-## 6. TEMP solo su `V:`
-
-Nella PowerShell del lavoro:
+1. Mount **solo** `D:\OMNIA-DR\omnia-ext001.hc` → `V:` · removable medium.  
+2. `Get-Volume V` → NTFS · free ≥ 100 MB.  
+3. `New-Item V:\tmp, V:\omnia-dr`.  
+4. Sessione PowerShell:
 
 ```powershell
 Set-PSReadLineOption -HistorySaveStyle SaveNothing -ErrorAction SilentlyContinue
-$env:TEMP = 'V:\tmp'
-$env:TMP  = 'V:\tmp'
-'TEMP=' + $env:TEMP
-'TMP='  + $env:TMP
+$env:TEMP = 'V:\tmp'; $env:TMP = 'V:\tmp'
 if ($env:TEMP -notlike 'V:\*') { Write-Error 'STOP: TEMP non su V:' }
 ```
 
-| Atteso | STOP |
-|--------|------|
-| Stampa `V:\tmp` | Qualsiasi path `C:\…` |
-
-Vietato: `Start-Transcript` · sleep/hibernation · stacco USB.
-
 ---
 
-## 7. Railway — identità progetto/env + **quale Mongo** (due servizi)
+## 7. Identità Railway + quale Mongo (`MongoDB` vs `MongoDB-mkDx`) — **Auth A**
 
-> §7–9 richiedono **Auth A** (§15). Senza Auth A: **STOP** — niente tunnel, niente mongosh commerciale.
+### 7.1 Divieti
 
-### 7.1 Divieti assoluti
+`railway link` · `unlink` · `up` · `redeploy` · `down` · `deploy` · `--no-ssh` · mutate env/service
 
-`railway link` · `unlink` · `up` · `redeploy` · `down` · `deploy` · mutate env/service · `--no-ssh`
-
-### 7.2 Project + environment (UI → foglio, non repo)
-
-- **Project ID** (UUID)  
-- **Environment** (nome esatto UI)
+### 7.2 Project / env
 
 ```powershell
-$RailProject = "INCOLLA_PROJECT_ID"
+$RailProject = "INCOLLA_PROJECT_ID"   # UUID
 $RailEnv     = "INCOLLA_ENV_NAME"
-if ($RailProject -notmatch '^[0-9a-fA-F-]{36}$') { Write-Error 'STOP: Project ID non UUID' }
+if ($RailProject -notmatch '^[0-9a-fA-F-]{36}$') { Write-Error 'STOP: Project ID' }
 railway whoami
 railway status --project $RailProject --environment $RailEnv
 ```
 
-| Atteso | STOP |
-|--------|------|
-| Account Founder · progetto/env commerciali | Qualsiasi mismatch |
+Ignora `railway status` senza flag. **Non** `link`.
 
-Ignora `railway status` senza flag (contesto cartella). **Non** fare `link`.
+### 7.3 Scelta del Mongo corretto (obbligatoria)
 
-### 7.3 Quale dei **due** Mongo — prova di corrispondenza (senza copiare secret)
-
-Esistono due servizi Mongo nel progetto. **Non** basta che il nome contenga “Mongo” o non sia `omnia-api`.
-
-**Passo A — Cosa usa `omnia-api` (solo riferimento variabile)**
-
-1. Railway → servizio **`omnia-api`** (API, non DB) → **Variables**.  
-2. Trova `MONGO_URL` (o `DATABASE_URL` se presente).  
-3. Se è una **Reference** Railway, il testo è del tipo:  
-   `${{NomeServizioMongo.MONGO_URL}}`  
-4. Annota **solo** `NomeServizioMongo` → questa è `$RailMongoRequired`.  
-5. **Non** aprire/copiare il valore segreto dell’URI. **Non** screenshot.
-
-**Passo B — Host privato (solo hostname, niente password)**
-
-1. Sul servizio Mongo candidato (quello il cui nome = `$RailMongoRequired`): Variables → annota **solo** `MONGOHOST` / `RAILWAY_PRIVATE_DOMAIN` (hostname, es. `*.railway.internal`).  
-2. Opzionale controllo: su `omnia-api`, se la UI mostra un’anteprima host della reference, verifica che l’host coincida — **senza** copiare user/password/query.
-
-**Passo C — Bind sessione**
+1. UI → servizio **`omnia-api`** → Variables → `MONGO_URL` come **Reference**  
+   forma `${{NomeServizio.MONGO_URL}}` → annota **solo** `NomeServizio`  
+   (es. `MongoDB` **oppure** `MongoDB-mkDx` — quello che appare nella reference).  
+2. **Non** aprire il secret URI · **non** screenshot.  
+3. Sul servizio così nominato: annota solo `MONGOHOST` / private hostname.  
+4. Bind:
 
 ```powershell
-$RailMongoRequired = "INCOLLA_NOME_DA_REFERENCE_OMNIA_API"  # esatto da ${{…}}
-$RailMongo         = $RailMongoRequired
-if ($RailMongo -match '(?i)api|omnia-api') { Write-Error 'STOP: non è un servizio Mongo' }
-if (-not $RailMongo) { Write-Error 'STOP: nome Mongo da reference assente' }
-# STOP se non hai completato Passo A: non indovinare il nome
+$RailMongo = "INCOLLA_NOME_DA_REFERENCE"  # deve coincidere con ${{…}}
+if ($RailMongo -match '(?i)^omnia-api$|api$') { Write-Error 'STOP: non Mongo' }
+if ($RailMongo -notmatch '(?i)mongo') { Write-Error 'STOP: nome non Mongo' }
 ```
 
 | PASS | STOP |
 |------|------|
-| `$RailMongo` = nome dentro `${{…MONGO_URL}}` di `omnia-api` | Nome indovinato · due Mongo e reference non letta · mismatch host |
-
-**Non assumere** che un servizio chiamato semplicemente `MongoDB` sia quello giusto se la reference dice altrimenti (es. `MongoDB-xxxx`).
+| `$RailMongo` = exact reference name da `omnia-api` | Indovinato · reference non letta · mismatch |
 
 ---
 
-## 8. Tunnel — solo dopo **Auth A**
-
-**Terminale A:**
+## 8. Tunnel — **Auth A**
 
 ```powershell
-# VIETATO (contesto implicito):
-# railway connect MongoDB --tunnel-only -P 27017
-
-railway connect $RailMongo `
-  --project $RailProject `
-  --environment $RailEnv `
-  --tunnel-only `
-  -P 27017
+# VIETATO: railway connect MongoDB --tunnel-only -P 27017
+railway connect $RailMongo --project $RailProject --environment $RailEnv --tunnel-only -P 27017
 ```
 
-| Atteso | STOP |
-|--------|------|
-| Tunnel `127.0.0.1:27017` | Progetto/env/service errati · API |
-
-Secret stampati dalla CLI: non salvare · `cls` a fine · username da UI del **medesimo** `$RailMongo`.
+Atteso: `127.0.0.1:27017`. Secret in console → non salvare · `cls` a fine.
 
 ---
 
-## 9. Preflight Mongo read-only — solo dopo **Auth A**
-
-**Terminale B** · TEMP=`V:\tmp` · tunnel su · `$RailMongo` già bindato (§7.3).
+## 9. mongosh RO — **Auth A**
 
 ```powershell
-$MongoUser = "INCOLLA_MONGO_USERNAME"  # Variables del servizio $RailMongo — non dell'API
+$MongoUser = "INCOLLA_MONGO_USERNAME"  # Variables di $RailMongo
 mongosh --host 127.0.0.1 --port 27017 -u $MongoUser --authenticationDatabase admin
 ```
-
-Password al prompt.
 
 ```javascript
 db.version()
@@ -326,320 +243,212 @@ db.getSiblingDB("omnia").stats().dataSize
 exit
 ```
 
-| Check | Atteso | STOP |
-|-------|--------|------|
-| version | ~8.0.38 | mismatch |
-| hello | standalone (no setName) | RS inattesa |
-| count | **57** | ≠ 57 |
-| dataSize | ~10–12e6 | ordine inatteso |
+| Atteso | STOP |
+|--------|------|
+| ~8.0.38 · standalone · **57** · dataSize ~1e7 | Qualsiasi mismatch |
 
-Annota solo metadati (no URI/password). Fallimento → Ctrl+C tunnel · Dismount · **nessun** dump.
-
-**Auth A termina qui** se non c’è ancora Auth B: puoi chiudere tunnel e dismount senza dump.
+**Fine Auth A:** Ctrl+C tunnel · nessuna scrittura · **nessun** dump. Toshiba può restare chiuso.
 
 ---
 
-## 10. Dump Mode B — solo dopo **Auth B** (§15)
+## 10. Dump Mode B — **solo Auth B**
 
-> Senza **Auth B**: fermarsi. Auth A **non** autorizza questa sezione.
-
-### 10.0 Prerequisiti immediati
-
-- **Auth B** presente (§15)  
-- **Auth A** già PASS (identità Mongo §7.3 + tunnel + mongosh)  
-- `V:` montato · free ≥ 100 MB · TEMP=`V:\tmp`  
-- Tunnel attivo su `$RailMongo` corretto  
-
-### 10.1 Crea OUTDIR
+Prerequisiti: Auth B firmata · Auth A PASS · `V:` montato · TEMP su `V:` · tunnel su `$RailMongo`.
 
 ```powershell
 $Stamp = Get-Date -Format "yyyyMMddTHHmmss"
 $OutDir = "V:\omnia-dr\p0-$Stamp"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-if ($OutDir -notlike 'V:\*') { Write-Error 'STOP: OUTDIR non su V:' }
-$OutDir
-```
-
-Atteso: path `V:\omnia-dr\p0-…` · STOP se `C:` o `D:\` host.
-
-### 10.2 Spazio STOP
-
-```powershell
+if ($OutDir -notlike 'V:\*') { Write-Error 'STOP OUTDIR' }
 $free = (Get-Volume -DriveLetter V).SizeRemaining
-if ($free -lt 100MB) { Write-Error "STOP spazio V: $free" }
-```
+if ($free -lt 100MB) { Write-Error "STOP spazio $free" }
 
-### 10.3 mongodump
-
-```powershell
 $Archive = Join-Path $OutDir "omnia-commercial-$Stamp.archive.gz"
-mongodump `
-  --host 127.0.0.1 `
-  --port 27017 `
-  --username $MongoUser `
-  --authenticationDatabase admin `
-  --db omnia `
-  --gzip `
-  --archive="$Archive"
+mongodump --host 127.0.0.1 --port 27017 -u $MongoUser --authenticationDatabase admin `
+  --db omnia --gzip --archive="$Archive"
 $code = $LASTEXITCODE
-Set-Content -Path (Join-Path $OutDir "mongodump.exit") -Value $code
-$code
-(Get-Item $Archive -ErrorAction SilentlyContinue).Length
+Set-Content (Join-Path $OutDir "mongodump.exit") $code
+$len = (Get-Item $Archive -ErrorAction SilentlyContinue).Length
+$code; $len
 ```
 
-| PASS L1 | STOP / interruzione |
-|---------|---------------------|
-| `$code -eq 0` · Length &gt; 0 · path sotto `V:` | exit ≠ 0 · Length 0/assente · file fuori `V:` → `Remove-Item` parziale se esiste · **non** dichiarare PASS · non dryRun su spazzatura |
+| Gate | Criterio |
+|------|----------|
+| L1 PASS | `$code -eq 0` · `$len -gt 0` · path sotto `V:` |
+| STOP allarme size | `$len -gt 100MB` → **non cancellare** · investigare |
+| Interruzione | Solo se dump **fallito/parziale**: `Remove-Item $Archive` · **mai** cancellare l’unica copia L1 PASS |
 
-**Ctrl+C a metà dump:** elimina `$Archive` se presente · non verificare · non smontare finché non hai chiuso processi · poi Dismount quando sicuro.
-
-**Limite:** standalone → **no `--oplog`** → **non-PIT** · scheduler **non** fermati · **non** L4.
+**Copertura:** `--db omnia` senza `--collection` / senza exclude → tutte le collection standard del DB (attese **57**).  
+**Mode B standalone:** **non-PIT** cross-collection · scheduler **non** fermati · **non** L4 · **no `--oplog`**.
 
 ---
 
-## 11. Verifica archivio (L2–L3) — **niente target implicito**
+## 11. Verifica archivio
 
-### 11.0 Fatto tecnico (verificato in lab locale agent, 2026-12-01)
+### 11.0
 
-- `mongorestore --dryRun` **non importa** documenti (summary: `0 document(s) restored`), ma **si collega comunque** a un server Mongo.  
-- Default MongoDB Tools: **`localhost:27017`** se ometti `--host`/`--port`.  
-- Con tunnel Railway su `27017`, un dryRun **senza** host/port punta al **commerciale** (o fallisce/inganna).  
-- **VIETATO:**
+`mongorestore --dryRun` **non importa** documenti ma **si connette** a un server. Default = `localhost:27017`.  
+**VIETATO** omettere `--host`/`--port`.
+
+### 11.1 L2a offline (obbligatorio)
+
+Chiudere tunnel **prima** se possibile.
 
 ```powershell
-# VIETATO — target implicito
-mongorestore --gzip --archive="$Archive" --dryRun --nsInclude="omnia.*"
+$hash = (Get-FileHash -Algorithm SHA256 $Archive).Hash
+$hash | Set-Content "$Archive.sha256"
+$len = (Get-Item $Archive).Length
 ```
 
-### 11.1 L2a — offline (sempre, **senza** Mongo)
+### 11.2 L2b locale `:27018` (opzionale)
 
-Preferibile **chiudere il tunnel** (`Ctrl+C` sul Terminale A) **prima** del dryRun, così `27017` non è il commerciale.
-
-```powershell
-Get-FileHash -Algorithm SHA256 $Archive | Tee-Object -FilePath "$Archive.sha256"
-(Get-Item $Archive).Length
-```
-
-| PASS L2a | STOP |
-|----------|------|
-| Hash scritto · Length &gt; 0 | File assente |
-
-### 11.2 L2b — dryRun su mongod locale `:27018` (opzionale)
-
-**Misura lab (2026-12-01):** `mongod` 8.0.38 con dbpath vuoto occupa ≈ **201 MB** su disco subito dopo l’avvio (WiredTiger).  
-Quindi:
-
-- **VIETATO** usare `V:\tmp\…` come `--dbpath` sul contenitore da **512 MB** (conflitto con dump + STOP 100 MB free).  
-- Se fai L2b: metti il dbpath throwaway su **`C:`** (solo motore vuoto; `--dryRun` non importa documenti). L’**archive resta su `V:`**.
+dbpath **solo** su C: (`%LOCALAPPDATA%\omnia-ext001-dryrun-mongod`) · ≈201 MB · **mai** su `V:`.  
+Archive resta su `V:`. Tunnel preferibilmente chiuso.
 
 ```powershell
-# Prerequisito: mongod installato. Tunnel commerciale: preferibile GIÀ CHIUSO.
 $LocalDb = Join-Path $env:LOCALAPPDATA "omnia-ext001-dryrun-mongod"
 New-Item -ItemType Directory -Force -Path $LocalDb | Out-Null
-# Altra finestra PowerShell:
-# mongod --dbpath "$env:LOCALAPPDATA\omnia-ext001-dryrun-mongod" --port 27018 --bind_ip 127.0.0.1
-
-mongorestore `
-  --host 127.0.0.1 `
-  --port 27018 `
-  --gzip `
-  --archive="$Archive" `
-  --dryRun `
-  --nsInclude="omnia.*" `
-  -v
-$dry = $LASTEXITCODE
-$dry
+# altra finestra: mongod --dbpath $LocalDb --port 27018 --bind_ip 127.0.0.1
+mongorestore --host 127.0.0.1 --port 27018 --gzip --archive="$Archive" `
+  --dryRun --nsInclude="omnia.*" -v
+# cleanup: stop mongod; Remove-Item -Recurse -Force $LocalDb
 ```
 
-| PASS L2b | STOP |
-|----------|------|
-| exit 0 · `omnia.*` nel log · `0 document(s) restored` | host/port omessi · dbpath su `V:` · restore non-dry |
-
-Cleanup: spegni mongod · `Remove-Item -Recurse -Force $LocalDb` (motore vuoto su C:, non il backup).
-
-**Se `mongod` non è installato:** salta L2b · L2a (SHA) resta obbligatorio · per L3 ns usa §11.3 solo con Auth A.
-
-### 11.3 L2b-alt — dryRun sul tunnel (Auth A; host/port espliciti)
-
-Solo se serve elenco ns e non hai mongod locale. **Non** è offline.
+### 11.3 L2b-alt tunnel (Auth A ancora valida; subordinata)
 
 ```powershell
-mongorestore `
-  --host 127.0.0.1 `
-  --port 27017 `
-  --username $MongoUser `
-  --authenticationDatabase admin `
-  --gzip `
-  --archive="$Archive" `
-  --dryRun `
-  --nsInclude="omnia.*" `
-  -v
+mongorestore --host 127.0.0.1 --port 27017 -u $MongoUser --authenticationDatabase admin `
+  --gzip --archive="$Archive" --dryRun --nsInclude="omnia.*" -v
 ```
-
-Password al prompt. Contatto RO commerciale; `--dryRun` non importa (lab: `0 document(s) restored`).
-
-| PASS | STOP |
-|------|------|
-| exit 0 · `0 document(s) restored` | senza host/port · senza Auth A |
 
 ### 11.4 L3
 
-Dal log `-v` dryRun: presenza delle collection attese (ordine di **57**) — **senza** stampare documenti.
+Dal log `-v`: ns `omnia.*` coerenti con 57 — senza documenti.
 
 ---
 
-## 12. Cancellazione plaintext / residui
+## 12. Residui
 
-**In questa architettura (solo VeraCrypt):** dopo L2 OK il file `.archive.gz` **resta su `V:`** (è il backup).  
-A riposo la protezione è il **dismount**.
-
-```powershell
-# Opzionale: conferma che non esistono copie su C:
-Get-ChildItem -Path $env:USERPROFILE\Downloads, $env:TEMP -Filter "*omnia-commercial*" -ErrorAction SilentlyContinue
-```
-
-Atteso: nessun dump su Download/Temp di C: (TEMP dovrebbe essere V:\tmp).
-
-**Non** usare `shred` come garanzia.  
-MANIFEST: `secure_delete=not_guaranteed; primary_control=veracrypt_dismount; age_used=false`.
+Dopo L1 PASS l’archive **resta** su `V:` (è il backup). Protezione a riposo = **dismount**.  
+`Remove-Item` ≠ wipe forense. Non `shred` come garanzia.
 
 ---
 
-## 13. MANIFEST + dismount
-
-### 13.1 MANIFEST.json — comando completo (no secret)
-
-Esegui **dopo** L2a (hash disponibile). Adatta i valori `INCOLLA_*` dai tuoi appunti preflight (solo metadati).
+## 13. MANIFEST + dismount + copia DR
 
 ```powershell
 $ManifestPath = Join-Path $OutDir "MANIFEST.json"
-$sha = (Get-Content "$Archive.sha256" | Select-Object -First 1)
-# Se Tee-Object ha scritto un oggetto, usa:
 $hash = (Get-FileHash -Algorithm SHA256 $Archive).Hash
-$manifest = [ordered]@{
-  stamp = $Stamp
-  mode = "B"
-  topology = "standalone"
-  mongo_version = "INCOLLA_VERSIONE"          # es. 8.0.38
-  collections_expected = 57
-  dataSize_approx = "INCOLLA_DATASIZE"        # numero da preflight
-  archive_bytes = (Get-Item $Archive).Length
-  archive_sha256 = $hash
-  media_file_count = 0
-  media_skipped = $true
-  consistency = "non_PIT_standalone"
-  l4 = $false
-  destination = "A2_veracrypt"
-  container = "omnia-ext001.hc"
-  container_mb = 512
-  age_used = $false
-  encryption_at_rest = "veracrypt_only"
-  railway_mongo_service_matched_via_api_reference = $true
-  dump_archive_size_budget_note = "15MB_estimate_not_measured"
-  veracrypt_installer_signature = "INCOLLA_verified_or_not_verified"
-  dryRun_target = "INCOLLA_local_27018_or_tunnel_27017_explicit"
-}
-$manifest | ConvertTo-Json | Set-Content -Path $ManifestPath -Encoding utf8
-Get-Content $ManifestPath
+[ordered]@{
+  stamp=$Stamp; mode="B"; topology="standalone"
+  mongo_version="INCOLLA"; collections_expected=57
+  dataSize_approx="INCOLLA"; archive_bytes=(Get-Item $Archive).Length
+  archive_sha256=$hash; media_file_count=0; media_skipped=$true
+  consistency="non_PIT_standalone"; l4=$false
+  destination="A2_veracrypt"; container="omnia-ext001.hc"; container_mb=512
+  age_used=$false; encryption_at_rest="veracrypt_only"
+  railway_mongo_service_matched_via_api_reference=$true
+  dump_archive_size_budget_note="15MB_estimate_not_measured"
+  veracrypt_installer_hash_matched_official="yes|no|not_checked"
+  dryRun_target="local_27018|tunnel_27017_explicit|sha_only"
+  independent_dr_copy_of_hc="no|yes_second_media"
+} | ConvertTo-Json | Set-Content $ManifestPath -Encoding utf8
 ```
 
-Atteso: file JSON su `V:\…` · **nessuna** password/URI.
-
-### 13.2 Dismount
-
-```powershell
-cd C:\
-```
-
-VeraCrypt → seleziona `V:` → **Dismount** (non Force).
-
-```powershell
-Test-Path V:\
-```
-Atteso: `False`.
-
-Terminale A: `Ctrl+C` · `cls` · chiudi.  
-Opzionale: copia `D:\OMNIA-DR\omnia-ext001.hc` (smontato) su secondo supporto.  
-Eject Toshiba.
-
-**USB yank a montato:** rischio corruzione · STOP · niente Force di routine.
+Dismount `V:` · Ctrl+C tunnel · `cls`.  
+**Consigliato (non Auth C):** con volume **smontato**, copia `omnia-ext001.hc` su secondo supporto offline.
 
 ---
 
-## 14. Checklist Founder
+## 14. Checklist
 
-### A — Solo PC (nessun commerciale; nessuna auth)
+### PC (prima di Auth A) — Toshiba può restare chiuso
 
-| # | Passo | Evidenza | ☐ |
-|---|-------|----------|---|
-| A1 | OS/ESU/VeraCrypt | §0 | |
-| A2 | Firma installer | §4.1 Valid o NON_VERIFICATA | |
-| A3 | Tool | §4.2 | |
-| A4 | `.hc` intatto | Length ~512 MB | |
-| A5 | Mount `V:` + TEMP | NTFS · free≥100MB · TEMP=V:\tmp | |
+| # | Passo | ☐ |
+|---|-------|---|
+| P1 | OS/ESU/VeraCrypt 1.26.31 | |
+| P2 | Installer: hash calcolato; matched official yes/no/not_checked | |
+| P3 | `railway` + `mongosh` OK | |
+| P4 | `.hc` esiste ~512 MB (verifica path; **non** montare se solo Auth A) | |
 
-### B — Solo dopo **Auth A** (§15)
+### Auth A
 
-| # | Passo | Evidenza | ☐ |
-|---|-------|----------|---|
-| B1 | Auth A firmata | Testo §15 A | |
-| B2 | Project/env status | §7.2 | |
-| B3 | Mongo match via reference `omnia-api` | §7.3 `$RailMongo` = nome in `${{…}}` | |
-| B4 | Tunnel esplicito | §8 | |
-| B5 | mongosh RO identity | 8.0.38 · standalone · 57 | |
+| # | Passo | ☐ |
+|---|-------|---|
+| A1 | Testo Auth A firmato | |
+| A2 | status --project/--environment | |
+| A3 | `$RailMongo` = reference `omnia-api` MONGO_URL | |
+| A4 | tunnel esplicito | |
+| A5 | mongosh: 8.0.38 · standalone · 57 | |
 
-### C — Solo dopo **Auth B** (§15)
+### Auth B (dopo Auth A PASS)
 
-| # | Passo | Evidenza | ☐ |
-|---|-------|----------|---|
-| C1 | Auth B firmata | Testo §15 B | |
-| C2 | mongodump | L1 | |
-| C3 | SHA + dryRun **esplicito** | §11 (no default host) | |
-| C4 | MANIFEST | §13.1 | |
-| C5 | Dismount | `Test-Path V:\` False | |
-
----
-
-## 15. Due autorizzazioni distinte (frasi esatte)
-
-### Auth A — preflight commerciale read-only (**non** dump)
-
-```
-OMNIA — AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2 — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3.1 — checklist §14 A completata — consentito: railway status/connect tunnel + mongosh RO su Mongo identificato via reference omnia-api — VIETATO: mongodump, restore non-dryRun, mutate Railway, deploy
-```
-
-### Auth B — dump Mode B (solo dopo Auth A PASS)
-
-```
-OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.3.1 — Auth A PASS — checklist §14 B PASS — cifratura a riposo=solo VeraCrypt — Mode B non-PIT accettato — dryRun solo con host/port espliciti — mongod locale non su V:
-```
-
-**Regole**
-
-- Auth A **non** implica Auth B.  
-- Auth B **non** sostituisce Auth A (il preflight deve risultare PASS).  
-- Questo file / questo commit **non** concedono né A né B.
+| # | Passo | ☐ |
+|---|-------|---|
+| B0 | Mount V: + TEMP (§5–6) · tools mongodump | |
+| B1 | Testo Auth B firmato | |
+| B2 | mongodump L1 | |
+| B3 | SHA + dryRun esplicito | |
+| B4 | MANIFEST · dismount · (opz.) copia `.hc` | |
 
 ---
 
-## 16. Matrice · rischi · decisione
+## 15. Modelli di autorizzazione (**non** concessi qui)
+
+### Auth A — preflight RO
+
+```
+OMNIA — AUTORIZZAZIONE PREFLIGHT READ-ONLY EXT-001 A2 — runbook docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md v1.4 — checklist §14 P completata — consentito: railway whoami/status/connect --tunnel-only + mongosh RO su servizio Mongo = reference MONGO_URL di omnia-api — VIETATO: mongodump, mongorestore non-dryRun, mutate Railway, deploy, montare/formattare Toshiba obbligatoriamente
+```
+
+### Auth B — dump
+
+```
+OMNIA — AUTORIZZAZIONE ESECUZIONE DUMP EXT-001 A2 WINDOWS VERACRYPT — runbook v1.4 — Auth A PASS — Mode B non-PIT accettato — cifratura=solo VeraCrypt — dryRun solo host/port espliciti — mongod locale non su V: — nessuna cancellazione dell'unica copia L1 PASS
+```
+
+### Auth C — restore drill (futura, isolata)
+
+```
+OMNIA — AUTORIZZAZIONE RESTORE DRILL EXT-001 / EXT-003 — ambiente locale o isolato esplicitamente nominato — VIETATO restore su Mongo commerciale Railway — runbook v1.4 riferimento
+```
+
+---
+
+## 16. Matrice · DR · decisione documentale
 
 | Requisito | Evidenza | Verdetto |
 |-----------|----------|----------|
-| dryRun senza target implicito | §11 · lab locale dryRun | **PASS doc v1.3** |
-| Identità Mongo tra due servizi | §7.3 reference `${{Servizio.MONGO_URL}}` | **PASS doc** (prova a carico Founder in Auth A) |
-| Auth A ≠ Auth B | §14–15 | **PASS doc** |
-| Budget dump su V: | §2 stime ≪100 MB vs 512 MB | **PASS** (stima) |
-| mongod locale su V: | lab ≈201 MB | **NON OK** — vietato in §11.2 |
-| Installer MSI | §4.1 Include .msi+.exe | **PASS doc** |
-| MANIFEST | §13.1 | **PASS doc** |
-| Dump / preflight / Auth A-B | — | **NO / non concesse** |
-| L4 | standalone | **FAIL / non obiettivo** |
+| Win10 Home 22H2 + VC file-container | Vendor OS list + stato Founder | **PASS** |
+| No format D: / no overwrite `.hc` | §0, §5 | **PASS doc** |
+| mongod ~201 MB · non su V: | lab + §2/§11.2 | **PASS** |
+| dryRun host/port espliciti | §11 | **PASS doc** |
+| 57 collection via `--db omnia` | design Tools | **PASS design** |
+| Mongo identity 2 servizi | §7.3 | **PASS doc** (prova in Auth A) |
+| Auth A/B/C separate | §14–15 | **PASS** |
+| non-PIT dichiarato | §10 | **PASS** (limite) |
+| Installer authenticity | hash match official | **APERTO** finché Founder non confronta |
+| Copia DR indipendente `.hc` | — | **NON DIMOSTRATO** |
+| Auth A/B eseguite | — | **NO** |
+| L4 / restore commerciale | — | **FAIL / vietato** |
 
-**Rischi residui:** echo tunnel · leak OS C: (anche dbpath throwaway L2b) · non-PIT · USB yank · firma MSI aperta · SPOF Toshiba · dryRun-on-tunnel = RO commerciale.
+### Capacità DR oggi
 
-### Decisione
+| Capacità | Stato |
+|----------|-------|
+| Destinazione cifrata pronta | **Sì** (`.hc` vuoto di dump) |
+| Copia materiale DB off-box | **No** (dump non eseguito) |
+| PIT | **No** |
+| Indipendenza dal Toshiba | **No** (manca seconda copia `.hc` / A1) |
+| Restore drill | **No** (Auth C futura) |
 
-**A2 PRONTA PER REVISIONE FOUNDER** (v1.3.1 chiude le due riserve: footprint mongod + MSI).  
+### Decisione finale (documentale)
 
-**NON PRONTA** per Auth B. **Auth A non concessa** qui.
+**PRONTA PER AUTH A**
+
+Il Founder può decidere consapevolmente se concedere Auth A (preflight RO) senza ulteriori chiarimenti documentali obbligatori.  
+Rischi residui Auth A (echo tunnel, leak OS, installer hash non matched) restano da **accettare esplicitamente** nella firma Auth A, oppure il Founder può esigere prima `hash_matched_official=yes`.
+
+**NON PRONTA PER AUTH B** (manca Auth A PASS + dump non autorizzato).  
+**Auth C** futura.  
+Questo ciclo **non** concede Auth A/B/C e **non** esegue operazioni commerciali.

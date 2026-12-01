@@ -20,7 +20,10 @@ Su topologia **standalone**, un `mongodump` con l’applicazione che scrive **no
 3. **Strato 2:** EXT-002 snapshot Railway schedulato + drill — complemento, non PIT applicativo garantito.  
 4. **Per L4 prima del GTM:** mandato dedicato a **replica set** (PoC staging → prod) per abilitare `--oplog`, **oppure** procedura di quiescenza scritture (EXT-001C) solo con analisi impatto separata — **non** raccomandata come default.
 
-**Prossimo singolo passo Founder:** comunicare l’elenco **solo nomi** delle 57 collection (`getCollectionNames`) per chiudere il gap delle 6 escluse dal bak app; **in parallelo** decidere se firmare EXT-001 Mode B come rete di sicurezza materiale.
+**Prossimo singolo passo Founder:** ~~nomi 57~~ **FATTO** (AUTH-NAMES-57).  
+Decidere se concedere **Auth A** sul path A2 VeraCrypt  
+(`docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.4 FINAL**) — **non** Auth B/dump finché Auth A non è PASS.  
+A1 R2 resta differita. Capacità DR materiale: **ancora assente** finché non esiste archive off-box.
 
 **Verdetto globale DR oggi:** **FAIL** (backup completo verificato) / ripristino **NON DIMOSTRATO** / strategia D **PASS CON LIMITAZIONI** come direzione, **non** come DR certificato.
 

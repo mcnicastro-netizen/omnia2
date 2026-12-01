@@ -1,7 +1,7 @@
 # Registro autorizzazioni e operazioni esterne
 
 **Regola:** nessuna operazione esterna fuori perimetro senza riga firmata (Founder).  
-**Aggiornato:** 2026-11-30 Europe/Rome
+**Aggiornato:** 2026-12-01 Europe/Rome
 
 | ID | Data (Europe/Rome) | Operazione | Ambiente | Dati | Rischio | Costo | Auth Founder | Eseguito | Esito |
 |----|--------------------|------------|----------|------|---------|-------|--------------|----------|-------|
@@ -20,9 +20,10 @@
 | EXT-001-A2V1 | 2026-12-01 | Completamento runbook v1.1 (anti-link, prompt pwd, age offline) | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.2 |
 | EXT-001-A2V2 | 2026-12-01 | Revisione finale runbook v1.2 (comandi, Railway, solo VeraCrypt) | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.3 |
 | EXT-001-A2V3 | 2026-12-01 | Fix v1.3 dryRun/host, Mongo match, Auth A≠B | Repo | — | Nullo | €0 | N/A | Docs | Superato da v1.3.1 |
-| EXT-001-A2V31 | 2026-12-01 | v1.3.1 footprint mongod ~201MB + MSI | Lab+docs | — | Nullo | €0 | N/A | Docs | mongod non su V:; Auth A/B NON concesse |
+| EXT-001-A2V31 | 2026-12-01 | v1.3.1 footprint mongod ~201MB + MSI | Lab+docs | — | Nullo | €0 | N/A | Docs | Superato da v1.4 |
+| EXT-001-A2V4 | 2026-12-01 | Chiusura documentale v1.4 FINAL · Auth A/B/C · test statici | Repo+lab | — | Nullo | €0 | N/A | Docs | **PRONTA PER AUTH A**; Auth A/B/C NON concesse; no ops commerciali |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
-| EXT-003 | — | Restore drill isolato da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-EXT-001 | No | — |
+| EXT-003 | — | Restore drill isolato (Auth C) da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-Auth B · Auth C dedicata | No | Mai su Mongo commerciale |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |
 | EXT-005 | — | Merge PR #249 / #250 | GitHub | Codice | Medio | — | Vietato in mandato | No | — |
 | EXT-006 | — | Stripe Live / email reali | Commerciale | Clienti | Alto | — | Vietato | No | — |
