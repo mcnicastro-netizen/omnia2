@@ -70,4 +70,4 @@
 
 **STOP-PREFLIGHT (esecuzione Cursor).** EXT-001 autorizzata, dump **non** eseguito da agent.  
 Media locale: dubbio path **chiuso** per lo stato attuale (local + 0 file).  
-Prossimo passo exec: destinazione A2 (disco Founder cifrato) **o** auth A1 + URI — non altra scansione FS prod.
+Prossimo passo: Founder esegue checklist BitLocker/tool in `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md`, poi **nuova** firma esecuzione A2. Auth Cursor precedente **non** basta.

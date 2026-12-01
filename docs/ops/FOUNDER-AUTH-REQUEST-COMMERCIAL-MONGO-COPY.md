@@ -1,12 +1,13 @@
 # RICHIESTA AUTORIZZAZIONE FOUNDER — Copia fresca MongoDB commerciale (EXT-001 v2.1)
 
-**Stato:** Dump **AUTORIZZATO** (Founder→Cursor, 2026-11-30) ma **NON ESEGUITO** — **STOP-PREFLIGHT** (A1/A2/URI commerciale/media/misure).  
-**Versione:** 2.1 + AUTH-NAMES-57 (2026-11-30 Europe/Rome)  
-**Esecutore (SoT originale):** **Founder** — non Cloud Agent · **mandato override** Cursor ricevuto, bloccato da preflight  
+**Stato:** Dump **NON ESEGUITO**. Auth Cursor precedente **non** copre A2 Windows.  
+**Percorso operativo scelto:** **A2 Windows BitLocker** — runbook `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md`  
+**Versione:** 2.2 + A2-Windows (2026-12-01 Europe/Rome)  
+**Esecutore dump:** **Founder su Windows** (tunnel Railway CLI + mongodump locale) — **non** Cloud Agent  
 **Preflight:** `docs/ops/FOUNDER-PREFLIGHT-MONGO-TOPOLOGY-DEC2.md`  
-**Ultimo check:** `docs/reports/EXT001-PRE-EXECUTION-FINAL-CHECK-2026-11-30.md`  
-**Stop exec:** `docs/reports/EXT001-EXECUTION-STOP-PREFLIGHT-2026-11-30.md`  
-**Verdetto check:** protezione iniziale **accettabile (PASS-P0)** · DR/L4 **non** certificato  
+**Media coverage:** `docs/reports/EXT001-MEDIA-COVERAGE-FINAL-VERDICT-2026-11-30.md` (A sufficiente; media 0 file)  
+**Stop Cursor:** `docs/reports/EXT001-EXECUTION-STOP-PREFLIGHT-2026-11-30.md`  
+**Verdetto:** PASS-P0 accettabile · L4 **no** · esecuzione A2 richiede **nuova firma** post-checklist BitLocker/tool
 
 **Inclusione obbligatoria se si firma:** `mongodump --db=omnia` (57 collection, senza exclude).  
 **Media `/app/.media`:** obbligatoria solo se tree non vuoto; allo stato misurato (0 file) → **opzionale** (MANIFEST `media_file_count=0`).
@@ -27,26 +28,24 @@ Firma Mode B = accettazione consapevole di una copia **PASS-P0 (L1–L3)** con *
 
 ---
 
-## 1. Destinazione — preferenza Founder: A1 R2
+## 1. Destinazione — **A2 attiva (scelta operativa)** · A1 differita
 
-### A1 — Cloudflare R2 (preferita)
+### A2 — Disco Founder Windows cifrato (BitLocker) — **SCELTA**
 
-| Campo | Minimo obbligatorio |
-|-------|---------------------|
-| Provider / regione | Cloudflare R2 · **WEUR** |
-| Bucket | `omnia-dr-commercial` — **privato** (no public access, no custom domain DR) |
-| Cifratura | At-rest AES-256 Cloudflare **+** client-side **age/gpg** (sul bucket solo `*.age` / `*.gpg`) |
-| Token | Object Read & Write **scoped solo a quel bucket**; poi preferire Read-only; mai Admin salvo setup lock |
-| Accesso | Solo Founder; mai vault agent / CI / repo |
-| Prefisso | `p0-<YYYY-MM-DD>/` |
-| Retention | No lifecycle delete durante P0; opzionale bucket lock su `p0-` dopo upload verificato |
-| Verifica upload | size remoto = locale ciphertext · download prova · hash ciphertext · decrypt · hash plaintext = `.sha256` |
-| Costo | ~$0,015/GB-mese (≤5 GB ≈ $0,08/mese); egress $0 |
-| Creazione | **Non fatta** da Cursor — inclusa solo se barrata in DEC-1 |
+| Campo | Valore operativo |
+|-------|------------------|
+| Host | PC Windows Founder |
+| Volume | Lettera con BitLocker **Fully Encrypted + Protection On** (evidenza `manage-bde -status`) |
+| Rete | `railway connect MongoDB --tunnel-only -P 27017` (SSH; **no** Mongo pubblico) |
+| Dump | `mongodump --db=omnia --gzip --archive=…` su `127.0.0.1` → **OUTDIR solo su BitLocker** |
+| Cifratura file | `age` → resta `.age` + `.sha256` + MANIFEST; plaintext eliminato |
+| Media | Skip se 0 file (stato misurato) |
+| Runbook | `docs/ops/EXT001-A2-WINDOWS-BITLOCKER-RUNBOOK.md` |
+| SPOF | Dispositivo Founder finché A1 non esiste |
 
-### A2 — Disco Founder cifrato
+### A1 — Cloudflare R2 (differita)
 
-Bridge ammesso se A1 non è ancora pronto: stesso dump Mode B su volume LUKS/FileVault, poi copia verso A1. SPOF dispositivo.
+Non attivata. Nessuna creazione bucket in questo mandato. Dopo A2, sync ciphertext opzionale con auth dedicata.
 
 ---
 
@@ -219,10 +218,11 @@ Ctrl+C sicuro sul DB. Archive incompleto → non upload → shred. `unset MONGO_
 
 | ID | Stato Founder 2026-11-30 |
 |----|--------------------------|
-| DEC-1 Mode B+A1 | Non scelta |
-| **DEC-2 preflight only** | **SCELTA — in esecuzione Founder** |
-| DEC-3 L4-first | In valutazione dopo esito DEC-2 |
-| DEC-4 freeze totale | Non scelta (DEC-2 è un passo controllato) |
+| DEC-1 Mode B+A1 | Differita (R2 non creato) |
+| **DEC-2 preflight** | **PASS** (standalone 8.0.38 · 57) |
+| **DEC-A2** Mode B su BitLocker Windows | Procedura **pronta** · exec **attende** checklist + nuova firma |
+| DEC-3 L4-first | Dopo A2 / EXT-003 |
+| DEC-4 freeze totale | Non scelta |
 
 **EXT-001C (fsyncLock / stop scheduler):** non autorizzata; eventuale auth separata solo dopo valutazione dedicata.
 
@@ -230,6 +230,9 @@ Post-preflight: Cursor documenta scelta tra Mode A / Mode B / alternativa L4 · 
 
 ---
 
-## 9. Stop Cursor
+## 9. Stop Cursor / gate nuova auth
 
-Nessun mongodump · nessun Mongo commerciale · nessun bucket/token creato da agent · nessun snapshot/restore/deploy/restart/rollback/merge.
+Nessun mongodump da agent · nessun tunnel da agent · nessun Mongo commerciale da questa VM · nessun bucket R2 · nessun snapshot/restore/deploy/restart/merge.
+
+**Per eseguire A2:** Founder completa checklist runbook §2.6, poi firma esplicita del tipo:  
+`OMNIA — AUTORIZZAZIONE ESECUZIONE EXT-001 A2 WINDOWS BITLOCKER` (riferimento runbook HEAD).
