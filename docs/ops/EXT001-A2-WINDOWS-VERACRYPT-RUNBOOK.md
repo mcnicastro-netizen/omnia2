@@ -293,9 +293,9 @@ $code; $len
 `mongorestore --dryRun` **non importa** documenti ma **si connette** a un server. Default = `localhost:27017`.  
 **VIETATO** omettere `--host`/`--port`.
 
-### 11.1 L2a offline (obbligatorio)
+### 11.1 L2a SHA-256 offline (obbligatorio)
 
-Chiudere tunnel **prima** se possibile.
+**Chiudere il tunnel prima.** SHA solo sul file in `V:\` · **nessuna** connessione DB.
 
 ```powershell
 $hash = (Get-FileHash -Algorithm SHA256 $Archive).Hash
@@ -303,10 +303,10 @@ $hash | Set-Content "$Archive.sha256"
 $len = (Get-Item $Archive).Length
 ```
 
-### 11.2 L2b locale `:27018` (opzionale)
+### 11.2 L2b dryRun locale `:27018` (obbligatorio per Auth B)
 
 dbpath **solo** su C: (`%LOCALAPPDATA%\omnia-ext001-dryrun-mongod`) · ≈201 MB · **mai** su `V:`.  
-Archive resta su `V:`. Tunnel preferibilmente chiuso.
+Archive **letto** da `V:` · **non** sovrascritto. Tunnel **già chiuso**.
 
 ```powershell
 $LocalDb = Join-Path $env:LOCALAPPDATA "omnia-ext001-dryrun-mongod"
@@ -317,16 +317,16 @@ mongorestore --host 127.0.0.1 --port 27018 --gzip --archive="$Archive" `
 # cleanup: stop mongod; Remove-Item -Recurse -Force $LocalDb
 ```
 
-### 11.3 L2b-alt tunnel (Auth A ancora valida; subordinata)
+Se `:27018` non avviabile → **STOP** Auth B (L1+SHA documentati).  
+**Nessun** dryRun via tunnel/Mongo commerciale senza **nuova** autorizzazione.
 
-```powershell
-mongorestore --host 127.0.0.1 --port 27017 -u $MongoUser --authenticationDatabase admin `
-  --gzip --archive="$Archive" --dryRun --nsInclude="omnia.*" -v
-```
+### 11.3 L2b-alt tunnel — **fuori Auth B**
+
+Richiede mandato Founder dedicato. **Non** incluso in Auth B.
 
 ### 11.4 L3
 
-Dal log `-v`: ns `omnia.*` coerenti con 57 — senza documenti.
+Dal log `-v` del dryRun **locale**: ns `omnia.*` coerenti con 57 — senza import documenti.
 
 ---
 
@@ -410,7 +410,7 @@ Testo completo da firmare: `docs/ops/FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md` �
 Sintesi (non sostituisce §9):
 
 ```
-OMNIA — AUTORIZZAZIONE ESPLICITA AUTH B — EXT-001 A2 — runbook v1.4 + FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md — Auth A PASS non ripetere — Mode B non-PIT accettato — dump solo su V: VeraCrypt — SHA + dryRun host/port espliciti — no password su argv — no Auth C/restore/snapshot/mutate Railway — esecutore Founder PC+Toshiba
+OMNIA — AUTORIZZAZIONE ESPLICITA AUTH B — EXT-001 A2 — vedi testo completo FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md §9 (SHA locale; dryRun solo 127.0.0.1:27018; tunnel chiuso prima; no fallback commerciale senza nuova auth)
 ```
 
 ### Auth C — restore drill (futura, isolata)

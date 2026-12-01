@@ -72,10 +72,11 @@ def test_mongodump_complete_command(runbook: str):
 
 def test_dryrun_requires_explicit_host_port(runbook: str):
     assert "mongorestore --host 127.0.0.1 --port 27018" in runbook
-    assert "mongorestore --host 127.0.0.1 --port 27017" in runbook
     assert "VIETATO** omettere `--host`/`--port`" in runbook or "VIETATO" in runbook
-    # No bare dryRun without host nearby as the only form — prefer presence of explicit forms
     assert "--dryRun" in runbook
+    # Auth B: no commercial/tunnel dryRun command as default path
+    assert "fuori Auth B" in runbook
+    assert "Nessun** dryRun via tunnel" in runbook or "nessun** dryRun via tunnel" in runbook.lower()
 
 
 def test_dbpath_never_on_v(runbook: str):
@@ -176,6 +177,12 @@ def test_auth_b_request_ready_no_dump_authorization():
     assert "Cursor non avvia il dump" in text or "non avvia il dump" in text.lower()
     # Must not claim dump already authorized
     assert "**AUTORIZZATA**" not in text.split("## 10")[0]
+    # §9 verification path must be unambiguous
+    assert "127.0.0.1:27018" in text
+    assert "nessuna connessione al database" in text
+    assert "STOP" in text and "nuova autorizzazione" in text
+    assert "nessuna scrittura sul database commerciale" in text
+    assert "dryRun via tunnel o Mongo commerciale" in text or "dryRun via tunnel" in text
 
 
 def test_completion_report_verdict():

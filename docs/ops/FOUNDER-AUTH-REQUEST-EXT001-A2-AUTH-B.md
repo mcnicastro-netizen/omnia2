@@ -30,7 +30,7 @@
 
 Ottenere una **copia materiale off-box** del DB `omnia` (Mode B) **dentro** il volume VeraCrypt già preparato:
 
-`D:\OMNIA-DR\omnia-ext001.hc` → montato come `V:` → archive gzip + SHA-256 (+ dryRun esplicito) + MANIFEST → dismount.
+`D:\OMNIA-DR\omnia-ext001.hc` → montato come `V:` → archive gzip + SHA-256 locale + dryRun **solo** su Mongo locale `:27018` + MANIFEST → dismount.
 
 Esito atteso massimo: **PASS-P0 (L1–L3)**.  
 **Non** è L4 / PIT / DR certificato / restore drill.
@@ -69,11 +69,13 @@ Motivo: la destinazione A2 è il container VeraCrypt sul Toshiba del Founder. Au
    `railway connect MongoDB --project <UUID> --environment production --tunnel-only -P 27017`  
    (stesso servizio Auth A — **senza** ripetere il preflight identità).  
 3. `mongodump --host 127.0.0.1 --port 27017 … --db omnia --gzip --archive=V:\…` (57 collection, **senza** exclude).  
-4. Verifica L1 (exit 0 · size > 0 · path sotto `V:`).  
-5. SHA-256 dell’archive + file `.sha256`.  
-6. `mongorestore --dryRun` **solo** con `--host`/`--port` espliciti (preferito `:27018` locale; dbpath **mai** su `V:`).  
-7. MANIFEST.json senza segreti · dismount `V:` · chiusura tunnel.  
-8. Opzionale (non Auth C): copia del file `.hc` smontato su secondo supporto.
+4. Verifica L1 (exit 0 · size > 0 · path **esclusivamente** sotto `V:`).  
+5. **Chiudere il tunnel** prima di ogni verifica post-dump.  
+6. **SHA-256** calcolato **localmente** sul file archivio in `V:\` · **nessuna** connessione al database.  
+7. **dryRun obbligatorio** contro Mongo **locale** temporaneo `127.0.0.1:27018` · dbpath su **C:** (`%LOCALAPPDATA%\…`) · **mai** su `V:` · archive letto da `V:` senza sovrascrittura.  
+8. Se il dryRun locale **non** è fattibile → **STOP** Auth B a L1+SHA (documentare) · **nessun** dryRun via tunnel/commerciale senza **nuova** autorizzazione.  
+9. MANIFEST.json senza segreti · dismount `V:`.  
+10. Opzionale (non Auth C): copia del file `.hc` smontato su secondo supporto.
 
 ### Credenziali — correzione rispetto al residuo Auth A
 
@@ -88,8 +90,10 @@ Per Auth B è **obbligatorio** evitare password su argv:
 
 ## 6. Divieti assoluti (anche con Auth B firmata)
 
-- Auth C / restore (locale o commerciale)  
+- Auth C / restore reale (locale o commerciale)  
 - `mongorestore` **senza** `--dryRun`  
+- dryRun contro Mongo **commerciale** / tunnel (richiede auth dedicata, non inclusa)  
+- Scritture sul DB commerciale · sovrascrittura dell’archivio su `V:`  
 - Snapshot Railway · mutate variabili/servizi · `railway link` / `up` / deploy / restart / rollback  
 - Formattare `D:` · ricreare/sovrascrivere `omnia-ext001.hc`  
 - Cancellare l’unica copia L1 PASS  
@@ -105,8 +109,10 @@ Per Auth B è **obbligatorio** evitare password su argv:
 - Free su `V:` &lt; 100 MB  
 - `mongodump` exit ≠ 0 o archive size 0  
 - Archive &gt; 100 MB con dataSize Auth A ~11 MB → STOP investigare (**non** cancellare)  
-- dryRun senza host/port espliciti  
-- Qualsiasi necessità di scrittura sul DB commerciale oltre la lettura del dump  
+- dryRun locale `:27018` non avviabile → **STOP** (no fallback commerciale)  
+- dryRun senza `--host 127.0.0.1 --port 27018` espliciti  
+- Tunnel ancora aperto durante SHA/dryRun  
+- Qualsiasi scrittura sul DB commerciale oltre la lettura del dump  
 - Impossibilità di montare il container esistente senza ricrearlo  
 
 ---
@@ -141,15 +147,23 @@ Prerequisito: Auth A PASS (2026-12-01) — non ripetere Auth A.
 Consentito esclusivamente:
 - mount di D:\OMNIA-DR\omnia-ext001.hc come V: (senza format/ricreazione);
 - tunnel railway connect MongoDB --project <UUID> --environment production --tunnel-only -P 27017;
-- mongodump --host 127.0.0.1 --port 27017 --db omnia --gzip --archive su V:\;
-- SHA-256; mongorestore --dryRun solo con host/port espliciti;
-- MANIFEST; dismount; chiusura tunnel.
+- mongodump --host 127.0.0.1 --port 27017 --db omnia --gzip --archive esclusivamente su V:\;
+- chiusura tunnel prima di ogni verifica post-dump;
+- SHA-256 calcolato localmente sul file archivio in V:\ — nessuna connessione al database;
+- mongorestore --dryRun solo contro Mongo locale temporaneo 127.0.0.1:27018,
+  dbpath temporaneo su C: (mai su V:), host/port espliciti; archive letto da V:\ senza sovrascrittura;
+- se dryRun locale non fattibile: STOP — nessun dryRun/collegamento al Mongo commerciale
+  senza nuova autorizzazione esplicita;
+- MANIFEST; dismount V:.
+
+Verifica: nessun restore reale; nessuna scrittura sul database commerciale;
+nessuna sovrascrittura dell'archivio.
 
 Accetto esplicitamente: Mode B su standalone = non-PIT cross-collection; L4 non dimostrabile.
 
-VIETATO: Auth C/restore; mongorestore non-dryRun; snapshot; mutate Railway; deploy;
-format D:; overwrite .hc; cancellare unica copia L1 PASS; password su argv di processo;
-qualsiasi operazione oltre il perimetro sopra.
+VIETATO: Auth C/restore; mongorestore non-dryRun; dryRun via tunnel o Mongo commerciale;
+snapshot; mutate Railway; deploy; format D:; overwrite .hc; cancellare unica copia L1 PASS;
+password su argv di processo; qualsiasi operazione oltre il perimetro sopra.
 
 Esecutore: Founder su PC Windows + Toshiba.
 ```
