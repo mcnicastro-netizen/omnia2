@@ -23,7 +23,8 @@
 | EXT-001-A2V31 | 2026-12-01 | v1.3.1 footprint mongod ~201MB + MSI | Lab+docs | — | Nullo | €0 | N/A | Docs | Superato da v1.4 |
 | EXT-001-A2V4 | 2026-12-01 | Chiusura documentale v1.4 FINAL · Auth A/B/C · test statici | Repo+lab | — | Nullo | €0 | N/A | Docs | **PRONTA PER AUTH A**; Auth A/B/C NON concesse; no ops commerciali |
 | EXT-001-A2-AUTH-A | 2026-12-01 | Auth A preflight RO tunnel+mongosh | Commerciale `omnia-api`/`production`/`MongoDB` | Metadati DB | Basso (echo tunnel) | €0 | **AUTORIZZATA** Founder | **PASS** | 8.0.38 standalone · 57 coll. · dataSize 10768436 · tunnel chiuso · no dump · report `EXT001-A2-AUTH-A-RESULT-2026-12-01.md` |
-| EXT-001-A2-AUTH-B-REQ | 2026-12-01 | Richiesta Auth B dump Mode B (docs only) | Founder PC + Toshiba VeraCrypt | DB `omnia` | L4 gap Mode B + leak OS | €0 | **NON concessa** | Docs | `FOUNDER-AUTH-REQUEST-EXT001-A2-AUTH-B.md` · dump STOP · no restore |
+| EXT-001-A2-AUTH-B-REQ | 2026-12-01 | Richiesta Auth B dump Mode B (docs only) | Founder PC + Toshiba VeraCrypt | DB `omnia` | L4 gap Mode B + leak OS | €0 | Superata da firma §9 | Docs | §9 @ `4f5945e` |
+| EXT-001-A2-AUTH-B | 2026-12-01 | Auth B dump Mode B (firma Founder §9) | **Deve** essere Founder PC + Toshiba | DB `omnia` | L4 gap Mode B | €0 | **AUTORIZZATA** (§9 `4f5945e`) | **STOP** | Wrong host: agent Cloud Linux · report `EXT001-A2-AUTH-B-EXEC-STOP-WRONG-HOST-2026-12-01.md` · dump non avviato |
 | EXT-002 | — | Snapshot Railway Mongo aggiuntivo | Commerciale | Volume `mongodb-volume` | Basso se non overwrite | Piano Railway | Non richiesta | No | — |
 | EXT-003 | — | Restore drill isolato (Auth C) da dump | Isolato / dogfood | Copia dump | Basso | Compute | Post-Auth B · Auth C dedicata | No | Mai su Mongo commerciale |
 | EXT-004 | — | Restart / redeploy / rollback `omnia-api` | Commerciale API | Runtime | Alto (scheduler/seed) | — | Vietato pre-G1 | No | — |

@@ -166,7 +166,6 @@ def test_registry_has_a2v4(registry: str):
 
 def test_auth_b_request_ready_no_dump_authorization():
     text = AUTH_B_REQ.read_text(encoding="utf-8")
-    assert "Auth B **NON concessa**" in text or "NON concessa" in text
     assert "Auth A **PASS**" in text or "Auth A PASS" in text
     assert "non-PIT" in text or "non_PIT" in text or "point-in-time" in text
     assert "mongodump" in text
@@ -174,15 +173,15 @@ def test_auth_b_request_ready_no_dump_authorization():
     assert "Auth C" in text
     assert "password su argv" in text.lower() or "password su argv" in text
     assert "AUTORIZZAZIONE ESPLICITA AUTH B" in text
-    assert "Cursor non avvia il dump" in text or "non avvia il dump" in text.lower()
-    # Must not claim dump already authorized
-    assert "**AUTORIZZATA**" not in text.split("## 10")[0]
     # §9 verification path must be unambiguous
     assert "127.0.0.1:27018" in text
     assert "nessuna connessione al database" in text
     assert "STOP" in text and "nuova autorizzazione" in text
     assert "nessuna scrittura sul database commerciale" in text
     assert "dryRun via tunnel o Mongo commerciale" in text or "dryRun via tunnel" in text
+    # After Founder signature: authorized but dump may still be STOP on wrong host
+    assert "AUTORIZZATA" in text
+    assert "NON eseguito" in text or "dump **NON eseguito**" in text
 
 
 def test_completion_report_verdict():
