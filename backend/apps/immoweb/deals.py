@@ -111,7 +111,7 @@ async def open_deal(
     )
     partner = body.partner_agency_id
     if body.collaboration_id:
-        collab = await get_collaboration(db, body.collaboration_id)
+        collab = await get_collaboration(db, body.collaboration_id, aid)
         require_agency_in_collaboration(collab, aid)
         require_collaboration_active(collab)
         if collab["property_id"] != body.property_id:
@@ -134,7 +134,7 @@ async def open_deal(
     if not client:
         raise HTTPException(status_code=404, detail="client_not_found")
     if body.visit_id:
-        visit = await get_visit(db, body.visit_id)
+        visit = await get_visit(db, body.visit_id, aid)
         if visit.get("status") != "completed":
             raise HTTPException(status_code=400, detail="visit_not_completed")
         if aid not in (visit["owner_agency_id"], visit["partner_agency_id"]):
@@ -185,19 +185,17 @@ async def get_deal_detail(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    deal = await get_deal(db, deal_id)
-    if aid not in (deal.get("agency_id"), deal.get("partner_agency_id")):
-        raise HTTPException(status_code=403, detail="deal_forbidden")
+    deal = await get_deal(db, deal_id, aid)
     # Revoked collab must not keep Deal as a bypass channel for mutations —
     # read still allowed for history; mutations check below.
     return _enrich_deal(deal, aid)
 
 
-async def _assert_deal_collab_still_active(db, deal: dict) -> None:
+async def _assert_deal_collab_still_active(db, deal: dict, aid: str) -> None:
     cid = deal.get("collaboration_id")
     if not cid:
         return
-    collab = await get_collaboration(db, cid)
+    collab = await get_collaboration(db, cid, aid)
     require_collaboration_active(collab)
 
 
@@ -209,11 +207,11 @@ async def update_deal(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    deal = await get_deal(db, deal_id)
+    deal = await get_deal(db, deal_id, aid)
     role = deal_role(deal, aid)
     if role is None:
-        raise HTTPException(status_code=403, detail="deal_forbidden")
-    await _assert_deal_collab_still_active(db, deal)
+        raise HTTPException(status_code=404, detail="deal_not_found")
+    await _assert_deal_collab_still_active(db, deal, aid)
     patch: dict[str, Any] = {"updated_at": utc_now()}
     if body.notes is not None:
         if role != "owner":
@@ -243,12 +241,12 @@ async def update_deal(
             {"$set": patch, "$push": {"history": hist}},
         )
         if r.matched_count == 0:
-            raise HTTPException(status_code=403, detail="deal_forbidden")
+            raise HTTPException(status_code=404, detail="deal_not_found")
     else:
         r = await db.deals.update_one(deal_actor_filter(deal_id, aid), {"$set": patch})
         if r.matched_count == 0:
-            raise HTTPException(status_code=403, detail="deal_forbidden")
-    return _enrich_deal(await get_deal(db, deal_id), aid)
+            raise HTTPException(status_code=404, detail="deal_not_found")
+    return _enrich_deal(await get_deal(db, deal_id, aid), aid)
 
 
 @router.post("/{deal_id}/proposals", status_code=201)
@@ -259,10 +257,10 @@ async def add_proposal(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    deal = await get_deal(db, deal_id)
+    deal = await get_deal(db, deal_id, aid)
     if deal_role(deal, aid) != "owner":
         raise HTTPException(status_code=403, detail="deal_owner_only")
-    await _assert_deal_collab_still_active(db, deal)
+    await _assert_deal_collab_still_active(db, deal, aid)
     now = utc_now()
     proposal = {
         "id": new_id(),
@@ -292,7 +290,7 @@ async def add_proposal(
     )
     if r.matched_count == 0:
         raise HTTPException(status_code=403, detail="deal_owner_only")
-    return _enrich_deal(await get_deal(db, deal_id), aid)
+    return _enrich_deal(await get_deal(db, deal_id, aid), aid)
 
 
 @router.post("/{deal_id}/send-proposal")
@@ -302,10 +300,10 @@ async def send_proposal(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    deal = await get_deal(db, deal_id)
+    deal = await get_deal(db, deal_id, aid)
     if deal_role(deal, aid) != "owner":
         raise HTTPException(status_code=403, detail="deal_owner_only")
-    await _assert_deal_collab_still_active(db, deal)
+    await _assert_deal_collab_still_active(db, deal, aid)
     assert_deal_transition_for_actor(deal, aid, "proposal_sent")
     now = utc_now()
     r = await db.deals.update_one(
@@ -325,7 +323,7 @@ async def send_proposal(
     )
     if r.matched_count == 0:
         raise HTTPException(status_code=403, detail="deal_owner_only")
-    return _enrich_deal(await get_deal(db, deal_id), aid)
+    return _enrich_deal(await get_deal(db, deal_id, aid), aid)
 
 
 @router.post("/{deal_id}/partner-respond")
@@ -337,10 +335,10 @@ async def partner_respond_proposal(
     """Explicit partner powers: accept / reject / counter when proposal_sent."""
     db = Database.get()
     aid = await _agency_id(user)
-    deal = await get_deal(db, deal_id)
+    deal = await get_deal(db, deal_id, aid)
     if deal_role(deal, aid) != "partner":
         raise HTTPException(status_code=403, detail="deal_partner_only")
-    await _assert_deal_collab_still_active(db, deal)
+    await _assert_deal_collab_still_active(db, deal, aid)
     new_status = body.action
     assert_deal_transition_for_actor(deal, aid, new_status)
     now = utc_now()
@@ -373,4 +371,4 @@ async def partner_respond_proposal(
     )
     if r.matched_count == 0:
         raise HTTPException(status_code=403, detail="deal_partner_only")
-    return _enrich_deal(await get_deal(db, deal_id), aid)
+    return _enrich_deal(await get_deal(db, deal_id, aid), aid)

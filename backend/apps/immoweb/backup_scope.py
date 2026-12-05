@@ -63,9 +63,29 @@ DOGFOOD_B04_COLLECTIONS: Sequence[str] = (
     "mls_inventory",
 )
 
-# Ordered union for daily bak JSONL dump (+ Dogfood B04).
+# Post-incidente P0 / DR — collection operative storicamente fuori dal bak app.
+# Inclusione nel dump JSONL riduce perdita su RPO app; NON sostituisce mongodump.
+DR_CRITICAL_COLLECTIONS: Sequence[str] = (
+    "deals",
+    "mls_collaborations",
+    "mls_visits",
+    "mls_chat_threads",
+    "mls_chat_messages",
+    "security_events",
+    "publishing_catalog",
+    "ai_client_import_drafts",
+)
+
+# Ordered union for daily bak JSONL dump (+ Dogfood B04 + DR critical).
 BACKUP_COLLECTIONS: Sequence[str] = tuple(
-    dict.fromkeys([*AGENCY_COLLECTIONS, *B2C_COLLECTIONS, *DOGFOOD_B04_COLLECTIONS])
+    dict.fromkeys(
+        [
+            *AGENCY_COLLECTIONS,
+            *B2C_COLLECTIONS,
+            *DOGFOOD_B04_COLLECTIONS,
+            *DR_CRITICAL_COLLECTIONS,
+        ]
+    )
 )
 
 # Explicit Dogfood full scope alias (same as BACKUP_COLLECTIONS after C2).

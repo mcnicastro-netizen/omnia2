@@ -1,0 +1,23 @@
+{
+  "fase": "G2B-22-FASE1",
+  "agg_artifact": "/tmp/g2b_mongo_ro_agg_v5_1_4.js",
+  "agg_sha256_expected": "02e0680279ec12ae4cddd3abe66786811e05861c490dddc068f73874a5dccb8f",
+  "db_locked": "omnia",
+  "exact_count_locked_false": true,
+  "v518_live_acquire": "BLOCKED_BY_DESIGN (REMOTE_CONNECT_BLOCKED) — orchestrator G2B-22 uses G2B-21 tunnel path + pinned agg without modifying V5.1.8",
+  "allowed_commands": [
+    {"op": "hello", "form": "runCommand({hello:1})", "purpose": "metadata/connectivity"},
+    {"op": "buildInfo", "form": "runCommand({buildInfo:1})", "purpose": "metadata/version"},
+    {"op": "dbStats", "form": "runCommand({dbStats:1,scale:1})", "purpose": "db metadata/sizes"},
+    {"op": "getCollectionNames", "form": "db.getCollectionNames()", "purpose": "collection inventory names only"},
+    {"op": "collStats", "form": "runCommand({collStats:name})", "purpose": "storage count/size estimate"},
+    {"op": "listIndexes", "form": "runCommand({listIndexes:name})", "purpose": "index metadata"}
+  ],
+  "forbidden": [
+    "find", "findOne", "countDocuments", "estimatedDocumentCount",
+    "insert/update/delete/replace", "mongodump", "mongorestore", "$out", "$merge", "$sample",
+    "document export", "Railway mutate/deploy"
+  ],
+  "g2b21_artifacts_modified": false,
+  "v518_modified": false
+}

@@ -517,13 +517,38 @@ async def my_agencies(user: dict = Depends(get_current_user)):
 
 @router.post("/active-agency")
 async def set_active_agency(payload: dict, user: dict = Depends(get_current_user)):
+    """Set active agency — B01: must match the exclusive active membership org.
+
+    Legacy ``agency_ids`` alone is not enough: stale multi-org lists must not
+    allow switching into an organization without an active membership.
+    """
     agency_id = (payload or {}).get("agency_id")
-    if not agency_id or agency_id not in (user.get("agency_ids") or []):
+    if not agency_id:
         raise HTTPException(status_code=403, detail="agency_not_in_memberships")
     db = Database.get()
+    from shared.auth.membership_service import get_active_membership
+    from shared.auth.security_audit import record_security_event
+
+    membership = await get_active_membership(db, user["id"])
+    if membership:
+        if agency_id != membership.get("organization_id"):
+            raise HTTPException(status_code=403, detail="agency_not_active_membership")
+    elif agency_id not in (user.get("agency_ids") or []):
+        raise HTTPException(status_code=403, detail="agency_not_in_memberships")
+
+    prev = user.get("active_agency_id")
     await db.users.update_one(
         {"id": user["id"]},
         {"$set": {"active_agency_id": agency_id, "updated_at": datetime.now(timezone.utc).isoformat()}},
+    )
+    await record_security_event(
+        db,
+        event="active_agency_set",
+        actor_user_id=user.get("id"),
+        actor_role=user.get("role"),
+        target_user_id=user.get("id"),
+        organization_id=agency_id,
+        detail={"previous_active_agency_id": prev},
     )
     return {"status": "ok", "active_agency_id": agency_id}
 

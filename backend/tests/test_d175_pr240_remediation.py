@@ -382,7 +382,8 @@ def test_fix06_mls_gate_rejects_private(harness):
                 _user("agB"),
             )
         )
-    assert ei.value.detail == "property_not_shared_on_mls"
+    assert ei.value.status_code == 404
+    assert ei.value.detail == "property_not_found"
 
 
 def test_fix06_mls_gate_rejects_not_shared(harness):
@@ -395,7 +396,8 @@ def test_fix06_mls_gate_rejects_not_shared(harness):
                 _user("agB"),
             )
         )
-    assert ei.value.detail == "property_not_shared_on_mls"
+    assert ei.value.status_code == 404
+    assert ei.value.detail == "property_not_found"
 
 
 # ── Watermark real bytes ───────────────────────────────────────────────────

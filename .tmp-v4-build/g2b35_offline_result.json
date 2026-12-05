@@ -1,0 +1,255 @@
+{
+  "fase": "G2B-35",
+  "offline": true,
+  "railway_invoked": false,
+  "mongosh_real_invoked": false,
+  "all_ok": true,
+  "scenarios": [
+    {
+      "name": "direct_pid",
+      "expected": "PASS TUNNEL_LISTENER_OWNER_DIRECT",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 25,
+        "pgid": 25,
+        "port": 34909,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 25,
+        "owner_relation": "direct",
+        "tunnel_starttime": 866,
+        "owner_starttime": 866,
+        "inspection_error": null,
+        "ok": true,
+        "reason": "TUNNEL_LISTENER_OWNER_DIRECT"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "legitimate_child",
+      "expected": "PASS TUNNEL_LISTENER_OWNER_DESCENDANT",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 28,
+        "pgid": 28,
+        "port": 44973,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 29,
+        "owner_relation": "descendant",
+        "tunnel_starttime": 882,
+        "owner_starttime": 885,
+        "inspection_error": null,
+        "ok": true,
+        "reason": "TUNNEL_LISTENER_OWNER_DESCENDANT"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "deeper_descendant",
+      "expected": "PASS TUNNEL_LISTENER_OWNER_DESCENDANT",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 32,
+        "pgid": 32,
+        "port": 54739,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 34,
+        "owner_relation": "descendant",
+        "tunnel_starttime": 897,
+        "owner_starttime": 901,
+        "inspection_error": null,
+        "ok": true,
+        "reason": "TUNNEL_LISTENER_OWNER_DESCENDANT"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "foreign_process",
+      "expected": "FAIL TUNNEL_LISTENER_FOREIGN_PID",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 39,
+        "pgid": 39,
+        "port": 35637,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 37,
+        "owner_relation": "foreign",
+        "tunnel_starttime": 916,
+        "owner_starttime": 912,
+        "inspection_error": null,
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_FOREIGN_PID"
+      },
+      "foreign_pid": 37,
+      "tunnel_pid": 39,
+      "connect_calls": 0
+    },
+    {
+      "name": "same_pgid_without_descent",
+      "expected": "FAIL TUNNEL_LISTENER_OWNER_PGID_ONLY_UNPROVEN",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 900001,
+        "pgid": 900001,
+        "port": 27118,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 900002,
+        "owner_relation": "same_pgid_not_descendant",
+        "tunnel_starttime": 100,
+        "owner_starttime": 200,
+        "inspection_error": null,
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_OWNER_PGID_ONLY_UNPROVEN"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "owner_terminated",
+      "expected": "FAIL TUNNEL_LISTENER_OWNER_TERMINATED_OR_UNREADABLE",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 111,
+        "pgid": 111,
+        "port": 27118,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 222,
+        "owner_relation": "owner_dead_or_unreadable",
+        "tunnel_starttime": 1,
+        "owner_starttime": null,
+        "inspection_error": null,
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_OWNER_TERMINATED_OR_UNREADABLE"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "pid_reused",
+      "expected": "FAIL TUNNEL_LISTENER_PID_REUSED",
+      "ok": true,
+      "classification": {
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_PID_REUSED",
+        "relation": "pid_reuse",
+        "listener_owner_pid": 333,
+        "tunnel_starttime": 10,
+        "owner_starttime": 99
+      }
+    },
+    {
+      "name": "proc_unreadable",
+      "expected": "FAIL TUNNEL_EXITED_BEFORE_MONGOSH",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 444,
+        "pgid": 444,
+        "port": 27118,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": 1,
+        "owner_relation": "tunnel_unreadable",
+        "tunnel_starttime": null,
+        "owner_starttime": null,
+        "inspection_error": null,
+        "ok": false,
+        "reason": "TUNNEL_EXITED_BEFORE_MONGOSH"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "ss_failed",
+      "expected": "FAIL TUNNEL_LISTENER_INSPECTION_FAILED",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 24,
+        "pgid": 24,
+        "port": 55459,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": false,
+        "listener_owner_pid": null,
+        "owner_relation": null,
+        "tunnel_starttime": null,
+        "owner_starttime": null,
+        "inspection_error": "ss_failed",
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_INSPECTION_FAILED"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "owner_pid_missing",
+      "expected": "FAIL TUNNEL_LISTENER_OWNER_UNVERIFIABLE",
+      "ok": true,
+      "gate": {
+        "proc_alive": true,
+        "tcp_probe_used": false,
+        "pid": 41,
+        "pgid": 41,
+        "port": 34415,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:35:25Z",
+        "listening": true,
+        "listener_owner_pid": null,
+        "owner_relation": "owner_pid_missing",
+        "tunnel_starttime": 939,
+        "owner_starttime": null,
+        "inspection_error": null,
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_OWNER_UNVERIFIABLE"
+      },
+      "connect_calls": 0
+    },
+    {
+      "name": "cleanup_process_group",
+      "expected": "cleanup cleaned; port free",
+      "ok": true,
+      "cleanup": {
+        "cleaned": true,
+        "reason": "terminated",
+        "pid": 43,
+        "pgid": 43
+      },
+      "port_listening_after": false,
+      "owner_before": 44
+    },
+    {
+      "name": "zero_create_connection_in_gate_source",
+      "expected": "no tcp probe APIs in gate",
+      "ok": true
+    },
+    {
+      "name": "operational_uses_new_control",
+      "expected": "classify_listener_owner used by gate",
+      "ok": true
+    }
+  ],
+  "timestamp_utc": "2026-12-05T10:35:26Z"
+}

@@ -85,6 +85,7 @@ async def create_collaboration_request(
     raw = Database.get_raw()
     aid = await _agency_id(user)
     prop = await raw.properties.find_one({"id": body.property_id}, {"_id": 0})
+    # Uniform 404 for outsider probes (private / non-MLS / missing) — no fingerprint.
     if not prop:
         raise HTTPException(status_code=404, detail="property_not_found")
     owner = prop.get("agency_id")
@@ -92,13 +93,18 @@ async def create_collaboration_request(
         raise HTTPException(status_code=400, detail="must_request_other_agency_listing")
     if body.partner_agency_id != aid:
         raise HTTPException(status_code=400, detail="partner_agency_must_be_self")
-    # FIX-06 — same MLS gates as create_offer
-    assert_mls_listing_shareable(prop)
+    # FIX-06 — same MLS gates as create_offer; map share/MLS denials → 404
+    try:
+        assert_mls_listing_shareable(prop)
+    except HTTPException as exc:
+        if exc.status_code == 400 and exc.detail == "property_not_shared_on_mls":
+            raise HTTPException(status_code=404, detail="property_not_found") from exc
+        raise
     target = await raw.agencies.find_one(
         {"id": owner, "mls_enabled": True}, {"_id": 0, "id": 1}
     )
     if not target:
-        raise HTTPException(status_code=400, detail="owner_agency_not_in_mls")
+        raise HTTPException(status_code=404, detail="property_not_found")
     requester = await raw.agencies.find_one(
         {"id": aid, "mls_enabled": True}, {"_id": 0, "id": 1}
     )
@@ -147,7 +153,7 @@ async def respond_collaboration(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    collab = await get_collaboration(db, collaboration_id)
+    collab = await get_collaboration(db, collaboration_id, aid)
     if body.action == "accept":
         if aid != collab["owner_agency_id"]:
             raise HTTPException(status_code=403, detail="only_owner_can_accept")
@@ -243,7 +249,7 @@ async def get_collaboration_detail(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    collab = await get_collaboration(db, collaboration_id)
+    collab = await get_collaboration(db, collaboration_id, aid)
     require_agency_in_collaboration(collab, aid)
     return collab
 
@@ -410,7 +416,7 @@ async def request_visit(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    collab = await get_collaboration(db, body.collaboration_id)
+    collab = await get_collaboration(db, body.collaboration_id, aid)
     require_agency_in_collaboration(collab, aid)
     require_collaboration_active(collab)
     slots = require_min_proposed_slots(list(body.proposed_slots or []))
@@ -462,7 +468,7 @@ async def update_visit(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    visit = await get_visit(db, visit_id)
+    visit = await get_visit(db, visit_id, aid)
     if aid not in (visit["owner_agency_id"], visit["partner_agency_id"]):
         raise HTTPException(status_code=403, detail="visit_forbidden")
     patch: dict[str, Any] = {"updated_at": utc_now()}
@@ -492,7 +498,7 @@ async def update_visit(
     r = await db.mls_visits.update_one(visit_actor_filter(visit_id, aid), {"$set": patch})
     if r.matched_count == 0:
         raise HTTPException(status_code=403, detail="visit_forbidden")
-    updated = await get_visit(db, visit_id)
+    updated = await get_visit(db, visit_id, aid)
     return (await _enrich_visit_items(db, [updated]))[0]
 
 
@@ -522,12 +528,12 @@ async def create_visit_feedback(
     """Mini-dossier post-visita: feedback/rating for agency reputation — NOT documents."""
     db = Database.get()
     aid = await _agency_id(user)
-    visit = await get_visit(db, body.visit_id)
+    visit = await get_visit(db, body.visit_id, aid)
     if aid not in (visit["owner_agency_id"], visit["partner_agency_id"]):
         raise HTTPException(status_code=403, detail="visit_forbidden")
     if visit.get("status") != "completed":
         raise HTTPException(status_code=400, detail="visit_not_completed")
-    collab = await get_collaboration(db, visit["collaboration_id"])
+    collab = await get_collaboration(db, visit["collaboration_id"], aid)
     require_collaboration_active(collab)
     target = counterpart_agency(collab, aid)
     dup = await db.mls_visit_feedback.find_one(
@@ -726,11 +732,11 @@ async def create_document_request(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    collab = await get_collaboration(db, body.collaboration_id)
+    collab = await get_collaboration(db, body.collaboration_id, aid)
     require_agency_in_collaboration(collab, aid)
     require_collaboration_active(collab)
     if body.visit_id:
-        visit = await get_visit(db, body.visit_id)
+        visit = await get_visit(db, body.visit_id, aid)
         if visit["collaboration_id"] != collab["id"]:
             raise HTTPException(status_code=400, detail="visit_collaboration_mismatch")
     now = utc_now()
@@ -772,7 +778,7 @@ async def respond_document_request(
     if body.action in ("approve", "fulfill", "reject"):
         if aid != row["owner_agency_id"]:
             raise HTTPException(status_code=403, detail="only_owner_manages_documents")
-        collab = await get_collaboration(db, row["collaboration_id"])
+        collab = await get_collaboration(db, row["collaboration_id"], aid)
         require_collaboration_active(collab)
         status_map = {"approve": "approved", "fulfill": "fulfilled", "reject": "rejected"}
         patch: dict[str, Any] = {
@@ -993,11 +999,11 @@ async def open_chat_thread(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    collab = await get_collaboration(db, body.collaboration_id)
+    collab = await get_collaboration(db, body.collaboration_id, aid)
     require_agency_in_collaboration(collab, aid)
     require_collaboration_active(collab)
     if body.visit_id:
-        visit = await get_visit(db, body.visit_id)
+        visit = await get_visit(db, body.visit_id, aid)
         if visit["collaboration_id"] != collab["id"]:
             raise HTTPException(status_code=400, detail="visit_collaboration_mismatch")
     # FIX-02 — exact scope match (absent ≠ any)
@@ -1035,7 +1041,7 @@ async def list_chat_messages(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    thread = await get_thread(db, thread_id)
+    thread = await get_thread(db, thread_id, aid)
     require_thread_access(thread, aid)
     items = [
         strip_id(r)
@@ -1054,9 +1060,9 @@ async def post_chat_message(
 ):
     db = Database.get()
     aid = await _agency_id(user)
-    thread = await get_thread(db, thread_id)
+    thread = await get_thread(db, thread_id, aid)
     require_thread_access(thread, aid)
-    collab = await get_collaboration(db, thread["collaboration_id"])
+    collab = await get_collaboration(db, thread["collaboration_id"], aid)
     require_collaboration_active(collab)
     if body.attachment_document_request_id:
         # FIX-09 — allegato solo se document_request appartiene allo stesso collaboration_id del thread
@@ -1091,6 +1097,6 @@ async def post_chat_message(
         {"$set": {"updated_at": now, "last_message_at": now}},
     )
     if r.matched_count == 0:
-        raise HTTPException(status_code=403, detail="chat_forbidden")
+        raise HTTPException(status_code=404, detail="chat_thread_not_found")
     msg.pop("_id", None)
     return msg

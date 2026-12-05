@@ -488,12 +488,12 @@ async def get_draft(
     user: dict = Depends(get_current_user),
 ):
     db = Database.get()
-    doc = await db.ai_client_import_drafts.find_one({"id": draft_id})
+    agency_id = await _agency_id(user)
+    doc = await db.ai_client_import_drafts.find_one(
+        {"id": draft_id, "agency_id": agency_id}
+    )
     if not doc:
         raise HTTPException(status_code=404, detail="draft_not_found")
-    agency_id = await _agency_id(user)
-    if doc.get("agency_id") != agency_id:
-        raise HTTPException(status_code=403, detail="not_your_draft")
     return _draft_response(doc)
 
 
@@ -522,12 +522,12 @@ async def patch_row(
     user: dict = Depends(require_roles("agency_admin", "agent", "super_admin")),
 ):
     db = Database.get()
-    doc = await db.ai_client_import_drafts.find_one({"id": draft_id})
+    agency_id = await _agency_id(user)
+    doc = await db.ai_client_import_drafts.find_one(
+        {"id": draft_id, "agency_id": agency_id}
+    )
     if not doc:
         raise HTTPException(status_code=404, detail="draft_not_found")
-    agency_id = await _agency_id(user)
-    if doc.get("agency_id") != agency_id:
-        raise HTTPException(status_code=403, detail="not_your_draft")
     rows = doc.get("rows") or []
     if idx < 0 or idx >= len(rows):
         raise HTTPException(status_code=404, detail="row_not_found")
@@ -548,7 +548,7 @@ async def patch_row(
                 rows[idx] = cleaned
 
     await db.ai_client_import_drafts.update_one(
-        {"id": draft_id}, {"$set": {"rows": rows}},
+        {"id": draft_id, "agency_id": agency_id}, {"$set": {"rows": rows}},
     )
     return {"ok": True, "row": rows[idx]}
 
@@ -570,12 +570,12 @@ async def commit_draft(
     user: dict = Depends(require_roles("agency_admin", "agent", "super_admin")),
 ):
     db = Database.get()
-    doc = await db.ai_client_import_drafts.find_one({"id": draft_id})
+    agency_id = await _agency_id(user)
+    doc = await db.ai_client_import_drafts.find_one(
+        {"id": draft_id, "agency_id": agency_id}
+    )
     if not doc:
         raise HTTPException(status_code=404, detail="draft_not_found")
-    agency_id = await _agency_id(user)
-    if doc.get("agency_id") != agency_id:
-        raise HTTPException(status_code=403, detail="not_your_draft")
     if doc.get("status") == "committed":
         raise HTTPException(status_code=409, detail="draft_already_committed")
 
@@ -616,7 +616,7 @@ async def commit_draft(
             skipped.append({"idx": r.get("idx"), "reason": f"db_error:{type(e).__name__}"})
 
     await db.ai_client_import_drafts.update_one(
-        {"id": draft_id},
+        {"id": draft_id, "agency_id": agency_id},
         {"$set": {"status": "committed", "committed_at": now, "committed_count": len(inserted)}},
     )
     return {

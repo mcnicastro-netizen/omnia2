@@ -137,7 +137,7 @@ def test_insert_forces_agency():
         await proxy.insert_one({"agency_id": "agency-B", "title": "x"})
         await proxy.insert_many([{"agency_id": "agency-B"}, {"agency_id": "agency-C"}])
 
-    asyncio.get_event_loop().run_until_complete(_go())
+    asyncio.run(_go())
     assert proxy._coll.calls[0][1]["agency_id"] == "agency-A"
     assert all(d["agency_id"] == "agency-A" for d in proxy._coll.calls[1][1])
 

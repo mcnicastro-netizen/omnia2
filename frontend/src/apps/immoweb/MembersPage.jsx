@@ -18,8 +18,12 @@ export default function MembersPage() {
   const [confirmRemove, setConfirmRemove] = useState(null); // member object
   const [seats, setSeats] = useState(null);
 
-  const canInvite = user?.role === "agency_admin" || user?.role === "super_admin";
+  const canInvite =
+    user?.role === "agency_admin" ||
+    user?.role === "super_admin" ||
+    user?.role === "group_admin";
   const canManage = canInvite;
+  const ROLE_OPTIONS = ["agency_admin", "branch_admin", "agent", "branch_agent"];
 
   const load = async () => {
     setLoading(true);
@@ -59,6 +63,14 @@ export default function MembersPage() {
     }
   };
 
+  const detailMsg = (e, map) => {
+    const d = e?.response?.data?.detail;
+    if (e?.response?.status === 403) {
+      return map[d] || "Operazione non autorizzata (403)";
+    }
+    return map[d] || (typeof d === "string" ? d : "Operazione non riuscita");
+  };
+
   const removeMember = async (member) => {
     if (!member?.id || removingId) return;
     setRemovingId(member.id);
@@ -69,17 +81,77 @@ export default function MembersPage() {
       await load();
       setTimeout(() => setToast(""), 3500);
     } catch (e) {
-      const d = e.response?.data?.detail;
       const map = {
         self_remove_forbidden: "Non puoi rimuovere te stesso",
         last_owner_forbidden: "Non puoi rimuovere l'ultimo amministratore",
         owner_remove_forbidden: "Non puoi rimuovere il titolare dell'agenzia",
         member_not_found: "Membro non trovato",
       };
-      setToast(map[d] || (typeof d === "string" ? d : "Rimozione non riuscita"));
+      setToast(detailMsg(e, map));
       setTimeout(() => setToast(""), 4000);
     } finally {
       setRemovingId(null);
+    }
+  };
+
+  const changeRole = async (member, role) => {
+    if (!member?.id || !role || role === member.role) return;
+    try {
+      await api.patch(`/app/agencies/me/members/${member.id}/role`, {
+        role,
+        reason: "admin_ui_role_change",
+      });
+      setToast(`Ruolo aggiornato: ${member.email || member.name} → ${role}`);
+      await load();
+      setTimeout(() => setToast(""), 3500);
+    } catch (e) {
+      const map = {
+        owner_role_locked: "Ruolo del titolare bloccato",
+        last_owner_forbidden: "Non puoi declassare l'ultimo amministratore",
+        self_demote_forbidden: "Non puoi declassare te stesso",
+        active_membership_not_found: "Membership attiva non trovata",
+        invalid_role: "Ruolo non valido",
+        member_not_found: "Membro non trovato",
+        forbidden: "Permesso negato",
+      };
+      setToast(detailMsg(e, map));
+      setTimeout(() => setToast(""), 4000);
+    }
+  };
+
+  const suspendMember = async (member) => {
+    if (!member?.id) return;
+    try {
+      await api.post(`/app/agencies/me/members/${member.id}/suspend`);
+      setToast(`Sospeso ${member.email || member.name}`);
+      await load();
+      setTimeout(() => setToast(""), 3500);
+    } catch (e) {
+      const map = {
+        self_suspend_forbidden: "Non puoi sospendere te stesso",
+        owner_suspend_forbidden: "Non puoi sospendere il titolare",
+        active_membership_not_found: "Membership attiva non trovata",
+        member_not_found: "Membro non trovato",
+      };
+      setToast(detailMsg(e, map));
+      setTimeout(() => setToast(""), 4000);
+    }
+  };
+
+  const unsuspendMember = async (member) => {
+    if (!member?.id) return;
+    try {
+      await api.post(`/app/agencies/me/members/${member.id}/unsuspend`);
+      setToast(`Riattivato ${member.email || member.name}`);
+      await load();
+      setTimeout(() => setToast(""), 3500);
+    } catch (e) {
+      const map = {
+        suspended_membership_not_found: "Nessuna membership sospesa",
+        member_not_found: "Membro non trovato",
+      };
+      setToast(detailMsg(e, map));
+      setTimeout(() => setToast(""), 4000);
     }
   };
 
@@ -162,32 +234,71 @@ export default function MembersPage() {
                       <td className="px-4 py-3 font-medium text-stone-900">{m.name}</td>
                       <td className="px-4 py-3 text-stone-600">{m.email}</td>
                       <td className="px-4 py-3">
-                        <span className="inline-block px-2 py-0.5 text-xs uppercase tracking-widest rounded bg-stone-100 text-stone-700">
-                          {m.role}
-                        </span>
+                        {canManage && m.id !== user?.id ? (
+                          <select
+                            data-testid={`member-role-${m.id}`}
+                            className="text-xs uppercase tracking-widest border border-stone-200 rounded px-2 py-1 bg-white"
+                            value={m.role || "agent"}
+                            onChange={(e) => changeRole(m, e.target.value)}
+                          >
+                            {ROLE_OPTIONS.map((r) => (
+                              <option key={r} value={r}>
+                                {r}
+                              </option>
+                            ))}
+                            {!ROLE_OPTIONS.includes(m.role) && m.role ? (
+                              <option value={m.role}>{m.role}</option>
+                            ) : null}
+                          </select>
+                        ) : (
+                          <span className="inline-block px-2 py-0.5 text-xs uppercase tracking-widest rounded bg-stone-100 text-stone-700">
+                            {m.role}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-block px-2 py-0.5 text-xs uppercase tracking-widest rounded ${
                             m.is_active
                               ? "bg-emerald-50 text-emerald-700"
-                              : "bg-stone-100 text-stone-500"
+                              : "bg-amber-50 text-amber-800"
                           }`}
                         >
-                          {m.is_active ? t("members.status_active") : "—"}
+                          {m.is_active ? t("members.status_active") : "sospeso"}
                         </span>
                       </td>
                       {canManage && (
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right space-x-3">
                           {m.id !== user?.id && (
-                            <button
-                              type="button"
-                              data-testid={`remove-member-${m.id}`}
-                              onClick={() => setConfirmRemove(m)}
-                              className="text-xs uppercase tracking-widest text-red-700 hover:text-red-900"
-                            >
-                              Rimuovi
-                            </button>
+                            <>
+                              {m.is_active ? (
+                                <button
+                                  type="button"
+                                  data-testid={`suspend-member-${m.id}`}
+                                  onClick={() => suspendMember(m)}
+                                  className="text-xs uppercase tracking-widest text-amber-800 hover:text-amber-950"
+                                >
+                                  Sospendi
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  data-testid={`unsuspend-member-${m.id}`}
+                                  onClick={() => unsuspendMember(m)}
+                                  className="text-xs uppercase tracking-widest text-emerald-800 hover:text-emerald-950"
+                                >
+                                  Riattiva
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                data-testid={`remove-member-${m.id}`}
+                                onClick={() => setConfirmRemove(m)}
+                                className="text-xs uppercase tracking-widest text-red-700 hover:text-red-900"
+                              >
+                                Rimuovi
+                              </button>
+                            </>
                           )}
                         </td>
                       )}

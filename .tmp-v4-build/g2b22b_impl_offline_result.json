@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "checks": {
+    "agg_cr_count": 306,
+    "acq_cr_count": 820,
+    "sha_after": "92cc3ec6321b22bb958bbf457d8d1ceb1559bcd13e36fa4e813e6f13469ee2bf",
+    "sha_before": "7c8fb27d39aada9d661077d8bc351cd9b5db37cdf2f300d234b272fc54c6d9b9",
+    "sha_changed": true,
+    "pin": "92cc3ec6321b22bb958bbf457d8d1ceb1559bcd13e36fa4e813e6f13469ee2bf",
+    "pin_match": true,
+    "has_dollar_collstats_stage": true,
+    "has_legacy_collstats_cmd": false,
+    "has_aggregate_paren": false,
+    "has_listIndexes": true,
+    "no_getIndexes": true,
+    "no_find": true,
+    "no_findOne": true,
+    "no_countDocuments": true,
+    "countKind_dollar": true,
+    "only_two_files_in_scope": true,
+    "node_check_rc": 0,
+    "node_check_err": "",
+    "node_check_mode": "node:/home/omnia/.local/share/fnm/aliases/default/bin/node",
+    "check_agg_rc": 0,
+    "check_agg_out": "{\"ok\": true, \"errors\": []}",
+    "static_rc": 0,
+    "static_out": "{'ok': True, 'errors': [], 'file': '/mnt/c/OMNIA-LOCAL/omnia2/.tmp-v4-build/_g2b22_agg_ro.js'}"
+  },
+  "acq_sha": "5917ff2c0488b1917431ca6e90e21036260d6771e24ec53b3a03523e6307e4a6",
+  "production_ops": false,
+  "bootstrap_executed": false
+}

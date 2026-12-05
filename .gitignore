@@ -118,6 +118,14 @@ backend/.media/
 # D-085 local backups
 backend/.backups/
 
+# EXT-001 / DR — never commit commercial dumps
+*.archive.gz
+*.archive.gz.age
+*.archive.gz.gpg
+omnia-dr/
+**/omnia-commercial-*.archive.gz
+**/omnia-commercial-*.sha256
+
 # Railway CLI local link (never commit)
 .railway/
 

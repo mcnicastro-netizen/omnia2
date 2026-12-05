@@ -1,0 +1,225 @@
+{
+  "suite": "G2B-43-T01-T21",
+  "results": [
+    {
+      "id": "T01",
+      "ok": true,
+      "reason": "TUNNEL_NOT_LISTENING_BEFORE_MONGOSH",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_NOT_LISTENING_BEFORE_MONGOSH"
+    },
+    {
+      "id": "T02",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_FOREIGN_PID",
+      "mongosh_sim": 0,
+      "owner": 19,
+      "detail": "TUNNEL_LISTENER_FOREIGN_PID"
+    },
+    {
+      "id": "T03",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_DESCENDANT",
+      "mongosh_sim": 1,
+      "relation": "descendant",
+      "detail": "TUNNEL_LISTENER_OWNER_DESCENDANT"
+    },
+    {
+      "id": "T04",
+      "ok": true,
+      "reason": "TUNNEL_NOT_LISTENING_BEFORE_MONGOSH",
+      "mongosh_sim": 0,
+      "gate1": "TUNNEL_LISTENER_OWNER_DIRECT",
+      "detail": "g1=True g2=TUNNEL_NOT_LISTENING_BEFORE_MONGOSH"
+    },
+    {
+      "id": "T05",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_AF_MISMATCH",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_LISTENER_AF_MISMATCH af=ipv6 addr=::1"
+    },
+    {
+      "id": "T05W",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_AF_UNVERIFIABLE",
+      "mongosh_sim": 0,
+      "compatible": null,
+      "address_reason": "ipv6_wildcard_dualstack_unproven",
+      "detail": "parse=:: gate=TUNNEL_LISTENER_AF_UNVERIFIABLE"
+    },
+    {
+      "id": "T06",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_TERMINATED_OR_UNREADABLE",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_LISTENER_OWNER_TERMINATED_OR_UNREADABLE"
+    },
+    {
+      "id": "T07",
+      "ok": true,
+      "reason": "MONGOSH_TIMEOUT",
+      "mongosh_sim": 1,
+      "gate_ok": true,
+      "client": null,
+      "detail": "LISTEN\u2260connectivity; client outside gate",
+      "limit": "does_not_prove_railway_forwarding"
+    },
+    {
+      "id": "T08",
+      "ok": true,
+      "reason": "MONGOSH_ECONNREFUSED",
+      "mongosh_sim": 1,
+      "detail": "MONGOSH_ECONNREFUSED"
+    },
+    {
+      "id": "T09",
+      "ok": true,
+      "reason": "MONGOSH_TIMEOUT",
+      "mongosh_sim": 1,
+      "detail": "MONGOSH_TIMEOUT"
+    },
+    {
+      "id": "T10",
+      "ok": true,
+      "reason": "TUNNEL_NOT_LISTENING_BEFORE_MONGOSH",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_NOT_LISTENING_BEFORE_MONGOSH"
+    },
+    {
+      "id": "T11",
+      "ok": true,
+      "reason": "tunnel_left_open",
+      "mongosh_sim": 0,
+      "tunnel_left_open": true,
+      "detail": "leftover LISTEN detected via ss"
+    },
+    {
+      "id": "T12",
+      "ok": true,
+      "reason": "SCRUB_OK",
+      "mongosh_sim": 0,
+      "detail": "scrub"
+    },
+    {
+      "id": "T13",
+      "ok": true,
+      "reason": "attempts=1",
+      "mongosh_sim": 0,
+      "retry": 0,
+      "detail": "structural"
+    },
+    {
+      "id": "T14",
+      "ok": true,
+      "reason": "single_mongosh_argv",
+      "mongosh_sim": 1,
+      "detail": "count=1"
+    },
+    {
+      "id": "T15",
+      "ok": true,
+      "detail": "hits=[]",
+      "mongosh_sim": 0,
+      "retry": 0,
+      "reason": "NO_TCP_PROBE"
+    },
+    {
+      "id": "T16",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_PGID_ONLY_UNPROVEN",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_LISTENER_OWNER_PGID_ONLY_UNPROVEN"
+    },
+    {
+      "id": "T17",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_PID_REUSED",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_LISTENER_PID_REUSED"
+    },
+    {
+      "id": "T18",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_LOST",
+      "refined": "TUNNEL_LISTENER_LOST",
+      "mongosh_sim": 0,
+      "detail": "assert=TUNNEL_LISTENER_LOST refine=TUNNEL_LISTENER_LOST"
+    },
+    {
+      "id": "T19",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_STABLE",
+      "mongosh_sim": 0,
+      "observed": 332,
+      "detail": "TUNNEL_LISTENER_STABLE"
+    },
+    {
+      "id": "T20",
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_LOST",
+      "mongosh_sim": 0,
+      "detail": "TUNNEL_LISTENER_LOST"
+    },
+    {
+      "id": "T21",
+      "ok": true,
+      "reason": "SCRUB_BANNER_OK",
+      "mongosh_sim": 0,
+      "detail": "banner_scrub"
+    }
+  ],
+  "passed": 22,
+  "failed": 0,
+  "af_matrix": {
+    "127.0.0.1": {
+      "compatible": true,
+      "expect": true,
+      "ok": true,
+      "family": "ipv4",
+      "address_reason": "ipv4_compatible"
+    },
+    "0.0.0.0": {
+      "compatible": true,
+      "expect": true,
+      "ok": true,
+      "family": "ipv4",
+      "address_reason": "ipv4_compatible"
+    },
+    "*": {
+      "compatible": true,
+      "expect": true,
+      "ok": true,
+      "family": "ipv4",
+      "address_reason": "ipv4_compatible"
+    },
+    "::1": {
+      "compatible": false,
+      "expect": false,
+      "ok": true,
+      "family": "ipv6",
+      "address_reason": "ipv6_loopback_only"
+    },
+    "::": {
+      "compatible": null,
+      "expect": null,
+      "ok": true,
+      "family": "ipv6_wildcard",
+      "address_reason": "ipv6_wildcard_dualstack_unproven"
+    },
+    "unparseable": {
+      "ok": true,
+      "reason": "local_address_unparseable"
+    }
+  },
+  "parse_vs_network_fixture_ok": true,
+  "integrity_subset": {
+    "run_once": true,
+    "agg": true
+  },
+  "limits": [
+    "Railway forwarding not demonstrated offline",
+    "railway connect CLI behavior not demonstrated offline",
+    "Production tunnel persistence not demonstrated offline"
+  ]
+}

@@ -1,0 +1,33 @@
+=== V5.1.1 ARTIFACTS ===
+g2b_mongo_ro_meta_io_v5_1_1.py bytes=9195 cr=0 final_nl=True nul=0 sha256=7986013282706c661ed10bcf9ca1c9afcec44c7544c97a01b20605f1ab49c049
+g2b_mongo_ro_load_telemetry_v5_1_1.py bytes=17729 cr=0 final_nl=True nul=0 sha256=8f49c38deb43915853ec8cf21c1a6f55d4b147c86178eef78bc3e8a973986c9a
+probe_debug_v5_1_1.sh bytes=4671 cr=0 final_nl=True nul=0 sha256=5cd559cd54ec9d30f0eabb94a1bb7d4acebc23f50f0a4517850db8a06526757d
+test_probe_load_telemetry_v5_1_1.py bytes=23948 cr=0 final_nl=True nul=0 sha256=23f6d9dfa3582deb9bf80c6b85b53bd936929bc8df950e6b19c4eb5777aa8ca3
+=== BASH -n ===
+bash_n_rc=0 stderr=''
+=== PIPEFAIL INTERPRETER (no probe) ===
+pipefail_rc=0 out=PIPEFAIL_OK
+=== DEPENDENCY GRAPH ===
+graph: probe_debug_v5_1_1.sh -> meta_io_v5_1_1.py + load_telemetry_v5_1_1.py
+path-lock OUT_DIR=/tmp/g2b-mongo-v5-1-1 OK
+no silent fallback to V5.1 module filenames OK
+=== THREAT STATIC ===
+no subprocess/socket/requests/mongosh in python helpers OK
+cleanup scoped OK
+FIFO pre-open lstat present OK
+=== PREVIOUS GENERATION IMMUTABLE ===
+g2b_mongo_ro_meta_io_v5_1.py match=True sha256=a2288d9e248dae4f74e0c15fff929b6c8a132e45884fcd4ad7c84bb374bfb8c9
+g2b_mongo_ro_load_telemetry_v5_1.py match=True sha256=db6b833334dff3bcca9cedcdf934deb1dc112682d21906e2d17fc6f4885ee4bc
+probe_debug_v5_1.sh match=True sha256=afac079cc17b645d81232b4efd1b58f593306ebdd846c4daa4e38a8b96d5b06a
+test_probe_load_telemetry_v5_1.py match=True sha256=f2bb5dbb9c53ef9c0ceda36c31e1ec90a7a42f8d5883b9d3b1f73c0066f7a901
+g2b_mongo_ro_load_telemetry_v5.py match=True sha256=31a3a914100895b160eb2c1ae0db0ace2c2d30abd2fefd9d8a643a69a7a5c2b7
+probe_debug_v5.sh match=True sha256=75b2113086c7e05d47da2a07e699ba3df50f4424490cdec678dc0e35bdf2459f
+test_probe_load_telemetry_v5.py match=True sha256=aebecad2c58e86aee21b301bb2e1cc58435bcb1038d05d8916b561d803745cf9
+=== OUT_DIR / PROBE ===
+lexists_v511=False
+probe not executed in this verifier (static only)
+=== HASHES_JSON ===
+HASH g2b_mongo_ro_meta_io_v5_1_1.py=7986013282706c661ed10bcf9ca1c9afcec44c7544c97a01b20605f1ab49c049
+HASH g2b_mongo_ro_load_telemetry_v5_1_1.py=8f49c38deb43915853ec8cf21c1a6f55d4b147c86178eef78bc3e8a973986c9a
+HASH probe_debug_v5_1_1.sh=5cd559cd54ec9d30f0eabb94a1bb7d4acebc23f50f0a4517850db8a06526757d
+HASH test_probe_load_telemetry_v5_1_1.py=23f6d9dfa3582deb9bf80c6b85b53bd936929bc8df950e6b19c4eb5777aa8ca3

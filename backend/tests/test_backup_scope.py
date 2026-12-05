@@ -9,6 +9,7 @@ from apps.immoweb.backup_scope import (
     D096_REQUIRED_AGENCY,
     DOGFOOD_B04_COLLECTIONS,
     DOGFOOD_BACKUP_COLLECTIONS,
+    DR_CRITICAL_COLLECTIONS,
     doc_belongs_to_agency,
     extract_agency_docs,
 )
@@ -88,3 +89,19 @@ def test_d175_c2_dogfood_b04_collections_in_scope():
         assert name in DOGFOOD_B04_COLLECTIONS
         assert name in BACKUP_COLLECTIONS
         assert name in DOGFOOD_BACKUP_COLLECTIONS
+
+
+def test_dr_critical_collections_in_backup_scope():
+    required = (
+        "deals",
+        "mls_collaborations",
+        "mls_visits",
+        "mls_chat_threads",
+        "mls_chat_messages",
+        "security_events",
+        "publishing_catalog",
+        "ai_client_import_drafts",
+    )
+    for name in required:
+        assert name in DR_CRITICAL_COLLECTIONS
+        assert name in BACKUP_COLLECTIONS
