@@ -1,0 +1,29 @@
+name	ok	detail
+script_present	1	
+pre_preserved	1	
+v518_runner_immutable	1	6047fe3244f2f036
+v518_tunnel_lib_immutable	1	9a0ce3c84f037061
+no_mkdir_in_module_header	1	
+no_batchmode	1	
+no_or_true	1	
+has_decide_key_registration	1	
+has_kill_owned_tree	1	
+has_start_new_session	1	
+has_live_tunnel_auth_gate	1	
+no_keys_add_argv	1	
+mongosh_not_invoked_path	1	
+import_no_auto_out	1	module loaded
+unit_list_failed_both_rc	1	
+unit_registered_clear	1	
+unit_unregistered_clear	1	
+unit_unregistered_wins	1	
+unit_comment_absent_unregistered	1	
+unit_empty_output_ambiguous_or_failed	1	
+unit_conflict_ambiguous	1	
+offline_unregistered_stops_before_tunnel	1	rc=30
+offline_list_failed_stops	1	rc=30
+offline_registered_no_remote	1	rc=0
+offline_mock_tunnel_cleanup	1	rc=0 cleanup={'cleaned': True, 'reason': 'terminated', 'pid': 153, 'pgid': 153}
+no_railway_in_suite_env_calls	1	offline only
+no_live_tunnel_without_auth_string_in_offline	1	
+remediation_changed_script	1	pre!=new

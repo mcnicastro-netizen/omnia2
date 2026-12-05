@@ -1,8 +1,9 @@
 # RICHIESTA AUTORIZZAZIONE — EXT-001 A2 **Auth B** (Dump Mode B)
 
-**Stato:** Auth B **AUTORIZZATA** (firma Founder chat · §9 @ `4f5945e`) · esecuzione **STOP wrong host** (Cloud Linux ≠ PC Founder) · dump **NON eseguito**  
-**Report STOP:** `docs/reports/EXT001-A2-AUTH-B-EXEC-STOP-WRONG-HOST-2026-12-01.md`  
-**Data redazione:** 2026-12-01 Europe/Rome  
+**Stato:** Auth B **AUTORIZZATA** (firma Founder chat · §9 @ `4f5945e`) · esecuzione **PASS CON LIMITAZIONI** (2026-12-02 · PC Founder + WSL2 + VeraCrypt) · intermedio Cloud **STOP wrong host** (2026-12-01)  
+**Report esito:** `docs/reports/EXT001-A2-AUTH-B-RESULT-2026-12-02.md`  
+**Report STOP intermedio:** `docs/reports/EXT001-A2-AUTH-B-EXEC-STOP-WRONG-HOST-2026-12-01.md`  
+**Data redazione:** 2026-12-01 Europe/Rome · **Aggiornamento stato:** 2026-12-02 (A3-DOC)  
 **Prerequisito:** Auth A **PASS** — `docs/reports/EXT001-A2-AUTH-A-RESULT-2026-12-01.md`  
 **SoT operativo:** `docs/ops/EXT001-A2-WINDOWS-VERACRYPT-RUNBOOK.md` **v1.4 FINAL**  
 **Mandato:** autonomo e circoscritto — **solo** dump + verifica archivio.  

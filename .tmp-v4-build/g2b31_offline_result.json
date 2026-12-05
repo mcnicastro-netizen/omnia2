@@ -1,0 +1,123 @@
+{
+  "fase": "G2B-31",
+  "offline": true,
+  "railway_invoked": false,
+  "mongosh_real_invoked": false,
+  "all_ok": true,
+  "scenarios": [
+    {
+      "name": "process_exited",
+      "ok": true,
+      "gate": {
+        "ok": false,
+        "reason": "TUNNEL_EXITED_BEFORE_MONGOSH",
+        "proc_alive": false,
+        "listening": false,
+        "pid_match": null,
+        "inspection_error": null,
+        "tcp_probe_used": false,
+        "pid": 25,
+        "pgid": 25,
+        "port": 42717,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:21:29Z"
+      },
+      "connect_calls_during_gate": 0,
+      "mongosh_invoked": false
+    },
+    {
+      "name": "listener_absent",
+      "ok": true,
+      "gate": {
+        "ok": false,
+        "reason": "TUNNEL_NOT_LISTENING_BEFORE_MONGOSH",
+        "proc_alive": true,
+        "listening": false,
+        "pid_match": null,
+        "inspection_error": null,
+        "tcp_probe_used": false,
+        "pid": 26,
+        "pgid": 26,
+        "port": 42771,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:21:29Z"
+      },
+      "connect_calls_during_gate": 0,
+      "mongosh_invoked": false
+    },
+    {
+      "name": "alive_and_listening",
+      "ok": true,
+      "gate": {
+        "ok": true,
+        "reason": "TUNNEL_PROCESS_ALIVE_AND_LISTENING_PRE_MONGOSH",
+        "proc_alive": true,
+        "listening": true,
+        "pid_match": true,
+        "inspection_error": null,
+        "tcp_probe_used": false,
+        "pid": 28,
+        "pgid": 28,
+        "port": 34629,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:21:29Z"
+      },
+      "connect_calls_during_gate": 0,
+      "mongosh_invoked": false,
+      "mongosh_simulated": true
+    },
+    {
+      "name": "probe_then_second_connect_fails",
+      "ok": true,
+      "gate": {
+        "ok": true,
+        "reason": "TUNNEL_PROCESS_ALIVE_AND_LISTENING_PRE_MONGOSH",
+        "proc_alive": true,
+        "listening": true,
+        "pid_match": true,
+        "inspection_error": null,
+        "tcp_probe_used": false,
+        "pid": 31,
+        "pgid": 31,
+        "port": 36179,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:21:29Z"
+      },
+      "connect_calls_during_gate": 0,
+      "first_client_after_gate": true,
+      "second_client_after_first": false,
+      "mongosh_invoked": false,
+      "note": "gate did not consume; first post-gate client is the destructive one"
+    },
+    {
+      "name": "inspection_error_fail_closed",
+      "ok": true,
+      "gate": {
+        "ok": false,
+        "reason": "TUNNEL_LISTENER_INSPECTION_FAILED",
+        "proc_alive": true,
+        "listening": false,
+        "pid_match": null,
+        "inspection_error": "RuntimeError",
+        "tcp_probe_used": false,
+        "pid": 34,
+        "pgid": 34,
+        "port": 42181,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T10:21:30Z"
+      },
+      "mongosh_invoked": false
+    },
+    {
+      "name": "static_gate_no_tcp_probe",
+      "ok": true,
+      "mongosh_invoked": false
+    },
+    {
+      "name": "agg_pin_unchanged",
+      "ok": true,
+      "mongosh_invoked": false
+    }
+  ],
+  "timestamp_utc": "2026-12-05T10:21:30Z"
+}

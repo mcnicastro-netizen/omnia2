@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "checks": {
+    "script_sha": {
+      "ok": true,
+      "observed": "447e50ac6e28b27a726ac408dfc7491952d444b2a83223ecd0ca4f14115b9fb8",
+      "expected": "447e50ac6e28b27a726ac408dfc7491952d444b2a83223ecd0ca4f14115b9fb8"
+    },
+    "target_omnia_api": {
+      "ok": true
+    },
+    "target_production": {
+      "ok": true
+    },
+    "target_mongo": {
+      "ok": true
+    },
+    "no_mkox_selected": {
+      "ok": true
+    },
+    "report_21c_body_sha": {
+      "ok": true,
+      "declared": "c0a28c91ef435ee5dc2d026ad49d0f6ca667ca73084497891b2ac1e28ad08746",
+      "calculated": "c0a28c91ef435ee5dc2d026ad49d0f6ca667ca73084497891b2ac1e28ad08746",
+      "expected": "c0a28c91ef435ee5dc2d026ad49d0f6ca667ca73084497891b2ac1e28ad08746"
+    },
+    "v518_runner_staging": {
+      "ok": true,
+      "observed": "6047fe3244f2f036d634438833b0be33413fffebd1c571a57c6fbd0c2cdd7b54",
+      "expected": "6047fe3244f2f036d634438833b0be33413fffebd1c571a57c6fbd0c2cdd7b54"
+    },
+    "v518_tunnel_staging": {
+      "ok": true,
+      "observed": "9a0ce3c84f0370619925c460973a1b244df190799a9ad64a7e237eae54d0432b",
+      "expected": "9a0ce3c84f0370619925c460973a1b244df190799a9ad64a7e237eae54d0432b"
+    },
+    "v518_runner_tmp": {
+      "ok": true,
+      "observed": "6047fe3244f2f036d634438833b0be33413fffebd1c571a57c6fbd0c2cdd7b54",
+      "expected": "6047fe3244f2f036d634438833b0be33413fffebd1c571a57c6fbd0c2cdd7b54",
+      "path": "/tmp/g2b_mongo_ro_run_v5_1_8.sh"
+    },
+    "v518_tunnel_tmp": {
+      "ok": true,
+      "observed": "9a0ce3c84f0370619925c460973a1b244df190799a9ad64a7e237eae54d0432b",
+      "expected": "9a0ce3c84f0370619925c460973a1b244df190799a9ad64a7e237eae54d0432b",
+      "path": "/tmp/g2b_mongo_ro_tunnel_lib_v5_1_8.py"
+    },
+    "railway_cli_present": {
+      "ok": true,
+      "path": "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+      "sha256": "78023dc6b11713bd356b09bef2f941a1b43603d55c24da72c73c756af847bf2b"
+    },
+    "railway_cli_sha_note": {
+      "ok": true,
+      "observed": "78023dc6b11713bd356b09bef2f941a1b43603d55c24da72c73c756af847bf2b",
+      "expected_elf_pin": "78023dc6b11713bd356b09bef2f941a1b43603d55c24da72c73c756af847bf2b",
+      "exact_elf_match": true,
+      "note": "wrapper sha may differ from ELF pin; script integrity check decides at runtime"
+    },
+    "local_port_27118_free": {
+      "ok": true,
+      "busy": false
+    },
+    "script_unchanged_vs_21c": {
+      "ok": true,
+      "note": "exact match to G2B-21C approved SHA"
+    }
+  }
+}

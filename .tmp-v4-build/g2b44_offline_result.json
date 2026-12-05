@@ -1,0 +1,73 @@
+{
+  "suite": "G2B-44-OFFLINE",
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "id": "T01",
+      "ok": true,
+      "detail": "explicit_-i_IdentitiesOnly=True"
+    },
+    {
+      "id": "T02",
+      "ok": true,
+      "detail": "connect_calls=[]"
+    },
+    {
+      "id": "T03",
+      "ok": true,
+      "detail": "mongosh_live_invocations=1"
+    },
+    {
+      "id": "T04",
+      "ok": true,
+      "detail": "retry_false_attempts_1"
+    },
+    {
+      "id": "T05",
+      "ok": true,
+      "detail": "12.0"
+    },
+    {
+      "id": "T06",
+      "ok": true,
+      "detail": "missing=SSH_SERVICE_INSTANCE_ID_REQUIRED svc=provided_value_is_service_id"
+    },
+    {
+      "id": "T07",
+      "ok": true,
+      "detail": "rc90=90 rc13=13"
+    },
+    {
+      "id": "T08",
+      "ok": true,
+      "detail": "scrub"
+    },
+    {
+      "id": "T09",
+      "ok": true,
+      "detail": "three_discriminators"
+    },
+    {
+      "id": "T10",
+      "ok": true,
+      "detail": "verify_calls=12"
+    },
+    {
+      "id": "T11",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "T12",
+      "ok": true,
+      "detail": "cd16612df4ed0ed8..."
+    },
+    {
+      "id": "T13",
+      "ok": true,
+      "detail": "live_reason=SSH_KEY_PRESENTABLE_FILE presentable=True"
+    }
+  ],
+  "script_sha256": "cd16612df4ed0ed8866e60d1330d2d3a3094c61533ef2a688c107e712eece273"
+}

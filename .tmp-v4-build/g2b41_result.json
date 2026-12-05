@@ -1,0 +1,137 @@
+{
+  "fase": "G2B-41",
+  "auth": "FOUNDER_G2B-41_REMOTE_CONNECTIVITY_ONCE",
+  "auth_consumed": true,
+  "acquire_invoked": false,
+  "run_once_invoked": false,
+  "agg_invoked": false,
+  "query_documents": false,
+  "retry": false,
+  "attempts_tunnel": 1,
+  "attempts_mongosh": 1,
+  "identity": {
+    "project_name": "omnia-api",
+    "project_id": "1b31e62e-7ba7-4082-b643-72d221ee7fbe",
+    "environment_name": "production",
+    "environment_id": "4d1606dc-6676-4b09-b088-7fececcd475b",
+    "mongo_service_name": "MongoDB",
+    "mongo_service_id": "687fe570-6b09-40e5-957e-7fac91f5c93e",
+    "mongo_id_match": true,
+    "mkox_present": true,
+    "mkox_selected": false
+  },
+  "creds_source": "from_user_pass",
+  "creds_ok": true,
+  "tunnel": {
+    "owned_pid": 28,
+    "listen_ready": true,
+    "elapsed_s_to_ready": 3.359,
+    "early_exit_rc": null,
+    "stdout_scrubbed": "",
+    "stderr_scrubbed": "Using SSH key from file /home/omnia/.ssh/id_ed25519.pub: omnia-authb-wsl\nssh_askpass: exec(/usr/bin/ssh-askpass): No such file or directory\n\nMongoDB tunnel open \u2014 point an external client at:\n\n  Host:     127.0.0.1\n  Port:     27118\n  User:     [REDACTED_USER]  Password: [REDACTED_PASSWORD]  URL:      [REDACTED_URI]\n\nPress Ctrl+C to close the tunnel.\n\n",
+    "pre_mongosh": {
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_DESCENDANT",
+      "pid": 28,
+      "listener_owner_pid": 44,
+      "owner_relation": "descendant",
+      "local_address": "127.0.0.1",
+      "address_family": "ipv4",
+      "ipv4_loopback_compatible": true,
+      "tcp_probe_used": false,
+      "monotonic_ms": 9891,
+      "ss_line": "LISTEN 0      128        127.0.0.1:27118      0.0.0.0:*    users:((\"ssh\",pid=44,fd=4))"
+    },
+    "pre_mongosh_recheck": {
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_DESCENDANT",
+      "pid": 28,
+      "listener_owner_pid": 44,
+      "owner_relation": "descendant",
+      "local_address": "127.0.0.1",
+      "address_family": "ipv4",
+      "ipv4_loopback_compatible": true,
+      "tcp_probe_used": false,
+      "monotonic_ms": 9896
+    },
+    "post_attempt_snapshot": {
+      "monotonic_ms": 11516,
+      "timestamp_utc": "2026-12-05T12:40:32Z",
+      "port": 27118,
+      "proc_alive": true,
+      "proc_pid": 28,
+      "listening": false,
+      "listener_owner_pid": null,
+      "local_address": null,
+      "address_family": null,
+      "ipv4_loopback_compatible": null,
+      "ss_line": null,
+      "inspection_error": null,
+      "address_reason": "not_listening",
+      "proc_tree": [
+        {
+          "pid": 28,
+          "ppid": 11,
+          "pgrp": 28,
+          "starttime": 653
+        },
+        {
+          "pid": 11,
+          "ppid": 10,
+          "pgrp": 11,
+          "starttime": 281
+        },
+        {
+          "pid": 10,
+          "ppid": 9,
+          "pgrp": 9,
+          "starttime": 279
+        },
+        {
+          "pid": 9,
+          "ppid": 1,
+          "pgrp": 9,
+          "starttime": 278
+        },
+        {
+          "pid": 1,
+          "ppid": 0,
+          "pgrp": 0,
+          "starttime": 141
+        }
+      ],
+      "listen_means_connectivity": false
+    },
+    "cleanup": {
+      "cleaned": true,
+      "reason": "terminated",
+      "pid": 28,
+      "pgid": 28
+    }
+  },
+  "mongosh_mode": {
+    "argv_shape": [
+      "mongosh",
+      "[REDACTED_URI]",
+      "--norc",
+      "--quiet",
+      "--eval",
+      "quit(0)"
+    ],
+    "note": "client-side quit(0) after connect+auth handshake; no applicative server commands",
+    "norc": true
+  },
+  "mongosh_invoked": true,
+  "mongosh": {
+    "rc": 1,
+    "timed_out": false,
+    "stdout_scrubbed": "",
+    "stderr_scrubbed": "MongoNetworkError: connect ECONNREFUSED 127.0.0.1:27118\n",
+    "classification": "MONGOSH_ECONNREFUSED"
+  },
+  "classification": "MONGOSH_ECONNREFUSED",
+  "port_27118_free_after": true,
+  "tunnel_left_open": false,
+  "overall": "FAIL",
+  "reason": "MONGOSH_ECONNREFUSED"
+}

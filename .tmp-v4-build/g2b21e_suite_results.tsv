@@ -1,0 +1,34 @@
+id	result	detail
+T01	PASS	launcher_exists:/mnt/c/OMNIA-LOCAL/omnia2/.tmp-v4-build/_g2b21e_launcher_lf.sh
+T02	PASS	launcher_lf_normalized_if_needed:rewrote=False
+T03	PASS	launcher_lf_only:cr_count=0
+T04	PASS	launcher_shebang:#!/usr/bin/env bash
+T05	PASS	diag_unchanged:447e50ac6e28b27a726ac408dfc7491952d444b2a83223ecd0ca4f14115b9fb8
+T06	PASS	launcher_pins_diag_sha:pin present
+T07	PASS	arm_allow_live:export arm
+T08	PASS	arm_auth_exact:formula G2B-21
+T09	PASS	not_g2b_live_exec_runner_flag:
+T10	PASS	unsets_offline:
+T11	PASS	unsets_mock_tunnel:
+T12	PASS	single_python_invoke:count
+T13	PASS	no_retry_loop:no while/until
+T14	PASS	attempts_max_declared:
+T15	PASS	target_lock_port_27118:
+T16	PASS	target_lock_banner:
+T17	PASS	no_db_client_command:
+T18	PASS	no_query_tools:
+T19	PASS	no_keys_add:
+T20	PASS	static_guard:
+T21	PASS	invokes_approved_script_only:
+T22	PASS	does_not_rewrite_diag:no rewrite utilities aimed at diag
+T23	PASS	old_crlf_wrapper_not_used:
+T24	PASS	no_railway_direct_in_launcher:diag owns railway calls
+T25	PASS	diag_live_auth_gate_present:
+T26	PASS	launcher_auth_matches_diag:OMNIA — AUTORIZZAZIONE ESPLICITA — G2B-21 — DIAGNOSI REM...
+T27	PASS	diag_target_production:pins in approved script
+T28	PASS	diag_single_tunnel_once:single attempt fields
+T29	PASS	v518_runner_pin:6047fe3244f2f036d634438833b0be33413fffebd1c571a57c6fbd0c2cdd7b54
+T30	PASS	v518_tunnel_pin:9a0ce3c84f0370619925c460973a1b244df190799a9ad64a7e237eae54d0432b
+T31	PASS	accept_script_lf:rewrote=False; cr=0
+T32	PASS	static_guard_before_arm_and_exec:guard@601 arm@1380 py@2264
+T33	PASS	old_wrapper_has_crlf_contrast:old_cr=73 new_cr=0

@@ -1,0 +1,1 @@
+print("G2B_STDIN_PROBE_OK");
