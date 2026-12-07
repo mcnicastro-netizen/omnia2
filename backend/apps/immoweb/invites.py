@@ -146,8 +146,10 @@ async def create_invite(
         invite_id = invite.id
 
     # Send magic-link email (skip if existing user opted out of agency_invite)
+    # GTM-05C-INVITE-05: prefer ?token= so email clients that strip URL fragments
+    # still deliver a usable link. FE still accepts legacy #token= for old emails.
     frontend = os.environ.get("FRONTEND_URL", "").rstrip("/")
-    accept_url = f"{frontend}/{lang}/accept-invite#token={token}"
+    accept_url = f"{frontend}/{lang}/accept-invite?token={token}"
     try:
         from shared.notifications.prefs import user_allows_email
         existing_user = await db.users.find_one(

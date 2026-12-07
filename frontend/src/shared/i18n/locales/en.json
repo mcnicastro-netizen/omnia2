@@ -657,7 +657,8 @@
     "no_members": "No team members yet. Invite the first!",
     "no_invites": "No active invitations.",
     "invite_sent": "Invitation sent to {{email}}",
-    "invite_error": "Could not send invitation."
+    "invite_error": "Could not send invitation.",
+    "invite_already_member": "This email is already a member of the agency. No new invite is needed."
   },
   "settings": {
     "title": "Agency settings",
@@ -782,9 +783,13 @@
     "accept": "Create my account",
     "accept_existing": "Join the agency",
     "loading": "Verifying invitation…",
-    "invalid": "This invitation is no longer valid or has expired.",
+    "missing_token": "This invite link is incomplete.",
+    "missing_token_hint": "Copy and paste the full link from the email (not just the button), or ask for a new invite.",
+    "invalid": "This invitation was not recognised.",
     "expired": "This invitation has expired.",
     "used": "This invitation was already used or revoked.",
+    "used_hint": "If you already joined the team, sign in with your OMNIA account.",
+    "goto_dashboard": "Go to dashboard",
     "success": "Account created. Taking you to the dashboard…",
     "success_existing": "Agency linked. Taking you to the dashboard…"
   },

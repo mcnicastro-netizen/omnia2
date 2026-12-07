@@ -7,21 +7,27 @@ import { formatApiErrorDetail } from "../../shared/lib/auth";
 import Brand from "../../shared/components/Brand";
 import OmniaLogo from "../../shared/components/OmniaLogo";
 import LanguageSwitcher from "../../shared/components/LanguageSwitcher";
+import {
+  resolveAcceptInviteToken,
+  acceptInviteErrorKey,
+} from "./acceptInviteToken";
 
 export default function AcceptInvitePage() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language || "it").slice(0, 2);
   const [params] = useSearchParams();
-  // L5 — il token arriva nel fragment (#token=...) per non finire nei log server;
-  // fallback su query string per compatibilità con email già inviate.
-  const hashToken = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("token");
-  const token = hashToken || params.get("token");
+  // INVITE-05: ?token= primary (email-safe); #token= legacy fallback. Do not log token.
+  const token = resolveAcceptInviteToken({
+    search: typeof window !== "undefined" ? window.location.search : `?${params.toString()}`,
+    hash: typeof window !== "undefined" ? window.location.hash : "",
+  });
   const nav = useNavigate();
   const { refresh } = useAuth();
 
   const [verifying, setVerifying] = useState(true);
   const [invite, setInvite] = useState(null);
   const [verifyError, setVerifyError] = useState("");
+  const [verifyErrorKey, setVerifyErrorKey] = useState("");
 
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +39,8 @@ export default function AcceptInvitePage() {
 
   useEffect(() => {
     if (!token) {
-      setVerifyError(t("accept_invite.invalid"));
+      setVerifyErrorKey("missing_token");
+      setVerifyError(t("accept_invite.missing_token"));
       setVerifying(false);
       return;
     }
@@ -42,13 +49,9 @@ export default function AcceptInvitePage() {
       .then((r) => setInvite(r.data))
       .catch((err) => {
         const code = err?.response?.data?.detail;
-        const key =
-          code === "invite_expired"
-            ? "accept_invite.expired"
-            : code === "invite_used_or_revoked"
-              ? "accept_invite.used"
-              : "accept_invite.invalid";
-        setVerifyError(t(key));
+        const key = acceptInviteErrorKey(code);
+        setVerifyErrorKey(key);
+        setVerifyError(t(`accept_invite.${key}`));
       })
       .finally(() => setVerifying(false));
   }, [token, t]);
@@ -67,11 +70,25 @@ export default function AcceptInvitePage() {
       setSuccess(true);
       setTimeout(() => nav(`/${lang}/app/dashboard`, { replace: true }), 1500);
     } catch (err) {
-      setError(formatApiErrorDetail(err?.response?.data?.detail) || t("common.error"));
+      const detail = err?.response?.data?.detail;
+      if (detail === "invite_used_or_revoked") {
+        setVerifyErrorKey("used");
+        setVerifyError(t("accept_invite.used"));
+        setInvite(null);
+      } else if (detail === "invite_expired") {
+        setVerifyErrorKey("expired");
+        setVerifyError(t("accept_invite.expired"));
+        setInvite(null);
+      } else {
+        setError(formatApiErrorDetail(detail) || t("common.error"));
+      }
     } finally {
       setSubmitting(false);
     }
   };
+
+  const showUsedCta = verifyErrorKey === "used";
+  const showMissingCta = verifyErrorKey === "missing_token";
 
   return (
     <div
@@ -105,15 +122,38 @@ export default function AcceptInvitePage() {
             <h1
               className="text-2xl tracking-tight mb-3"
               style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+              data-testid={`invite-error-${verifyErrorKey || "unknown"}`}
             >
               {verifyError}
             </h1>
-            <a
-              href={`/${lang}/login`}
-              className="inline-block mt-4 text-sm uppercase tracking-widest text-stone-600 hover:text-stone-900"
-            >
-              ← {t("nav.login")}
-            </a>
+            {showMissingCta && (
+              <p className="text-sm text-stone-600 mb-4" data-testid="invite-missing-hint">
+                {t("accept_invite.missing_token_hint")}
+              </p>
+            )}
+            {showUsedCta && (
+              <p className="text-sm text-stone-600 mb-4" data-testid="invite-used-hint">
+                {t("accept_invite.used_hint")}
+              </p>
+            )}
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mt-4">
+              <a
+                href={`/${lang}/login`}
+                data-testid="invite-error-login"
+                className="inline-block text-sm uppercase tracking-widest text-stone-600 hover:text-stone-900"
+              >
+                ← {t("nav.login")}
+              </a>
+              {showUsedCta && (
+                <a
+                  href={`/${lang}/app/dashboard`}
+                  data-testid="invite-error-dashboard"
+                  className="inline-block text-sm uppercase tracking-widest text-stone-900 border-b border-stone-900"
+                >
+                  {t("accept_invite.goto_dashboard")} →
+                </a>
+              )}
+            </div>
           </div>
         )}
 
