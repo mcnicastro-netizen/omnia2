@@ -42,10 +42,12 @@ async def _resolve_agency(slug: str) -> Dict[str, Any]:
 
 
 async def _list_active_properties(agency_id: str) -> List[Dict[str, Any]]:
-    from shared.db.trash import with_not_trashed
+    # GTM-05D — allineato a SoT brand pubblica (no draft/private/pending via feed)
+    from shared.db.public_visibility import brand_site_filter
+
     db = Database.get()
     cursor = db.properties.find(
-        with_not_trashed({"agency_id": agency_id, "status": "active"}),
+        brand_site_filter(agency_id),
         {"_id": 0, "owner": 0},  # never leak owner block externally
     ).sort("updated_at", -1)
     return await cursor.to_list(length=5000)
