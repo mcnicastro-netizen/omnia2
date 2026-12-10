@@ -226,12 +226,20 @@ Vedere in un solo job più risultati e scegliere il migliore, o mostrare al clie
 
 **Quando parte l'addebito crediti**
 - Al `POST /generate` viene fatto **hard-gate** sul saldo (**A-013**): se i crediti non bastano → **402** e il job non parte.
-- A successo pipeline → **addebito** sul ledger crediti agenzia.
+- A successo pipeline → **addebito** sul ledger crediti (`cc_credit_ledger`, entry consume).
 - Se il job fallisce a metà dopo avvio fal.ai, il costo provider può essere già speso; il modello v1 addebita al successo del job (gate previene solo i lanci a saldo zero/insufficiente).
+
+**Due fonti di spesa (GTM-06B · senza blend)**
+- **Filiale** (`credit_source=organization`): quota condivisa dell’agenzia (org-pool).
+- **Personale** (`credit_source=user`): quota assegnata al collaboratore (`assignee_user_id`).
+- Una sola fonte per job: **mai** mischiare filiale + personale nello stesso addebito.
+- Se bastano entrambe le fonti e non scegli → **402** `credit_source_required` (Studio chiede la scelta).
+- Sul ledger consume: `credit_source` valorizzato; su spesa personale anche `assignee_user_id` (fix V5-R2).
 
 **Cosa NON succede al momento**
 - ❌ Non c'è avviso *"stai per spendere 72 crediti"* prima del click Genera (solo hard-gate al submit).
 - ❌ Nessuna ricevuta PDF; il movimento resta sul ledger crediti Billing.
+- ❌ Le righe ledger storiche pre-V5-R2 senza `assignee_user_id` **non** sono backfillate automaticamente.
 
 ---
 

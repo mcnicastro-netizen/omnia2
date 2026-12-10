@@ -803,16 +803,34 @@ async def _run_pipeline(job_id: str, db) -> None:
                 except Exception:
                     logger.exception("b2c staging auto-save failed job=%s", job_id)
         elif aid and variants:
+            job_meta = await db.virtual_staging_jobs.find_one(
+                {"id": job_id},
+                {"credit_source": 1, "credits_assignee_user_id": 1, "user_id": 1},
+            )
+            src = ((job_meta or {}).get("credit_source") or "organization").strip()
+            assignee = None
+            if src == "user":
+                assignee = (
+                    (job_meta or {}).get("credits_assignee_user_id")
+                    or (job_meta or {}).get("user_id")
+                )
             bal = await debit_credits(
                 aid,
                 STAGING_CREDIT_COST * n,
                 reason="virtual_staging_render",
                 ref_id=job_id,
                 ref_type="virtual_staging_job",
+                assignee_user_id=assignee,
             )
             await db.virtual_staging_jobs.update_one(
                 {"id": job_id},
-                {"$set": {"credits_charged": STAGING_CREDIT_COST * n, "credits_balance_after": bal}},
+                {
+                    "$set": {
+                        "credits_charged": STAGING_CREDIT_COST * n,
+                        "credits_balance_after": bal,
+                        "credits_debit_source": src,
+                    }
+                },
             )
     except HTTPException as e:
         logger.warning("staging debit failed job=%s detail=%s", job_id, e.detail)

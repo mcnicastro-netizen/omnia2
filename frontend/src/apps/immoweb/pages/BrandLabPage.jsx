@@ -18,7 +18,8 @@ import AgencyShell from "../components/AgencyShell";
  * Fraunces headings, editorial spacing.
  */
 
-const NORTH_STAR_IMAGE = "https://customer-assets-eiarnc6j.emergentagent.net/job_audit-tool-12/artifacts/kivvln54_Gemini_Generated_Image_us1pucus1pucus1p.png";
+// PRE-GTM-ENV-03 — served from frontend/public (same-origin). CDN Emergent left intact as historical source.
+const NORTH_STAR_IMAGE = "/brand-lab/north-star.png";
 
 const PALETTE = [
   { name: "Deep Navy",        hex: "#0B1E3F", use: "Sfondi principali, tipografia primary" },

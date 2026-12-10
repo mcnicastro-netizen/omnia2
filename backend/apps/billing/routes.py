@@ -1207,6 +1207,7 @@ async def get_central_wallet(
     from shared.billing.credit_wallet_service import (
         wallet_summary,
         org_spendable_balance,
+        user_spendable_balance,
     )
 
     summary = await wallet_summary(db, cc_id)
@@ -1220,10 +1221,56 @@ async def get_central_wallet(
         {"commercial_customer_id": cc_id},
         {"_id": 0, "id": 1, "display_name": 1, "name": 1, "slug": 1},
     ).to_list(length=500)
+    org_ids = set()
     for org in orgs:
         oid = org.get("id")
+        if oid:
+            org_ids.add(oid)
         org["spendable"] = await org_spendable_balance(db, oid) if oid else 0
     summary["organizations"] = orgs
+
+    # GTM-06B — collaboratori registrati sul CC (membership ∩ org CC)
+    members: list[dict] = []
+    if org_ids:
+        users = await db.users.find(
+            {},
+            {
+                "_id": 0,
+                "id": 1,
+                "email": 1,
+                "full_name": 1,
+                "name": 1,
+                "role": 1,
+                "agency_ids": 1,
+                "is_active": 1,
+            },
+        ).to_list(length=5000)
+        for u in users:
+            if u.get("is_active") is False:
+                continue
+            u_agencies = set(u.get("agency_ids") or [])
+            linked = sorted(u_agencies & org_ids)
+            if not linked:
+                continue
+            uid = u.get("id")
+            members.append(
+                {
+                    "id": uid,
+                    "email": u.get("email"),
+                    "display_name": u.get("full_name") or u.get("name") or u.get("email") or uid,
+                    "role": u.get("role"),
+                    "organization_ids": linked,
+                    "spendable": await user_spendable_balance(db, uid) if uid else 0,
+                }
+            )
+    summary["collaborators"] = members
+
+    # Classify allocations for audit UI
+    for a in summary.get("allocations") or []:
+        if a.get("assignee_user_id"):
+            a["allocation_kind"] = a.get("allocation_kind") or "user"
+        else:
+            a["allocation_kind"] = a.get("allocation_kind") or "organization"
     return summary
 
 
@@ -1265,16 +1312,36 @@ async def allocate_wallet_credits(
 ):
     """Allocate — Main Admin or Super Admin extraordinary (D07).
 
+    GTM-06B targets (mutually exclusive):
+    - ``organization_id`` → quota filiale (org pool)
+    - ``user_id`` / ``assignee_user_id`` → quota collaboratore (personale)
+      optional ``organization_id`` = filiale di appartenenza; altrimenti prima membership CC
+
     D-193 idempotency: header ``Idempotency-Key`` or body ``idempotency_key``.
     Legacy requests without key remain allowed (no automatic key).
+    No auto-allocate after top-up.
     """
     db = Database.get()
     agency_id = optional_agency_id(user)
     target_org = (payload.get("organization_id") or "").strip()
+    target_user = (
+        (payload.get("user_id") or payload.get("assignee_user_id") or "").strip()
+    )
     amount = int(payload.get("amount") or 0)
-    if not target_org or amount <= 0:
-        raise HTTPException(status_code=400, detail="organization_id_and_amount_required")
-    from shared.billing.credit_wallet_service import allocate_credits
+    if amount <= 0:
+        raise HTTPException(status_code=400, detail="amount_required")
+    if target_org and target_user:
+        # Allowed: user + org together (org = home membership). Not two destinations.
+        pass
+    if not target_org and not target_user:
+        raise HTTPException(
+            status_code=400,
+            detail="organization_id_or_user_id_required",
+        )
+    from shared.billing.credit_wallet_service import (
+        allocate_credits,
+        assert_user_linked_to_cc,
+    )
 
     cc_id = await _authorize_wallet_admin(
         db,
@@ -1283,17 +1350,31 @@ async def allocate_wallet_credits(
         commercial_customer_id=(payload.get("commercial_customer_id") or "").strip() or None,
         for_mutation=True,
         extraordinary_reason=(payload.get("extraordinary_reason") or "").strip() or None,
-        organization_id=target_org,
+        organization_id=target_org or None,
         amount=amount,
         operation="allocate",
     )
+    assignee = None
+    if target_user:
+        linked = await assert_user_linked_to_cc(
+            db,
+            commercial_customer_id=cc_id,
+            user_id=target_user,
+            organization_id=target_org or None,
+        )
+        target_org = linked["organization_id"]
+        assignee = target_user
+    elif not target_org:
+        raise HTTPException(status_code=400, detail="organization_id_required")
+
     idem = _wallet_idempotency_key(payload, idempotency_key_header)
-    fp = _wallet_payload_fingerprint(cc_id, target_org, amount)
+    fp = _wallet_payload_fingerprint(cc_id, target_org, assignee or "", amount)
     created = await allocate_credits(
         db,
         commercial_customer_id=cc_id,
         organization_id=target_org,
         amount=amount,
+        assignee_user_id=assignee,
         reason=f"allocate_by:{user.get('id')}",
         idempotency_key=idem,
         payload_fingerprint=fp if idem else None,
@@ -1301,6 +1382,9 @@ async def allocate_wallet_credits(
     return {
         "ok": True,
         "allocations": created,
+        "allocation_kind": "user" if assignee else "organization",
+        "organization_id": target_org,
+        "assignee_user_id": assignee,
         "idempotent": bool(idem),
         "idempotency_key": idem,
     }
@@ -1469,9 +1553,18 @@ async def cancel_main_admin_transfer(
 
 # --------------- Credit consumption (internal API) -----------------
 
-async def debit_credits(agency_id: str, amount: int, reason: str,
-                        ref_id: str = None, ref_type: str = None) -> int:
+async def debit_credits(
+    agency_id: str,
+    amount: int,
+    reason: str,
+    ref_id: str = None,
+    ref_type: str = None,
+    assignee_user_id: str = None,
+) -> int:
     """Atomic debit — B04-II FIFO via CC wallet when linked; else legacy agency wallet.
+
+    GTM-06B: optional ``assignee_user_id`` selects personal collaborator pool only
+    (never blends with org pool).
 
     Returns new balance. Raises HTTPException(402) if insufficient / not spendable.
     Called by internal services (valuator, HAL, virtual staging, ...).
@@ -1486,4 +1579,5 @@ async def debit_credits(agency_id: str, amount: int, reason: str,
         reason=reason,
         ref_id=ref_id,
         ref_type=ref_type,
+        assignee_user_id=(assignee_user_id or "").strip() or None,
     )

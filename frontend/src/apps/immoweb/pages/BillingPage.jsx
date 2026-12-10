@@ -37,6 +37,8 @@ export default function BillingPage() {
   const [isMainAdmin, setIsMainAdmin] = useState(false);
   const [walletBusy, setWalletBusy] = useState(false);
   const [allocOrgId, setAllocOrgId] = useState("");
+  const [allocUserId, setAllocUserId] = useState("");
+  const [allocTarget, setAllocTarget] = useState("organization"); // organization | user
   const [allocAmount, setAllocAmount] = useState("");
   const [walletMsg, setWalletMsg] = useState(null);
 
@@ -344,25 +346,37 @@ export default function BillingPage() {
 
   const allocateCredits = async () => {
     const amount = parseInt(String(allocAmount), 10);
-    if (!allocOrgId || !Number.isFinite(amount) || amount <= 0) {
-      toast.error("Seleziona filiale e quantità positiva.");
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error("Indica una quantità positiva.");
+      return;
+    }
+    if (allocTarget === "organization" && !allocOrgId) {
+      toast.error("Seleziona la filiale destinazione.");
+      return;
+    }
+    if (allocTarget === "user" && !allocUserId) {
+      toast.error("Seleziona il collaboratore destinazione.");
       return;
     }
     setWalletBusy(true);
     setWalletMsg(null);
     try {
       const key = newIdempotencyKey("alloc");
-      const { data } = await api.post(
-        "/billing/wallet/allocate",
-        {
-          organization_id: allocOrgId,
-          amount,
-          commercial_customer_id: centralWallet?.commercial_customer_id,
-        },
-        { headers: { "Idempotency-Key": key } }
-      );
+      const body = {
+        amount,
+        commercial_customer_id: centralWallet?.commercial_customer_id,
+      };
+      if (allocTarget === "user") {
+        body.user_id = allocUserId;
+      } else {
+        body.organization_id = allocOrgId;
+      }
+      const { data } = await api.post("/billing/wallet/allocate", body, {
+        headers: { "Idempotency-Key": key },
+      });
       const n = (data?.allocations || []).length;
-      toast.success(`Allocati ${amount} crediti (${n} lotto/i).`);
+      const kind = data?.allocation_kind === "user" ? "collaboratore" : "filiale";
+      toast.success(`Allocati ${amount} crediti a ${kind} (${n} lotto/i).`);
       setWalletMsg({ type: "ok", text: `Allocazione completata · chiave ${key.slice(0, 18)}…` });
       setAllocAmount("");
       await refreshWalletPanels();
@@ -731,8 +745,9 @@ export default function BillingPage() {
               Wallet centrale CommercialCustomer
             </h2>
             <p className="text-sm text-stone-500 mb-6">
-              Solo Main Admin: consulta il saldo centrale, alloca alle filiali e revoca crediti non
-              consumati. Nessun trasferimento tra P.IVA diverse.
+              Solo Main Admin: consulta il saldo centrale, alloca a filiali e/o collaboratori
+              registrati, revoca i crediti non consumati. Nessuna auto-allocazione dopo ricarica.
+              Nessun trasferimento tra P.IVA diverse.
             </p>
 
             <div className="grid md:grid-cols-3 gap-4 mb-8">
@@ -788,23 +803,83 @@ export default function BillingPage() {
               </table>
             </div>
 
+            <h3 className="font-serif text-lg text-[#0B1E3F] mb-3">Collaboratori (quote personali)</h3>
+            <div className="overflow-x-auto mb-8" data-testid="cc-collaborator-balances">
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-stone-200 text-stone-500">
+                    <th className="py-2 pr-4 font-medium">Collaboratore</th>
+                    <th className="py-2 font-medium">Spendibile personale</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(centralWallet.collaborators || []).map((c) => (
+                    <tr key={c.id} className="border-b border-stone-100">
+                      <td className="py-2 pr-4">
+                        {c.display_name || c.email || c.id}
+                      </td>
+                      <td className="py-2 font-medium text-[#0F6B5B]">{c.spendable ?? 0}</td>
+                    </tr>
+                  ))}
+                  {!(centralWallet.collaborators || []).length && (
+                    <tr>
+                      <td colSpan={2} className="py-3 text-stone-400">
+                        Nessun collaboratore con membership sulle filiali di questo cliente.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
             <h3 className="font-serif text-lg text-[#0B1E3F] mb-3">Alloca crediti</h3>
             <div className="flex flex-col md:flex-row gap-3 mb-8 items-stretch md:items-end">
-              <label className="flex-1 text-sm">
-                <span className="text-stone-500 block mb-1">Filiale</span>
+              <label className="w-full md:w-44 text-sm">
+                <span className="text-stone-500 block mb-1">Destinazione</span>
                 <select
                   className="w-full border border-stone-300 bg-white px-3 py-2"
-                  value={allocOrgId}
-                  onChange={(e) => setAllocOrgId(e.target.value)}
-                  data-testid="allocate-org-select"
+                  value={allocTarget}
+                  onChange={(e) => setAllocTarget(e.target.value)}
+                  data-testid="allocate-target-select"
                 >
-                  {(centralWallet.organizations || []).map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.display_name || o.name || o.slug || o.id}
-                    </option>
-                  ))}
+                  <option value="organization">Filiale</option>
+                  <option value="user">Collaboratore</option>
                 </select>
               </label>
+              {allocTarget === "organization" ? (
+                <label className="flex-1 text-sm">
+                  <span className="text-stone-500 block mb-1">Filiale</span>
+                  <select
+                    className="w-full border border-stone-300 bg-white px-3 py-2"
+                    value={allocOrgId}
+                    onChange={(e) => setAllocOrgId(e.target.value)}
+                    data-testid="allocate-org-select"
+                  >
+                    {(centralWallet.organizations || []).map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.display_name || o.name || o.slug || o.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <label className="flex-1 text-sm">
+                  <span className="text-stone-500 block mb-1">Collaboratore</span>
+                  <select
+                    className="w-full border border-stone-300 bg-white px-3 py-2"
+                    value={allocUserId}
+                    onChange={(e) => setAllocUserId(e.target.value)}
+                    data-testid="allocate-user-select"
+                  >
+                    <option value="">Seleziona…</option>
+                    {(centralWallet.collaborators || []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.display_name || c.email || c.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label className="w-full md:w-40 text-sm">
                 <span className="text-stone-500 block mb-1">Quantità</span>
                 <input
@@ -831,7 +906,8 @@ export default function BillingPage() {
               <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="border-b border-stone-200 text-stone-500">
-                    <th className="py-2 pr-4 font-medium">Filiale</th>
+                    <th className="py-2 pr-4 font-medium">Tipo</th>
+                    <th className="py-2 pr-4 font-medium">Destinatario</th>
                     <th className="py-2 pr-4 font-medium">Rimanenti</th>
                     <th className="py-2 font-medium">Azione</th>
                   </tr>
@@ -843,11 +919,17 @@ export default function BillingPage() {
                       const org = (centralWallet.organizations || []).find(
                         (o) => o.id === a.organization_id
                       );
+                      const collab = (centralWallet.collaborators || []).find(
+                        (c) => c.id === a.assignee_user_id
+                      );
+                      const isUser = Boolean(a.assignee_user_id);
+                      const dest = isUser
+                        ? collab?.display_name || collab?.email || a.assignee_user_id
+                        : org?.display_name || org?.name || a.organization_id;
                       return (
                         <tr key={a.id} className="border-b border-stone-100">
-                          <td className="py-2 pr-4">
-                            {org?.display_name || org?.name || a.organization_id}
-                          </td>
+                          <td className="py-2 pr-4">{isUser ? "Collaboratore" : "Filiale"}</td>
+                          <td className="py-2 pr-4">{dest}</td>
                           <td className="py-2 pr-4">{a.remaining_qty}</td>
                           <td className="py-2">
                             <Button
@@ -865,7 +947,7 @@ export default function BillingPage() {
                     })}
                   {!(centralWallet.allocations || []).some((a) => (a.remaining_qty || 0) > 0) && (
                     <tr>
-                      <td colSpan={3} className="py-3 text-stone-400">
+                      <td colSpan={4} className="py-3 text-stone-400">
                         Nessuna allocazione attiva.
                       </td>
                     </tr>
