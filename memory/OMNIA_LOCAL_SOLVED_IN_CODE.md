@@ -3,8 +3,8 @@
 **Regola Founder (10-Dic-2026):** ciò che è **realmente risolto** entra nel **codice** e nel **repo git** (commit sul branch; push/merge solo con autorizzazione).  
 **Non** confondere con i report in `.tmp-v4-build` (evidenza operativa).
 
-**Branch:** `cursor/ciclo2-deep-tenant-isolation-b894`  
-**Aggiornato:** 2026-12-10
+**Branch SoT:** `main`  
+**Aggiornato:** 2026-12-10 (GTM-06C E2E chiuso)
 
 ---
 
@@ -13,20 +13,20 @@
 | Campo | Significato |
 |-------|-------------|
 | Problema | Cosa era rotto / mancante |
-| Fix | Dove nel codice |
-| Commit locale | SHA sul PC |
-| Su GitHub? | sì solo dopo **push** |
-| Su `main`? | sì solo dopo **merge** (#249/#250 = EXT-005) |
+| Fix | Dove nel codice / evidenza |
+| Commit | SHA rilevante |
+| GitHub / `main` | sì se pubblicato su `origin/main` |
 
 ---
 
-## Chiusi in codice (commit locali, push pending)
+## Chiusi in codice (su `main`)
 
 | ID | Problema | Fix (path chiave) | Commit | GitHub | `main` |
 |----|----------|-------------------|--------|--------|--------|
 | S-01 | Invite magic-link fragile in client email (token solo in fragment) | invite / accept flow query-token | `9632228` (pre-squash) | **sì** | **sì** via `#250` → `ada06a4` |
 | S-02 | Media pubblici / feed ImmobilCloud senza ACL adeguata | public listing ACL + feed visibility | `ea81d26` (pre-squash) | **sì** | **sì** via `#250` → `ada06a4` |
 | S-03 | Crediti: no dual-source org\|user; ledger consume senza `assignee_user_id` / `credit_source` | `credit_wallet_service.py`, staging/billing API+UI, test GTM-06/06B/07, HAL Cap.9/19 | `04a00e0` (pre-squash) | **sì** | **sì** via `#250` → `ada06a4` |
+| S-04 | **GTM-06C** — attribuzione ledger post-fix non dimostrata E2E persistente | E2E locale 2× FAL post V5-R2 · report closure | codice in `ada06a4` · SoT questo commit | **sì** (dopo push) | **sì** (dopo push) |
 
 ### Dettaglio S-03 (GTM-06B / V5-R2)
 
@@ -37,17 +37,23 @@
 - Test: `test_gtm06_*`, `test_gtm06b_*`, `test_gtm07_v5_r2_*` + FE creditSource
 - Manuale/HAL v0.59 + `memory/GTM07_CODE_INTEGRITY_ATTESTATION.md`
 
----
+### Dettaglio S-04 (GTM-06C E2E PASS · 10-Dic-2026)
 
-## Già sul branch remoto GitHub (tip `18855a9`) ma **non** su `main`
-
-Lavoro Ciclo 2 / EXT-001 / ops docs tip PR #250 — **traccia su GitHub sì**, integrazione `main` **no** finché non merge Founder.
+- Report: `.tmp-v4-build/REPORT-GTM-06C-POST-LEDGER-E2E-CLOSURE.md`
+- SHA-256 report (file su disco, verificato): `80A8566F6BF300CF73A894C7FE333A743F46C0B6CF2F23E21E1439A1260FCDAD`
+- SHA-256 dichiarato in footer report (pre-append): `F4E8D3E238DF5A5B539A541CE330ED7BE0018D30471D957C8A66D740AD4A0CC8`
+- Wallet `credit_wallet_service.py`: `F6A0B91EFBFDFB64E7A0A3DF4951251601F85C16D50BEC7E8022C453B64B541E`
+- Evidence JSON: `7C11A40B80EF65D48D66D0A8A18AF0E2C7E6951F9868F3F04BC724F425B12236`
+- Gen1 user job `c62aeea9-…`: `credit_source=user` + `assignee_user_id=12e8eb6d-…` · −18 · org invariato
+- Gen2 org job `2edb43e9-…`: `credit_source=organization` · senza assignee · −18 · user invariato
+- FAL: **2**/2 · nessun retry · saldi 22/22 → 4/4
+- **GO OMNIA / pilot non dichiarato** (resta OPEN O-P01)
 
 ---
 
 ## Prossimo passo tecnico (non è “problema prodotto”)
 
-1. ~~**Push** del branch~~ → **fatto** (10-Dic-2026).  
-2. ~~Merge `#250` su `main`~~ → **fatto** squash `ada06a4` (10-Dic-2026); `#249` chiusa senza merge.  
-3. **Deploy produzione / Stripe Live:** ancora **no** (non autorizzati).  
-4. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
+1. ~~Push branch / merge `#250`~~ → **fatto**.  
+2. ~~GTM-06C E2E + SoT~~ → **fatto** (S-04).  
+3. **Deploy produzione / Stripe Live:** ancora **no**.  
+4. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md` (senza GTM-06C).

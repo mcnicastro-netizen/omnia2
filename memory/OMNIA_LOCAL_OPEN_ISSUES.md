@@ -4,7 +4,7 @@
 
 **Questa lista non sostituisce** i report dettagliati in `.tmp-v4-build/` o `docs/reports/`: è l’**indice operativo** Founder.
 
-**Aggiornato:** 2026-12-10 · branch `cursor/ciclo2-deep-tenant-isolation-b894`
+**Aggiornato:** 2026-12-10 · SoT su `main` (post GTM-06C E2E PASS)
 
 ---
 
@@ -23,9 +23,8 @@
 
 | ID | Tema | Stato | Nota breve | Evidenza |
 |----|------|-------|------------|----------|
-| O-P01 | GO GTM-06C / promozione pilot wallet+staging | APERTO | Fix ledger V5-R2 in codice; GO **non** firmato | `REPORT-GTM-07-V5-*`, attestazione |
-| O-P02 | Re-run E2E Virtual Staging post-fix (FAL) con ledger attribution verificata su job nuovi | APERTO | R2/R3 = test/FakeDB; non obbligato nuovo generate | V5 E2E era PARTIAL pre-fix |
-| O-P03 | Backfill righe `cc_credit_ledger` storiche senza `assignee_user_id` | APERTO | **Non** fatto di proposito in R2/R3 | V5-R1/R2 |
+| O-P01 | Promozione pilot / GO prodotto (wallet+staging) | APERTO | **GTM-06C E2E chiuso** (→ SOLVED S-04); GO OMNIA / pilot **non** dichiarato | SoT SOLVED S-04 · report E2E closure |
+| O-P03 | Backfill righe `cc_credit_ledger` storiche senza `assignee_user_id` | APERTO | **Non** fatto di proposito; Founder non autorizza backfill solo per uniformare storico | V5-R1/R2 · gate ChatGPT |
 | O-P04 | Reindex live HAL Knowledge post v0.59 | APERTO | YAML/md aggiornati in commit; reindex ambiente = dopo | IMPORT_HAL v0.59 |
 | O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Non è un bug prodotto unico; da triage commit/ignore | `git status` |
 
