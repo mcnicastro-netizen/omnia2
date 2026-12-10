@@ -24,9 +24,9 @@
 
 | ID | Problema | Fix (path chiave) | Commit | GitHub | `main` |
 |----|----------|-------------------|--------|--------|--------|
-| S-01 | Invite magic-link fragile in client email (token solo in fragment) | invite / accept flow query-token | `9632228` | **no** (ahead) | no |
-| S-02 | Media pubblici / feed ImmobilCloud senza ACL adeguata | public listing ACL + feed visibility | `ea81d26` | **no** (ahead) | no |
-| S-03 | Crediti: no dual-source org\|user; ledger consume senza `assignee_user_id` / `credit_source` | `credit_wallet_service.py`, staging/billing API+UI, test GTM-06/06B/07, HAL Cap.9/19 | `04a00e0` | **no** (ahead) | no |
+| S-01 | Invite magic-link fragile in client email (token solo in fragment) | invite / accept flow query-token | `9632228` | **sì** (branch) | no |
+| S-02 | Media pubblici / feed ImmobilCloud senza ACL adeguata | public listing ACL + feed visibility | `ea81d26` | **sì** (branch) | no |
+| S-03 | Crediti: no dual-source org\|user; ledger consume senza `assignee_user_id` / `credit_source` | `credit_wallet_service.py`, staging/billing API+UI, test GTM-06/06B/07, HAL Cap.9/19 | `04a00e0` | **sì** (branch) | no |
 
 ### Dettaglio S-03 (GTM-06B / V5-R2)
 
@@ -47,6 +47,6 @@ Lavoro Ciclo 2 / EXT-001 / ops docs tip PR #250 — **traccia su GitHub sì**, i
 
 ## Prossimo passo tecnico (non è “problema prodotto”)
 
-1. **Push** del branch → S-01…S-03 diventano visibili su GitHub.  
+1. ~~**Push** del branch~~ → **fatto** (10-Dic-2026) tip `0d28bc6`.  
 2. Merge `#249`/`#250` / `main` → solo con EXT-005.  
 3. Voce aperta correlata: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.

@@ -35,7 +35,7 @@
 
 | ID | Tema | Stato | Nota breve | Evidenza |
 |----|------|-------|------------|----------|
-| O-G01 | **Push** branch: 3 commit locali (`9632228`, `ea81d26`, `04a00e0`) + queste liste | BLOCCATO | Serve auth Founder al push | `ahead 3` vs `18855a9` |
+| O-G01 | **Push** branch tip `0d28bc6` | **CHIUSO** (10-Dic-2026) | Push eseguito · tip remoto = locale | era `18855a9` → `0d28bc6` |
 | O-G02 | Merge PR **#249** (RBAC) su `main` | HOLD | EXT-005 — vietato senza decisione | registry EXT + PR open |
 | O-G03 | Merge PR **#250** (deep tenant) su `main` | HOLD | EXT-005 — vietato senza decisione | registry EXT + PR open |
 
