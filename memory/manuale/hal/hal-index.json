@@ -1,6 +1,6 @@
 {
-  "version": "0.58-d161-login",
-  "updated": "2026-11-11",
+  "version": "0.59-gtm06b-v5r2-wallet",
+  "updated": "2026-12-10",
   "voices_total": 396,
   "source_files": [
     {
@@ -51,7 +51,7 @@
     {
       "file": "09-virtual-staging.yaml",
       "voices": 14,
-      "md5": "1197f2d7e5c1a9a37312b511f56d97c1"
+      "md5": "d20d575e5127637c45c7dc3020d6588d"
     },
     {
       "file": "10-hal-agent-crm.yaml",
@@ -101,7 +101,7 @@
     {
       "file": "19-impostazioni-agenzia.yaml",
       "voices": 15,
-      "md5": "276694597c84ceadb38a121cd73e95a0"
+      "md5": "d0d7a37a5ea5eb332f856593c80ebd12"
     },
     {
       "file": "20-api-keys-integrazioni.yaml",

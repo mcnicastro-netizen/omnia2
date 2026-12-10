@@ -711,11 +711,14 @@ async def video_download(video_id: str, request: Request):
     if not doc or doc.get("status") != "ready":
         raise HTTPException(status_code=404, detail="video_not_ready")
     if doc.get("agency_id"):
+        # Fail-closed 404: unauth / wrong tenant must not oracle video existence.
         user = await get_optional_user(request)
         if not user:
-            raise HTTPException(status_code=401, detail="not_authenticated")
-        if user.get("role") != "super_admin" and doc["agency_id"] not in (user.get("agency_ids") or []):
-            raise HTTPException(status_code=403, detail="forbidden")
+            raise HTTPException(status_code=404, detail="video_not_ready")
+        if user.get("role") != "super_admin" and doc["agency_id"] not in (
+            user.get("agency_ids") or []
+        ):
+            raise HTTPException(status_code=404, detail="video_not_ready")
 
     storage_path = doc.get("storage_path") or _video_storage_path(video_id)
     media_url = (

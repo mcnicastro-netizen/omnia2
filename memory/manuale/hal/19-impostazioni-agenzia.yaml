@@ -407,7 +407,14 @@ voci:
           nessun piano → 'Nessuno'."
         - "Wallet crediti: sub.wallet.balance (integer). Se nessun
           subscription → 0."
-        - "Piani Founders (PRICING_PHASE=launch, default):
+        - "Wallet centrale CC (Main Admin, GTM-06B): alloca a filiale
+          (organization) oppure collaboratore (user / assignee_user_id).
+          Tabella quote personali. Nessuna auto-allocazione post-ricarica;
+          no transfer tra P.IVA diverse."
+        - "Virtual Staging: una sola fonte per job (credit_source
+          organization|user). Ledger consume con credit_source; su spesa
+          personale anche assignee_user_id (V5-R2)."
+        - "Piani Founders (PRICING_PHASE=launch, default):"
           Starter €49/€490 (3 agenti, 30 immobili, 120 cr/mese),
           Pro €99/€990 (10 agenti, 200 immobili, 1200 cr/mese),
           Agency €249/€2490 (unlimited, 3600 cr/mese),

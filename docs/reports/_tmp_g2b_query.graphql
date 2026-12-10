@@ -1,0 +1,26 @@
+query G2BDeployments($input: DeploymentListInput!, $first: Int) {
+  deployments(input: $input, first: $first) {
+    edges {
+      node {
+        id
+        status
+        createdAt
+        staticUrl
+        canRedeploy
+        canRollback
+        environmentId
+        serviceId
+        meta
+        creator {
+          ... on User {
+            email
+            name
+          }
+          ... on ProjectToken {
+            name
+          }
+        }
+      }
+    }
+  }
+}

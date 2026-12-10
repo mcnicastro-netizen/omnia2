@@ -1,0 +1,14 @@
+{
+  "launcher_sha256": "69b0823a791e6adf036765f3114014387adf910a1541e722c6cce06efe4c0223",
+  "static_accept_sha256": "b9c759f5a5fc86b53b5f8b962c6137a8173d90abbc1b1f1eb1370fc8f54cc36d",
+  "diag_sha256": "447e50ac6e28b27a726ac408dfc7491952d444b2a83223ecd0ca4f14115b9fb8",
+  "diag_match_g2b21c": true,
+  "passed": 33,
+  "failed": 0,
+  "total": 33,
+  "launcher_executed": false,
+  "remote_executed": false,
+  "tunnel_executed": false,
+  "g2b21_auth_consumed": false,
+  "method": "pure_static_file_inspection"
+}

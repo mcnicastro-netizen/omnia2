@@ -31,8 +31,9 @@ def agency_in_collaboration(collab: dict, agency_id: str) -> bool:
 
 
 def require_agency_in_collaboration(collab: dict, agency_id: str) -> None:
+    # Fail-closed 404: same response as missing id (no existence oracle).
     if not agency_in_collaboration(collab, agency_id):
-        raise HTTPException(status_code=403, detail="collaboration_forbidden")
+        raise HTTPException(status_code=404, detail="collaboration_not_found")
 
 
 def require_collaboration_active(collab: dict) -> None:
@@ -48,8 +49,16 @@ def counterpart_agency(collab: dict, agency_id: str) -> str:
     raise HTTPException(status_code=403, detail="collaboration_forbidden")
 
 
-async def get_collaboration(db, collaboration_id: str) -> dict:
-    row = await db.mls_collaborations.find_one({"id": collaboration_id}, {"_id": 0})
+async def get_collaboration(
+    db, collaboration_id: str, agency_id: Optional[str] = None
+) -> dict:
+    """Load collaboration. When ``agency_id`` is set, outsider → 404 (no existence oracle)."""
+    if agency_id:
+        row = await db.mls_collaborations.find_one(
+            collaboration_actor_filter(collaboration_id, agency_id), {"_id": 0}
+        )
+    else:
+        row = await db.mls_collaborations.find_one({"id": collaboration_id}, {"_id": 0})
     if not row:
         raise HTTPException(status_code=404, detail="collaboration_not_found")
     return row
@@ -263,22 +272,35 @@ def strip_id(doc: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in doc.items() if k != "_id"}
 
 
-async def get_visit(db, visit_id: str) -> dict:
-    row = await db.mls_visits.find_one({"id": visit_id}, {"_id": 0})
+async def get_visit(db, visit_id: str, agency_id: Optional[str] = None) -> dict:
+    if agency_id:
+        row = await db.mls_visits.find_one(
+            visit_actor_filter(visit_id, agency_id), {"_id": 0}
+        )
+    else:
+        row = await db.mls_visits.find_one({"id": visit_id}, {"_id": 0})
     if not row:
         raise HTTPException(status_code=404, detail="visit_not_found")
     return row
 
 
-async def get_deal(db, deal_id: str) -> dict:
-    row = await db.deals.find_one({"id": deal_id}, {"_id": 0})
+async def get_deal(db, deal_id: str, agency_id: Optional[str] = None) -> dict:
+    if agency_id:
+        row = await db.deals.find_one(deal_actor_filter(deal_id, agency_id), {"_id": 0})
+    else:
+        row = await db.deals.find_one({"id": deal_id}, {"_id": 0})
     if not row:
         raise HTTPException(status_code=404, detail="deal_not_found")
     return row
 
 
-async def get_thread(db, thread_id: str) -> dict:
-    row = await db.mls_chat_threads.find_one({"id": thread_id}, {"_id": 0})
+async def get_thread(db, thread_id: str, agency_id: Optional[str] = None) -> dict:
+    if agency_id:
+        row = await db.mls_chat_threads.find_one(
+            chat_thread_actor_filter(thread_id, agency_id), {"_id": 0}
+        )
+    else:
+        row = await db.mls_chat_threads.find_one({"id": thread_id}, {"_id": 0})
     if not row:
         raise HTTPException(status_code=404, detail="chat_thread_not_found")
     return row
@@ -287,7 +309,8 @@ async def get_thread(db, thread_id: str) -> dict:
 def require_thread_access(thread: dict, agency_id: str) -> None:
     agencies = thread.get("agency_ids") or []
     if agency_id not in agencies:
-        raise HTTPException(status_code=403, detail="chat_forbidden")
+        # Prefer 404 when membership missing (aligned with scoped get_thread).
+        raise HTTPException(status_code=404, detail="chat_thread_not_found")
     if thread.get("status") == "revoked":
         raise HTTPException(status_code=403, detail="chat_revoked")
 

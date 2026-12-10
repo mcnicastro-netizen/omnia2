@@ -1,0 +1,70 @@
+{
+  "fase": "G2B-24",
+  "offline": true,
+  "railway_invoked": false,
+  "mongosh_real_invoked": false,
+  "all_ok": true,
+  "scenarios": [
+    {
+      "name": "oneshot_listener",
+      "mode": "oneshot",
+      "ok": true,
+      "gate": {
+        "ok": false,
+        "reason": "TUNNEL_LOST_BEFORE_MONGOSH",
+        "proc_alive": true,
+        "tcp_ok": false,
+        "pid": 25,
+        "pgid": 25,
+        "port": 53491,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T08:30:52Z"
+      },
+      "initial_tcp": true,
+      "mongosh_invoked": false,
+      "mongosh_simulated": false,
+      "expected_ok": false
+    },
+    {
+      "name": "stable_listener",
+      "mode": "stable",
+      "ok": true,
+      "gate": {
+        "ok": true,
+        "reason": "TUNNEL_USABLE_PRE_MONGOSH",
+        "proc_alive": true,
+        "tcp_ok": true,
+        "pid": 26,
+        "pgid": 26,
+        "port": 33757,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T08:30:52Z"
+      },
+      "initial_tcp": true,
+      "mongosh_invoked": false,
+      "mongosh_simulated": true,
+      "expected_ok": true
+    },
+    {
+      "name": "early_exit",
+      "mode": "early_exit",
+      "ok": true,
+      "gate": {
+        "ok": false,
+        "reason": "TUNNEL_EXITED_BEFORE_MONGOSH",
+        "proc_alive": false,
+        "tcp_ok": false,
+        "pid": 27,
+        "pgid": 27,
+        "port": 45181,
+        "host": "127.0.0.1",
+        "timestamp_utc": "2026-12-05T08:30:53Z"
+      },
+      "initial_tcp": false,
+      "mongosh_invoked": false,
+      "mongosh_simulated": false,
+      "expected_ok": false
+    }
+  ],
+  "timestamp_utc": "2026-12-05T08:30:53Z"
+}

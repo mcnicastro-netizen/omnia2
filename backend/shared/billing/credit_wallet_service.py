@@ -340,12 +340,17 @@ async def _refresh_wallet_balances(db, commercial_customer_id: str) -> dict:
 
 
 async def _mirror_agency_balance(db, organization_id: str) -> int:
-    """Sync legacy credit_wallets.balance to sum of org allocation remaining."""
+    """Sync legacy credit_wallets.balance to org-pool allocation remaining only.
+
+    GTM-06B: quote personali (assignee_user_id) non entrano nel mirror filiale.
+    """
     allocs = await db.credit_allocations.find(
-        {"organization_id": organization_id},
-        {"_id": 0, "remaining_qty": 1},
+        _org_pool_alloc_query(organization_id),
+        {"_id": 0, "remaining_qty": 1, "assignee_user_id": 1},
     ).to_list(length=10_000)
-    balance = sum(int(a.get("remaining_qty") or 0) for a in allocs)
+    balance = sum(
+        int(a.get("remaining_qty") or 0) for a in allocs if _is_org_pool_allocation(a)
+    )
     now = _now()
     await db.credit_wallets.update_one(
         {"agency_id": organization_id},
@@ -376,7 +381,14 @@ async def _append_ledger(
     ref_type: Optional[str] = None,
     idempotency_key: Optional[str] = None,
     meta: Optional[dict] = None,
+    assignee_user_id: Optional[str] = None,
+    credit_source: Optional[str] = None,
 ) -> dict:
+    """Append a ``cc_credit_ledger`` row.
+
+    GTM-07 V5-R2: optional ``assignee_user_id`` / ``credit_source`` for attributable
+    consume (and related) entries. Omitted when unset so sparse/legacy rows stay clean.
+    """
     if idempotency_key:
         existing = await db.cc_credit_ledger.find_one(
             {"idempotency_key": idempotency_key}, {"_id": 0}
@@ -401,6 +413,13 @@ async def _append_ledger(
     # and rejects a second ledger row (real Mongo D-193 finding).
     if idempotency_key:
         doc["idempotency_key"] = idempotency_key
+    # GTM-06B / V5-R2 — attribution fields only when present (no explicit null)
+    assignee = (assignee_user_id or "").strip() or None
+    if assignee:
+        doc["assignee_user_id"] = assignee
+    src = (credit_source or "").strip() or None
+    if src in ("organization", "user"):
+        doc["credit_source"] = src
     try:
         await db.cc_credit_ledger.insert_one(doc)
     except Exception:
@@ -581,6 +600,82 @@ async def assert_organization_linked_to_cc(
     return agency
 
 
+def _is_org_pool_allocation(alloc: dict) -> bool:
+    """Org shared pool = allocation without personal assignee (GTM-06B)."""
+    uid = alloc.get("assignee_user_id")
+    return uid is None or uid == ""
+
+
+def _org_pool_alloc_query(organization_id: str, *, remaining_only: bool = False) -> dict:
+    q: Dict[str, Any] = {
+        "organization_id": organization_id,
+        "$or": [
+            {"assignee_user_id": {"$exists": False}},
+            {"assignee_user_id": None},
+            {"assignee_user_id": ""},
+        ],
+    }
+    if remaining_only:
+        q["remaining_qty"] = {"$gt": 0}
+    return q
+
+
+async def assert_user_linked_to_cc(
+    db,
+    *,
+    commercial_customer_id: str,
+    user_id: str,
+    organization_id: Optional[str] = None,
+) -> dict:
+    """GTM-06B — collaboratore deve appartenere a un'org del CC (deny cross-tenant)."""
+    uid = (user_id or "").strip()
+    if not uid:
+        raise HTTPException(
+            status_code=400, detail={"error": "assignee_user_id_required"}
+        )
+    user = await db.users.find_one(
+        {"id": uid},
+        {"_id": 0, "id": 1, "agency_ids": 1, "email": 1, "role": 1, "is_active": 1},
+    )
+    if not user:
+        raise HTTPException(status_code=404, detail={"error": "assignee_user_not_found"})
+    if user.get("is_active") is False:
+        raise HTTPException(status_code=400, detail={"error": "assignee_user_inactive"})
+
+    orgs = await db.agencies.find(
+        {"commercial_customer_id": commercial_customer_id},
+        {"_id": 0, "id": 1},
+    ).to_list(length=500)
+    cc_org_ids = {o["id"] for o in orgs if o.get("id")}
+    membership = set(user.get("agency_ids") or []) & cc_org_ids
+    if not membership:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "assignee_not_in_commercial_customer",
+                "hint": "Il collaboratore non appartiene a questo CommercialCustomer",
+            },
+        )
+    home_org = (organization_id or "").strip() or None
+    if home_org:
+        if home_org not in membership:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": "assignee_not_in_organization",
+                    "hint": "Il collaboratore non appartiene alla filiale indicata",
+                },
+            )
+    else:
+        home_org = sorted(membership)[0]
+    await assert_organization_linked_to_cc(
+        db,
+        commercial_customer_id=commercial_customer_id,
+        organization_id=home_org,
+    )
+    return {"user": user, "organization_id": home_org, "membership_org_ids": sorted(membership)}
+
+
 async def _ensure_lot_unallocated_qty(db, lot: dict) -> int:
     """R-03 — backfill ``unallocated_qty`` su lotti legacy (derivato una tantum)."""
     lot_id = lot.get("id")
@@ -629,12 +724,15 @@ async def allocate_credits(
     reason: str = "allocate",
     idempotency_key: Optional[str] = None,
     payload_fingerprint: Optional[str] = None,
+    assignee_user_id: Optional[str] = None,
 ) -> list[dict]:
-    """Allocate unallocated lot qty to an Organization (FIFO, optionally prefer one lot).
+    """Allocate unallocated lot qty to an Organization and/or collaborator (FIFO).
 
-    R-03 — claim atomico su ``credit_lots.unallocated_qty`` (stesso idioma di debit/revoke)
-    per evitare over-allocation con allocate concorrenti.
+    GTM-06B:
+    - ``assignee_user_id`` assente → quota condivisa filiale (org pool)
+    - ``assignee_user_id`` valorizzato → quota personale collaboratore (distinta dal pool)
 
+    R-03 — claim atomico su ``credit_lots.unallocated_qty``.
     D-193 — se ``idempotency_key`` già usata con fingerprint diversa → 409.
     """
     if amount <= 0:
@@ -642,12 +740,22 @@ async def allocate_credits(
     await _assert_cc_wallet_operable_for_service(
         db, commercial_customer_id, operation="allocate"
     )
-    # MC-045 / H3 — prima di qualsiasi mutazione
-    await assert_organization_linked_to_cc(
-        db,
-        commercial_customer_id=commercial_customer_id,
-        organization_id=organization_id,
-    )
+    assignee = (assignee_user_id or "").strip() or None
+    if assignee:
+        linked = await assert_user_linked_to_cc(
+            db,
+            commercial_customer_id=commercial_customer_id,
+            user_id=assignee,
+            organization_id=organization_id,
+        )
+        organization_id = linked["organization_id"]
+    else:
+        # MC-045 / H3 — prima di qualsiasi mutazione
+        await assert_organization_linked_to_cc(
+            db,
+            commercial_customer_id=commercial_customer_id,
+            organization_id=organization_id,
+        )
     if idempotency_key:
         existing = await db.cc_credit_ledger.find_one(
             {"idempotency_key": idempotency_key}, {"_id": 0}
@@ -752,6 +860,11 @@ async def allocate_credits(
             "created_at": _now(),
             "updated_at": _now(),
         }
+        if assignee:
+            alloc_doc["assignee_user_id"] = assignee
+            alloc_doc["allocation_kind"] = "user"
+        else:
+            alloc_doc["allocation_kind"] = "organization"
         await db.credit_allocations.insert_one(alloc_doc)
         await _append_ledger(
             db,
@@ -765,7 +878,11 @@ async def allocate_credits(
             idempotency_key=(
                 f"{idempotency_key}:{lot_id}" if idempotency_key and take == amount else None
             ),
-            meta={"allocated": take},
+            meta={
+                "allocated": take,
+                "assignee_user_id": assignee,
+                "allocation_kind": alloc_doc["allocation_kind"],
+            },
         )
         created.append({k: v for k, v in alloc_doc.items() if k != "_id"})
         remaining_to_alloc -= take
@@ -799,6 +916,8 @@ async def allocate_credits(
                 "allocation_ids": [a["id"] for a in created],
                 "payload_fingerprint": payload_fingerprint,
                 "organization_id": organization_id,
+                "assignee_user_id": assignee,
+                "allocation_kind": "user" if assignee else "organization",
                 "amount": amount,
             },
         )
@@ -891,6 +1010,7 @@ async def revoke_allocation(
 
 
 async def org_spendable_balance(db, organization_id: str) -> int:
+    """Spendibile filiale = solo quote org-pool (senza assignee personale)."""
     cc_id = await resolve_cc_id_for_agency(db, organization_id)
     if not cc_id:
         w = await db.credit_wallets.find_one(
@@ -898,10 +1018,83 @@ async def org_spendable_balance(db, organization_id: str) -> int:
         )
         return int((w or {}).get("balance") or 0)
     allocs = await db.credit_allocations.find(
-        {"organization_id": organization_id, "remaining_qty": {"$gt": 0}},
+        _org_pool_alloc_query(organization_id, remaining_only=True),
+        {"_id": 0, "remaining_qty": 1, "assignee_user_id": 1},
+    ).to_list(length=10_000)
+    return sum(
+        int(a.get("remaining_qty") or 0) for a in allocs if _is_org_pool_allocation(a)
+    )
+
+
+async def user_spendable_balance(db, user_id: str) -> int:
+    """Spendibile personale = solo quote con assignee_user_id = user."""
+    uid = (user_id or "").strip()
+    if not uid:
+        return 0
+    allocs = await db.credit_allocations.find(
+        {"assignee_user_id": uid, "remaining_qty": {"$gt": 0}},
         {"_id": 0, "remaining_qty": 1},
     ).to_list(length=10_000)
     return sum(int(a.get("remaining_qty") or 0) for a in allocs)
+
+
+async def agency_spend_gate_snapshot(db, organization_id: str) -> dict:
+    """B04-DES-04 snapshot for pilot spend UX (filiale vs centrale non allocato).
+
+    - spendable: crediti assegnati all'Organization (unici spendibili)
+    - unallocated: pool centrale CC non ancora assegnato (Main Admin deve allocate)
+    """
+    spendable = await org_spendable_balance(db, organization_id)
+    cc_id = await resolve_cc_id_for_agency(db, organization_id)
+    unallocated = 0
+    if cc_id:
+        w = await db.cc_credit_wallets.find_one(
+            {"commercial_customer_id": cc_id},
+            {"_id": 0, "balance_unallocated": 1},
+        )
+        unallocated = int((w or {}).get("balance_unallocated") or 0)
+    return {
+        "organization_id": organization_id,
+        "commercial_customer_id": cc_id,
+        "spendable": int(spendable),
+        "unallocated": unallocated,
+    }
+
+
+def insufficient_credits_detail(
+    *,
+    required: int,
+    spendable: int,
+    unallocated: int = 0,
+) -> dict:
+    """HTTP 402 detail: distinguish empty org vs credits stuck unallocated (GTM-06)."""
+    req = int(required)
+    sp = int(spendable)
+    un = int(unallocated or 0)
+    if sp < req and un > 0:
+        return {
+            "error": "credits_unallocated",
+            "message": (
+                f"Crediti presenti sul wallet centrale ({un}) ma non allocati a questa "
+                f"filiale (spendibili {sp}, richiesti {req}). "
+                "Il Main Admin deve assegnarli da Impostazioni → Billing → Wallet."
+            ),
+            "required": req,
+            "balance": sp,
+            "spendable": sp,
+            "unallocated": un,
+        }
+    return {
+        "error": "insufficient_credits",
+        "message": (
+            f"Crediti insufficienti: servono {req}, saldo filiale {sp}. "
+            "Ricarica o alloca crediti da Impostazioni → Billing."
+        ),
+        "required": req,
+        "balance": sp,
+        "spendable": sp,
+        "unallocated": un,
+    }
 
 
 async def debit_for_organization(
@@ -912,14 +1105,21 @@ async def debit_for_organization(
     reason: str,
     ref_id: Optional[str] = None,
     ref_type: Optional[str] = None,
+    assignee_user_id: Optional[str] = None,
 ) -> int:
-    """Consume credits FIFO across allocations/lots for one Organization.
+    """Consume credits FIFO from ONE explicit source (GTM-06B).
 
-    Dual-writes legacy agency wallet + ledger. Raises HTTP 402 if insufficient
-    or spend blocked by commercial status.
+    - ``assignee_user_id`` assente → solo org-pool (quote filiale)
+    - ``assignee_user_id`` valorizzato → solo quote personali di quel collaboratore
+      sotto ``organization_id`` (nessun blend con il pool)
+
+    Dual-writes legacy agency wallet mirror (solo per org-pool) + ledger.
     """
     if amount <= 0:
         raise ValueError("amount_must_be_positive")
+
+    assignee = (assignee_user_id or "").strip() or None
+    credit_source = "user" if assignee else "organization"
 
     cc_id = await resolve_cc_id_for_agency(db, organization_id)
     if not cc_id:
@@ -932,6 +1132,14 @@ async def debit_for_organization(
                 "error": "commercial_customer_required",
                 "reason": reason,
             },
+        )
+
+    if assignee:
+        await assert_user_linked_to_cc(
+            db,
+            commercial_customer_id=cc_id,
+            user_id=assignee,
+            organization_id=organization_id,
         )
 
     cc = await db.commercial_customers.find_one({"id": cc_id}, {"_id": 0})
@@ -953,20 +1161,44 @@ async def debit_for_organization(
             },
         )
 
-    # Load allocations with lot created_at for FIFO
-    allocs = await db.credit_allocations.find(
-        {
-            "organization_id": organization_id,
-            "commercial_customer_id": cc_id,
-            "remaining_qty": {"$gt": 0},
-        },
-        {"_id": 0},
-    ).to_list(length=10_000)
+    if assignee:
+        allocs = await db.credit_allocations.find(
+            {
+                "organization_id": organization_id,
+                "commercial_customer_id": cc_id,
+                "assignee_user_id": assignee,
+                "remaining_qty": {"$gt": 0},
+            },
+            {"_id": 0},
+        ).to_list(length=10_000)
+    else:
+        # Org-pool only (exclude personal assignee quotas)
+        q = _org_pool_alloc_query(organization_id, remaining_only=True)
+        q["commercial_customer_id"] = cc_id
+        allocs = await db.credit_allocations.find(q, {"_id": 0}).to_list(length=10_000)
+        allocs = [a for a in allocs if _is_org_pool_allocation(a)]
     if not allocs:
-        raise HTTPException(
-            status_code=402,
-            detail={"error": "insufficient_credits", "required": amount, "reason": reason},
+        if assignee:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "insufficient_credits",
+                    "required": amount,
+                    "spendable": 0,
+                    "reason": reason,
+                    "credit_source": "user",
+                    "assignee_user_id": assignee,
+                },
+            )
+        snap = await agency_spend_gate_snapshot(db, organization_id)
+        detail = insufficient_credits_detail(
+            required=amount,
+            spendable=0,
+            unallocated=int(snap.get("unallocated") or 0),
         )
+        detail["reason"] = reason
+        detail["credit_source"] = "organization"
+        raise HTTPException(status_code=402, detail=detail)
 
     lot_ids = list({a["lot_id"] for a in allocs if a.get("lot_id")})
     lots = await db.credit_lots.find(
@@ -1054,6 +1286,8 @@ async def debit_for_organization(
                     allocation_id=alloc["id"],
                     ref_id=ref_id,
                     ref_type=ref_type,
+                    assignee_user_id=assignee,
+                    credit_source=credit_source,
                     meta={
                         "restored_lot": False,
                         "restored_alloc_only": True,
@@ -1076,6 +1310,8 @@ async def debit_for_organization(
                 allocation_id=alloc["id"],
                 ref_id=ref_id,
                 ref_type=ref_type,
+                assignee_user_id=assignee,
+                credit_source=credit_source,
             )
     except Exception as exc:
         # D-193: journal first, then restore. If restore dies mid-way, journal stays
@@ -1166,7 +1402,7 @@ async def debit_for_organization(
     await _refresh_wallet_balances(db, cc_id)
     new_balance = await _mirror_agency_balance(db, organization_id)
 
-    # Legacy ledger mirror
+    # Legacy ledger mirror (org pool); personal spend still mirrored for audit trail
     await db.credit_ledger.insert_one(
         {
             "id": _new_id(),
@@ -1178,9 +1414,33 @@ async def debit_for_organization(
             "ref_type": ref_type,
             "created_at": _now(),
             "cc_mirror": True,
+            "credit_source": credit_source,
+            "assignee_user_id": assignee,
         }
     )
     return new_balance
+
+
+async def debit_for_user(
+    db,
+    *,
+    user_id: str,
+    organization_id: str,
+    amount: int,
+    reason: str,
+    ref_id: Optional[str] = None,
+    ref_type: Optional[str] = None,
+) -> int:
+    """Consume only personal collaborator allocations (explicit source = user)."""
+    return await debit_for_organization(
+        db,
+        organization_id=organization_id,
+        amount=amount,
+        reason=reason,
+        ref_id=ref_id,
+        ref_type=ref_type,
+        assignee_user_id=user_id,
+    )
 
 
 async def _legacy_debit(

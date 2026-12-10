@@ -50,10 +50,12 @@ TENANT_COLLECTIONS: Set[str] = {
     "import_jobs",
     "publishing_sync_logs",
     # Intentionally NOT here (owner/partner, mixed public, or non-agency key):
-    # deals, mls_*, videos (mixed public/agency), property_stat_days (keyed by
-    # property_id; ownership checked in handlers), users, agencies, memberships,
+    # deals, mls_* (explicit cross-org with collaboration gates),
+    # videos / property_stat_days (UGC null agency_id + property_id keys; handler AuthZ),
+    # listing_inquiries (B2C owner_user_id SoT), users, agencies, memberships,
     # commercial_*, cc_*, notifications (user-scoped), favorites, marketing leads,
-    # payment_transactions (Stripe webhook path without tenant context).
+    # payment_transactions / invoices (Stripe/ops paths without tenant context),
+    # security_events / ops_security_events (append-only audit; no tenant inject).
 }
 
 # Aggregation stages that can pull data from other collections without the

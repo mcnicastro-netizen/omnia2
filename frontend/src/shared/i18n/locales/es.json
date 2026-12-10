@@ -523,7 +523,8 @@
     "no_members": "Aún no hay miembros. ¡Invita al primero!",
     "no_invites": "No hay invitaciones activas.",
     "invite_sent": "Invitación enviada a {{email}}",
-    "invite_error": "No se ha podido enviar la invitación."
+    "invite_error": "No se ha podido enviar la invitación.",
+    "invite_already_member": "Este email ya es miembro de la agencia. No hace falta una nueva invitación."
   },
   "settings": {
     "title": "Ajustes de la agencia",
@@ -644,9 +645,13 @@
     "accept": "Crear mi cuenta",
     "accept_existing": "Unirse a la agencia",
     "loading": "Verificando invitación…",
-    "invalid": "Esta invitación ya no es válida o ha caducado.",
+    "missing_token": "El enlace de invitación está incompleto.",
+    "missing_token_hint": "Copia y pega el enlace completo del email (no solo el botón), o pide una nueva invitación.",
+    "invalid": "Esta invitación no se reconoce.",
     "expired": "Esta invitación ha caducado.",
     "used": "Esta invitación ya fue usada o revocada.",
+    "used_hint": "Si ya formas parte del equipo, inicia sesión con tu cuenta OMNIA.",
+    "goto_dashboard": "Ir al panel",
     "success": "Cuenta creada. Te llevamos al panel…",
     "success_existing": "Agencia vinculada. Te llevamos al panel…"
   },

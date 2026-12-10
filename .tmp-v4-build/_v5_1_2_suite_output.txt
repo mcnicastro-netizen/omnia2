@@ -1,0 +1,63 @@
+test_F01_lf_only (__main__.TestFormat) ... ok
+test_F02_bash_n (__main__.TestFormat) ... ok
+test_F03_ononblock_required_in_source (__main__.TestFormat) ... ok
+test_P01_lock_v512 (__main__.TestPathLock) ... ok
+test_P02_reject_v4_v5_v511 (__main__.TestPathLock) ... ok
+test_P03_reject_v511_meta_io (__main__.TestPathLock) ... STOP:V5_1_1_PATH_REJECT
+ok
+test_P04_env_override (__main__.TestPathLock) ... ok
+test_P05_deps_graph (__main__.TestPathLock) ... ok
+test_M01_append_ok (__main__.TestMetaBasic) ... ok
+test_M02_symlink_present (__main__.TestMetaBasic) ... STOP:META_SYMLINK
+ok
+test_M03_directory_present (__main__.TestMetaBasic) ... STOP:META_NOT_REGULAR
+ok
+test_M04_socket_present (__main__.TestMetaBasic) ... STOP:META_NOT_REGULAR
+ok
+test_M05_missing_meta (__main__.TestMetaBasic) ... STOP:META_NOT_CREATED
+ok
+test_R01_fifo_already_present_no_hang (__main__.TestFifoToctou) ... STOP:META_NOT_REGULAR
+ok
+test_R02_fifo_replaced_between_lstat_and_open_no_hang (__main__.TestFifoToctou) ... STOP:META_OPEN_ENXIO
+ok
+test_R03_symlink_toctou_between_lstat_and_open (__main__.TestFifoToctou) ... STOP:META_SYMLINK
+ok
+test_R04_regular_file_identity_changed (__main__.TestFifoToctou) ... STOP:META_SIZE_CHANGED
+ok
+test_R05_directory_toctou (__main__.TestFifoToctou) ... STOP:META_OPEN_FAIL
+ok
+test_R06_open_flags_include_nonblock_nofollow (__main__.TestFifoToctou) ... ok
+test_R07_fd_closed_on_identity_fail (__main__.TestFifoToctou)
+Force identity mismatch and ensure no leaked fd left open via /proc. ... STOP:META_SIZE_CHANGED
+ok
+test_T01_pass (__main__.TestTelemetryRegression) ... ok
+test_T02_stderr_only (__main__.TestTelemetryRegression) ... ok
+test_T03_scrub_class_b (__main__.TestTelemetryRegression) ... ok
+test_T04_rc_nonzero (__main__.TestTelemetryRegression) ... ok
+test_T05_no_raw_persist (__main__.TestTelemetryRegression) ... ok
+test_I01_no_subprocess_in_helpers (__main__.TestIsolation) ... ok
+test_I02_prev_hashes_unchanged (__main__.TestIsolation) ... ok
+test_I03_outdir_not_created (__main__.TestIsolation) ... ok
+test_I04_v511_artifacts_untouched_content (__main__.TestIsolation) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.031s
+
+OK
+STOP:V5_1_1_PATH_REJECT
+OK
+STOP:META_SYMLINK
+STOP:META_NOT_REGULAR
+STOP:META_NOT_REGULAR
+STOP:META_NOT_CREATED
+STOP:META_NOT_REGULAR
+STOP:META_OPEN_ENXIO
+STOP:META_SYMLINK
+OK
+STOP:META_SIZE_CHANGED
+STOP:META_OPEN_FAIL
+OK
+OK
+STOP:META_SIZE_CHANGED
+SUITE_EXIT=0
+OUT_ABSENT

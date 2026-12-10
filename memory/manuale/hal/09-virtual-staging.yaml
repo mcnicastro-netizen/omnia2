@@ -333,7 +333,7 @@ voci:
     widget: null
     pubblico: [titolare, agente, b2c_client]
     livello: intermedio
-    tags: [staging, crediti, costo, prezzo, fal-ai, pricing, prezzo-render, quanto-costa, costo-render, 18-crediti, "0-90-euro", "1-49-euro", euro, listino, virtual-staging-costo, b2c, nano-banana, d-128]
+    tags: [staging, crediti, costo, prezzo, fal-ai, pricing, prezzo-render, quanto-costa, costo-render, 18-crediti, "0-90-euro", "1-49-euro", euro, listino, virtual-staging-costo, b2c, nano-banana, d-128, credit-source, organizzazione, personale, filiale, collaboratore, gtm-06b, assignee]
     correlati:
       - staging.modalita
       - staging.varianti-parallele
@@ -364,12 +364,21 @@ voci:
           per erase/furnish mascherato — A/B prima del default."
         - "In v1 c'e' HARD-GATE crediti (A-013) prima del lancio B2B:
           saldo insufficiente → 402, job non parte. Addebito a
-          successo sul ledger."
+          successo sul ledger (cc_credit_ledger)."
+        - "Due fonti senza blend (GTM-06B): credit_source=organization
+          (quota filiale) oppure credit_source=user (quota personale
+          del collaboratore). Una sola fonte per job."
+        - "Se bastano entrambe e non scegli → 402 credit_source_required.
+          Staging Studio chiede filiale vs personale."
+        - "Ledger consume: credit_source sempre; su spesa user anche
+          assignee_user_id (V5-R2). Nessun blend filiale+personale."
       errori_comuni:
         - problema: "Ottengo 402 quando genero lo staging"
           soluzione: >
-            Crediti insufficienti (B2B). Ricarica da Piano e Crediti, poi
-            riprova. In B2C serve checkout Stripe €1,49.
+            Crediti insufficienti (B2B) oppure manca la scelta
+            filiale/personale (credit_source_required). Controlla
+            saldi in Piano e Crediti, scegli la fonte, riprova.
+            In B2C serve checkout Stripe €1,49.
         - problema: "Job fallito a meta' pipeline: mi vengono scalati crediti?"
           soluzione: >
             L'addebito B2B v1 e' al successo del job; costi fal.ai gia'

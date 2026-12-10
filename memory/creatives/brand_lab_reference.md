@@ -8,8 +8,9 @@
 
 ## 🌟 Immagine North Star
 
-**File**: `Gemini_Generated_Image_us1pucus1pucus1p.png`
-**URL**: `https://customer-assets-eiarnc6j.emergentagent.net/job_audit-tool-12/artifacts/kivvln54_Gemini_Generated_Image_us1pucus1pucus1p.png`
+**File**: `frontend/public/brand-lab/north-star.png` (nome storico artefatto: `Gemini_Generated_Image_us1pucus1pucus1p.png`)  
+**URL applicativa (SoT)**: `/brand-lab/north-star.png`  
+**URL CDN storica (non cancellata, non usata dall’UI)**: `https://customer-assets-eiarnc6j.emergentagent.net/job_audit-tool-12/artifacts/kivvln54_Gemini_Generated_Image_us1pucus1pucus1p.png`
 
 **Contenuto**: OMNIA Real Estate Lab a Catania. Cupola geodetica di vetro, arco d'ingresso con LED bianco caldo, donna in cappotto smeraldo, tablet in titanio, ologrammi live "RISK ANALYSIS · ASSET VALUE", navetta autonoma bianca sulla destra, vegetazione mediterranea in vasi bianchi, palazzo barocco catanese sullo sfondo, pavimento a scacchi lucido, green wall biofilica interna.
 

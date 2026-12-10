@@ -1,0 +1,92 @@
+test_F01_all_artifacts_lf_only_no_cr (__main__.TestFormatShell) ... ok
+test_F02_bash_n_pass (__main__.TestFormatShell) ... ok
+test_F03_bash_interpreter_pipefail_ok_without_probe (__main__.TestFormatShell) ... ok
+test_F04_detect_crlf_fixture (__main__.TestFormatShell) ... ok
+test_F05_detect_missing_final_newline (__main__.TestFormatShell) ... ok
+test_F06_detect_altered_after_hash (__main__.TestFormatShell) ... ok
+test_F07_strict_mode_line_present_lf (__main__.TestFormatShell) ... ok
+test_P01_v511_constant_is_locked (__main__.TestPathLock) ... ok
+test_P02_v4_rejected_by_telemetry (__main__.TestPathLock) ... ok
+test_P03_v5_rejected_by_telemetry (__main__.TestPathLock) ... ok
+test_P04_v4_rejected_by_meta_io (__main__.TestPathLock) ... STOP:V4_PATH_REJECT
+ok
+test_P05_v5_rejected_by_meta_io (__main__.TestPathLock) ... STOP:V5_PATH_REJECT
+ok
+test_P06_external_path_rejected (__main__.TestPathLock) ... ok
+test_P07_relative_rejected (__main__.TestPathLock) ... ok
+test_P08_traversal_rejected (__main__.TestPathLock) ... ok
+test_P09_trailing_slash_rejected (__main__.TestPathLock) ... ok
+test_P10_symlink_out_dir_rejected (__main__.TestPathLock) ... ok
+test_P11_preexisting_dir_meta_init_rejected (__main__.TestPathLock) ... STOP:META_DIR_EXISTS
+ok
+test_P12_env_override_rejected_telemetry (__main__.TestPathLock) ... ok
+test_P13_env_override_rejected_meta (__main__.TestPathLock) ... STOP:ENV_OVERRIDE_REJECT
+ok
+test_P14_collision_no_overwrite_diag (__main__.TestPathLock) ... ok
+test_P15_dependency_graph_v511_only (__main__.TestPathLock) ... ok
+test_M01_exclusive_create_meta (__main__.TestMetaIO) ... ok
+test_M02_append_ok (__main__.TestMetaIO) ... ok
+test_M03_append_without_create_rejected (__main__.TestMetaIO) ... STOP:META_NOT_CREATED
+ok
+test_M04_symlink_meta_rejected (__main__.TestMetaIO) ... STOP:META_SYMLINK
+ok
+test_M05_preexisting_meta_no_overwrite (__main__.TestMetaIO) ... STOP:META_EXISTS
+ok
+test_M06_stage_dep_outside_rejected (__main__.TestMetaIO) ... STOP:DEP_DST_REJECT
+ok
+test_M07_stage_dep_v4_dst_rejected (__main__.TestMetaIO) ... STOP:V4_PATH_REJECT
+ok
+test_M08_stage_dep_v5_dst_rejected (__main__.TestMetaIO) ... STOP:V5_PATH_REJECT
+ok
+test_M09_stage_dep_ok_exclusive (__main__.TestMetaIO) ... STOP:DEP_DST_EXISTS
+ok
+test_M10_special_file_rejected (__main__.TestMetaIO) ... STOP:META_NOT_REGULAR
+ok
+test_T01_stdout_marker_ok (__main__.TestTelemetry) ... ok
+test_T02_stderr_only_fail (__main__.TestTelemetry) ... ok
+test_T03_scrub_removes_marker_class_B (__main__.TestTelemetry) ... ok
+test_T04_absent_both_class_A (__main__.TestTelemetry) ... ok
+test_T05_rc0_no_marker_fail (__main__.TestTelemetry) ... ok
+test_T06_missing_stream_stop (__main__.TestTelemetry) ... ok
+test_T07_scrub_error_stop (__main__.TestTelemetry) ... ok
+test_T08_meta_error_stop (__main__.TestTelemetry) ... ok
+test_T09_no_raw_persisted (__main__.TestTelemetry) ... ok
+test_T10_rc_nonzero_with_marker (__main__.TestTelemetry) ... ok
+test_T11_empty_stdout_fail (__main__.TestTelemetry) ... ok
+test_T12_empty_stderr_ok_when_stdout_marker (__main__.TestTelemetry) ... ok
+test_T13_duplicate_marker_deterministic (__main__.TestTelemetry) ... ok
+test_T14_malformed_marker_substring_not_enough (__main__.TestTelemetry) ... ok
+test_C01_target_inexistent_stage_src (__main__.TestFilesystemExtra) ... STOP:DEP_SRC_OPEN_FAIL
+ok
+test_C02_cleanup_escape_not_in_wrapper (__main__.TestFilesystemExtra) ... ok
+test_C03_hash_identity_precheck_tamper (__main__.TestFilesystemExtra) ... ok
+test_I01_no_subprocess_mongosh_in_modules (__main__.TestIsolation) ... ok
+test_I02_cleanup_paths_safe (__main__.TestIsolation) ... ok
+test_I03_static_no_write_api_accepts_legacy (__main__.TestIsolation) ... ok
+test_I04_previous_generation_hashes_unchanged (__main__.TestIsolation) ... ok
+test_I05_outdir_v511_not_created_by_suite (__main__.TestIsolation) ... ok
+test_I06_probe_not_executed (__main__.TestIsolation) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 0.880s
+
+OK
+STOP:V4_PATH_REJECT
+STOP:V5_PATH_REJECT
+STOP:META_DIR_EXISTS
+STOP:ENV_OVERRIDE_REJECT
+OK
+OK
+OK
+STOP:META_NOT_CREATED
+STOP:META_SYMLINK
+STOP:META_EXISTS
+STOP:DEP_DST_REJECT
+STOP:V4_PATH_REJECT
+STOP:V5_PATH_REJECT
+OK
+STOP:DEP_DST_EXISTS
+STOP:META_NOT_REGULAR
+STOP:DEP_SRC_OPEN_FAIL
+SUITE_EXIT_CODE=0
+OUT_DIR_ABSENT_OK

@@ -1,0 +1,328 @@
+{
+  "fase": "G2B-44C-DIRECT-SSH",
+  "auth": "REQUIRES_DISTINCT_FOUNDER_AUTH_G2B44R",
+  "script_sha256": "cd16612df4ed0ed8866e60d1330d2d3a3094c61533ef2a688c107e712eece273",
+  "acquire_invoked": false,
+  "agg_invoked": false,
+  "query_documents": false,
+  "railway_connect_invoked": false,
+  "retry": false,
+  "attempts_tunnel": 1,
+  "attempts_mongosh": 1,
+  "hold_without_mongosh_s": 12.0,
+  "ssh_identity": {
+    "ok": true,
+    "ssh_user": "1fdac099-d25e-4b6f-ae3c-5c96f68f393f",
+    "ssh_user_source": "env:G2B44_SSH_USER",
+    "local_service_instance_id": null,
+    "reason": "FOUNDER_SUPPLIED_SERVICE_INSTANCE_ID",
+    "dashboard_howto": "Railway Dashboard \u2192 project omnia-api \u2192 environment production \u2192 service MongoDB \u2192 Ctrl+K (command palette) \u2192 Copy Service Instance ID (NOT Service ID, NOT deployment ID, NOT runtime instance ID)",
+    "rejected_if_equal_to": [
+      "1b4222d3-4d06-4a2f-a96a-a8b0c5a78288",
+      "40e01363-b61f-4c7e-8bec-c6e666b42250",
+      "687fe570-6b09-40e5-957e-7fac91f5c93e"
+    ]
+  },
+  "ssh_user": "1fdac099-d25e-4b6f-ae3c-5c96f68f393f",
+  "ssh_user_source": "env:G2B44_SSH_USER",
+  "mongo_service_id_not_for_ssh": "687fe570-6b09-40e5-957e-7fac91f5c93e",
+  "relay_host": "ssh.railway.com",
+  "forward": "127.0.0.1:27118:127.0.0.1:27017",
+  "remote_disarmed_until_si_id": false,
+  "ssh_key_material": {
+    "ok": true,
+    "reason": "SSH_KEY_PRESENTABLE_FILE",
+    "ssh_key_path": "/home/omnia/.ssh/omnia_railway_ed25519",
+    "ssh_pub_path": "/home/omnia/.ssh/omnia_railway_ed25519.pub",
+    "expected_fingerprint": "SHA256:MoJoO2GD4wni7mg7fGUAxDPHpYpzX4Ya2pxjmwZqjq4",
+    "priv_exists": true,
+    "pub_exists": true,
+    "pub_fingerprint": "SHA256:MoJoO2GD4wni7mg7fGUAxDPHpYpzX4Ya2pxjmwZqjq4",
+    "priv_fingerprint": "SHA256:MoJoO2GD4wni7mg7fGUAxDPHpYpzX4Ya2pxjmwZqjq4",
+    "pub_blob_matches_registered": true,
+    "fingerprints_match": true,
+    "private_unlockable_empty_pass": true,
+    "agent": {
+      "agent_reachable": false,
+      "has_expected_fingerprint": false,
+      "ssh_add_rc": 2,
+      "auth_sock_set": false
+    },
+    "will_use_explicit_identity": true,
+    "identities_only": true,
+    "presentation": "identity_file_no_passphrase"
+  },
+  "identity": {
+    "project_name": "omnia-api",
+    "project_id": "1b31e62e-7ba7-4082-b643-72d221ee7fbe",
+    "environment_name": "production",
+    "environment_id": "4d1606dc-6676-4b09-b088-7fececcd475b",
+    "mongo_service_name": "MongoDB",
+    "mongo_service_id": "687fe570-6b09-40e5-957e-7fac91f5c93e",
+    "mongo_id_match": true,
+    "mkox_present": true,
+    "mkox_selected": false
+  },
+  "creds_source": "from_user_pass",
+  "creds_ok": true,
+  "ssh_argv_shape": [
+    "ssh",
+    "-N",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ExitOnForwardFailure=yes",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "ConnectTimeout=15",
+    "-i",
+    "[SSH_KEY]",
+    "-L",
+    "127.0.0.1:27118:127.0.0.1:27017",
+    "1fdac099-d25e-4b6f-ae3c-5c96f68f393f@ssh.railway.com"
+  ],
+  "timestamp_start_utc": "2026-12-05T14:06:04Z",
+  "tunnel": {
+    "owned_pid": 168,
+    "listen_ready": true,
+    "elapsed_s_to_ready": 1.035,
+    "early_exit_rc": null,
+    "stdin_mode": "DEVNULL",
+    "wrapper": "openssh_direct",
+    "stdout_scrubbed": "",
+    "stderr_scrubbed": "",
+    "pre_mongosh": {
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_DIRECT",
+      "listener_owner_pid": 168,
+      "owner_relation": "direct",
+      "local_address": "127.0.0.1",
+      "address_family": "ipv4",
+      "ipv4_loopback_compatible": true,
+      "ss_line": "LISTEN 0      128        127.0.0.1:27118      0.0.0.0:*    users:((\"ssh\",pid=168,fd=4))",
+      "monotonic_ms": 1222035
+    },
+    "listener_pin": {
+      "listener_owner_pid": 168,
+      "owner_starttime": 122099,
+      "tunnel_pid": 168,
+      "tunnel_starttime": 122099,
+      "local_address": "127.0.0.1",
+      "address_family": "ipv4",
+      "port": 27118,
+      "pinned_monotonic_ms": 1222041,
+      "ss_line": "LISTEN 0      128        127.0.0.1:27118      0.0.0.0:*    users:((\"ssh\",pid=168,fd=4))"
+    },
+    "listener_stability": {
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_STABLE",
+      "stable_ms_required": 400,
+      "stable_ms_observed": 440,
+      "samples": 9,
+      "tcp_probe_used": false
+    },
+    "hold_without_mongosh": {
+      "seconds_requested": 12.0,
+      "seconds_elapsed": 12.034,
+      "child_died_during_hold": false,
+      "samples": 113,
+      "tail": [
+        {
+          "t": 11.196,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.304,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.408,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.517,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.621,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.726,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.83,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        },
+        {
+          "t": 11.934,
+          "ok": true,
+          "reason": "TUNNEL_LISTENER_PIN_OK",
+          "listening": true
+        }
+      ]
+    },
+    "pre_mongosh_pin_assert": {
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_PIN_OK"
+    },
+    "pre_mongosh_recheck": {
+      "ok": true,
+      "reason": "TUNNEL_LISTENER_OWNER_DIRECT"
+    },
+    "post_attempt_snapshot": {
+      "monotonic_ms": 1237253,
+      "timestamp_utc": "2026-12-05T14:06:20Z",
+      "port": 27118,
+      "proc_alive": true,
+      "proc_pid": 168,
+      "listening": true,
+      "listener_owner_pid": 168,
+      "local_address": "127.0.0.1",
+      "address_family": "ipv4",
+      "ipv4_loopback_compatible": true,
+      "ss_line": "LISTEN 0      128        127.0.0.1:27118      0.0.0.0:*    users:((\"ssh\",pid=168,fd=4))",
+      "inspection_error": null,
+      "address_reason": "ipv4_compatible",
+      "proc_tree": [
+        {
+          "pid": 168,
+          "ppid": 147,
+          "pgrp": 168,
+          "starttime": 122099
+        },
+        {
+          "pid": 147,
+          "ppid": 143,
+          "pgrp": 143,
+          "starttime": 121847
+        },
+        {
+          "pid": 143,
+          "ppid": 142,
+          "pgrp": 143,
+          "starttime": 121844
+        },
+        {
+          "pid": 142,
+          "ppid": 141,
+          "pgrp": 141,
+          "starttime": 121844
+        },
+        {
+          "pid": 141,
+          "ppid": 1,
+          "pgrp": 141,
+          "starttime": 121842
+        },
+        {
+          "pid": 1,
+          "ppid": 0,
+          "pgrp": 0,
+          "starttime": 132
+        }
+      ],
+      "owner_tree": [
+        {
+          "pid": 168,
+          "ppid": 147,
+          "pgrp": 168,
+          "starttime": 122099
+        },
+        {
+          "pid": 147,
+          "ppid": 143,
+          "pgrp": 143,
+          "starttime": 121847
+        },
+        {
+          "pid": 143,
+          "ppid": 142,
+          "pgrp": 143,
+          "starttime": 121844
+        },
+        {
+          "pid": 142,
+          "ppid": 141,
+          "pgrp": 141,
+          "starttime": 121844
+        },
+        {
+          "pid": 141,
+          "ppid": 1,
+          "pgrp": 141,
+          "starttime": 121842
+        },
+        {
+          "pid": 1,
+          "ppid": 0,
+          "pgrp": 0,
+          "starttime": 132
+        }
+      ],
+      "owner_relation": "direct",
+      "owner_reason": "TUNNEL_LISTENER_OWNER_DIRECT",
+      "tunnel_starttime": 122099,
+      "owner_starttime": 122099,
+      "listen_means_connectivity": false
+    },
+    "failure_refine": {
+      "original_reason": "MONGOSH_CONNECTED",
+      "refined_reason": "MONGOSH_CONNECTED",
+      "refined": false,
+      "tcp_probe_used": false
+    },
+    "cleanup": {
+      "cleaned": true,
+      "reason": "terminated",
+      "pid": 168,
+      "pgid": 168,
+      "rc": 0
+    }
+  },
+  "mongosh_invoked": true,
+  "mongosh": {
+    "rc": 0,
+    "timed_out": false,
+    "stdout_scrubbed": "",
+    "stderr_scrubbed": "",
+    "classification": "MONGOSH_CONNECTED",
+    "argv_shape": [
+      "mongosh",
+      "[REDACTED_URI]",
+      "--norc",
+      "--quiet",
+      "--eval",
+      "quit(0)"
+    ]
+  },
+  "port_27118_free_after": true,
+  "port_check": {
+    "port": 27118,
+    "free": true,
+    "ss_rc": 0
+  },
+  "classification": "MONGOSH_CONNECTED",
+  "timestamp_end_utc": "2026-12-05T14:06:21Z",
+  "overall": "PASS",
+  "reason": "MONGOSH_CONNECTED",
+  "discriminator": "HOLD_OK_THEN_MONGOSH_OK"
+}

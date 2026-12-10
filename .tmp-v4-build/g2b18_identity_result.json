@@ -1,0 +1,153 @@
+{
+  "overall": "PASS",
+  "verdicts": {
+    "integrity": "PASS",
+    "authentication": "PASS",
+    "project": "PASS",
+    "environment": "PASS",
+    "service": "PASS",
+    "railway_connection": "PASS",
+    "mongo_query": "PASS_NONE",
+    "mongo_tunnel": "PASS_NOT_RUN",
+    "remote_writes": "PASS_NONE",
+    "target": "PASS"
+  },
+  "integrity": {
+    "runner_path": "/tmp/g2b_mongo_ro_run_v5_1_7.sh",
+    "runner_sha": "3fa6390097cde986983d36b52722200ee40f87fec53fc52d1afb2b4e8ac78805",
+    "runner_ok": true,
+    "railway_path": "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+    "railway_sha": "78023dc6b11713bd356b09bef2f941a1b43603d55c24da72c73c756af847bf2b",
+    "railway_ok": true,
+    "railway_version_expected": "5.77.1"
+  },
+  "auth_probe": {
+    "RAILWAY_TOKEN_env_set": false,
+    "railway_config_dir_exists": true,
+    "secrets_printed": false
+  },
+  "identity": {
+    "project_name_seen": "omnia-api",
+    "project_id_seen": "1b31e62e-7ba7-4082-b643-72d221ee7fbe",
+    "environment_name_seen": "production",
+    "environment_id_seen": null,
+    "services_seen": [
+      {
+        "name": "MongoDB",
+        "id": "687fe570-6b09-40e5-957e-7fac91f5c93e"
+      },
+      {
+        "name": "MongoDB-mkOx",
+        "id": "2adc2011-38c9-4f32-ba28-ba0e826e4562"
+      },
+      {
+        "name": "omnia-api",
+        "id": "b68b446c-46de-429e-b762-c98b1f88a7c3"
+      }
+    ],
+    "mongo_service_name_seen": "MongoDB",
+    "mongo_service_id_seen": "687fe570-6b09-40e5-957e-7fac91f5c93e",
+    "mkox_present": true,
+    "ambiguous": false,
+    "railway_api_connected": true,
+    "connection_kind": "railway_api_metadata",
+    "mongo_tunnel": false,
+    "target_ok": true,
+    "target_partial": false
+  },
+  "expected": {
+    "project_id": "1b31e62e-7ba7-4082-b643-72d221ee7fbe",
+    "project_name": "omnia-api",
+    "env_name": "production",
+    "env_id": "4d1606dc-6676-4b09-b088-7fececcd475b",
+    "mongo_service_name": "MongoDB",
+    "mongo_service_id": "687fe570-6b09-40e5-957e-7fac91f5c93e"
+  },
+  "commands": [
+    {
+      "name": "railway_version",
+      "argv": [
+        "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+        "--version"
+      ],
+      "rc": 0,
+      "elapsed_s": 0.013,
+      "stdout_scrubbed": "railway 5.77.1\n\n",
+      "stderr_scrubbed": "",
+      "stdout_raw_len": 16,
+      "stderr_raw_len": 0
+    },
+    {
+      "name": "railway_whoami",
+      "argv": [
+        "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+        "whoami"
+      ],
+      "rc": 0,
+      "elapsed_s": 1.331,
+      "stdout_scrubbed": "Logged in as [REDACTED_EMAIL] \ud83d\udc4b\n",
+      "stderr_scrubbed": "",
+      "stdout_raw_len": 36,
+      "stderr_raw_len": 0
+    },
+    {
+      "name": "railway_list_json",
+      "argv": [
+        "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+        "list",
+        "--json"
+      ],
+      "rc": 0,
+      "elapsed_s": 0.897,
+      "stdout_scrubbed": "[\n  {\n    \"workspace\": {\n      \"id\": \"fc9d7455-e670-4467-888d-50b75c1b7667\",\n      \"name\": \"mcnicastro-netizen's Projects\"\n    },\n    \"is_favorite\": false,\n    \"id\": \"23ad930c-5061-4d8a-924c-30796f6d80d2\",\n    \"name\": \"omnia-api-staging\",\n    \"createdAt\": \"2026-11-21T11:04:31.624Z\",\n    \"updatedAt\": \"2026-11-21T11:04:31.624Z\",\n    \"deletedAt\": null,\n    \"environments\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"0c3a72f1-d5a9-4ee4-a3b4-7b7f7b3bf15d\",\n            \"name\": \"production\",\n            \"canAccess\": true\n          }\n        }\n      ]\n    },\n    \"services\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"35f39948-889d-456f-b745-ef24b5d738d2\",\n            \"name\": \"omnia-api-w4b\"\n          }\n        },\n        {\n          \"node\": {\n            \"id\": \"4b37fa1e-fc6d-46fc-889a-77e64e2721e5\",\n            \"name\": \"MongoDB-Fk03\"\n          }\n        },\n        {\n          \"node\": {\n            \"id\": \"cebad879-fe99-4411-8037-ac71aa708cab\",\n            \"name\": \"omnia-api\"\n          }\n        }\n      ]\n    }\n  },\n  {\n    \"workspace\": {\n      \"id\": \"fc9d7455-e670-4467-888d-50b75c1b7667\",\n      \"name\": \"mcnicastro-netizen's Projects\"\n    },\n    \"is_favorite\": false,\n    \"id\": \"1b31e62e-7ba7-4082-b643-72d221ee7fbe\",\n    \"name\": \"omnia-api\",\n    \"createdAt\": \"2026-10-10T16:36:35.737Z\",\n    \"updatedAt\": \"2026-10-10T16:36:35.737Z\",\n    \"deletedAt\": null,\n    \"environments\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"4d1606dc-6676-4b09-b088-7fececcd475b\",\n            \"name\": \"production\",\n            \"canAccess\": true\n          }\n        }\n      ]\n    },\n    \"services\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"2adc2011-38c9-4f32-ba28-ba0e826e4562\",\n            \"name\": \"MongoDB-mkOx\"\n          }\n        },\n        {\n          \"node\": {\n            \"id\": \"687fe570-6b09-40e5-957e-7fac91f5c93e\",\n            \"name\": \"MongoDB\"\n          }\n        },\n        {\n          \"node\": {\n            \"id\": \"b68b446c-46de-429e-b762-c98b1f88a7c3\",\n            \"name\": \"omnia-api\"\n          }\n        }\n      ]\n    }\n  },\n  {\n    \"workspace\": {\n      \"id\": \"fc9d7455-e670-4467-888d-50b75c1b7667\",\n      \"name\": \"mcnicastro-netizen's Projects\"\n    },\n    \"is_favorite\": false,\n    \"id\": \"a0c56029-7884-447f-bc3b-f85b578c2c79\",\n    \"name\": \"distinguished-enthusiasm\",\n    \"createdAt\": \"2026-04-10T16:43:42.496Z\",\n    \"updatedAt\": \"2026-04-10T16:58:08.362Z\",\n    \"deletedAt\": null,\n    \"environments\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"cb62ee19-49db-470f-b247-510d38c47938\",\n            \"name\": \"production\",\n            \"canAccess\": true\n          }\n        }\n      ]\n    },\n    \"services\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"05fca716-b052-45df-adbd-e834ce7ca23a\",\n            \"name\": \"Immocloud-2.0\"\n          }\n        }\n      ]\n    }\n  },\n  {\n    \"workspace\": {\n      \"id\": \"fc9d7455-e670-4467-888d-50b75c1b7667\",\n      \"name\": \"mcnicastro-netizen's Projects\"\n    },\n    \"is_favorite\": false,\n    \"id\": \"970f7638-f35e-4f60-85df-f557b9b413e0\",\n    \"name\": \"accomplished-spirit\",\n    \"createdAt\": \"2026-04-10T15:48:39.698Z\",\n    \"updatedAt\": \"2026-04-10T15:49:06.448Z\",\n    \"deletedAt\": null,\n    \"environments\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"e7f8829f-9a74-48cb-a9ea-448bfc48fe00\",\n            \"name\": \"production\",\n            \"canAccess\": true\n          }\n        }\n      ]\n    },\n    \"services\": {\n      \"edges\": [\n        {\n          \"node\": {\n            \"id\": \"0e7fd429-ea15-43cd-879c-d31cb751a27a\",\n            \"name\": \"Immocloud-2.0\"\n          }\n        }\n      ]\n    }\n  }\n]\n",
+      "stderr_scrubbed": "",
+      "stdout_raw_len": 3688,
+      "stderr_raw_len": 0,
+      "parsed": true
+    },
+    {
+      "name": "railway_status_project_env_json",
+      "argv": [
+        "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+        "status",
+        "--project",
+        "1b31e62e-7ba7-4082-b643-72d221ee7fbe",
+        "--environment",
+        "production",
+        "--json"
+      ],
+      "rc": 0,
+      "elapsed_s": 1.336,
+      "stdout_scrubbed": "{\n  \"buckets\": {\n    \"edges\": []\n  },\n  \"deletedAt\": null,\n  \"environments\": {\n    \"edges\": [\n      {\n        \"node\": {\n          \"canAccess\": true,\n          \"deletedAt\": null,\n          \"id\": \"4d1606dc-6676-4b09-b088-7fececcd475b\",\n          \"name\": \"production\",\n          \"serviceInstances\": {\n            \"edges\": [\n              {\n                \"node\": {\n                  \"activeDeployments\": [\n                    {\n                      \"createdAt\": \"2026-11-14T10:23:05.717Z\",\n                      \"deploymentStopped\": false,\n                      \"id\": \"40e01363-b61f-4c7e-8bec-c6e666b42250\",\n                      \"instances\": [\n                        {\n                          \"id\": \"1b4222d3-4d06-4a2f-a96a-a8b0c5a78288\",\n                          \"status\": \"RUNNING\"\n                        }\n                      ],\n                      \"meta\": {\n                        \"image\": \"mongo:8.0\",\n                        \"imageDigest\": \"sha256:d97fea17ccb8d004cd137be8dab54d70d0df11be69c9f422aefe4484c8414ab7\",\n                        \"logsV2\": true,\n                        \"plan\": \"hobby\",\n                        \"reason\": \"vuln-remediation\",\n                        \"runtime\": \"V2\",\n                        \"serviceManifest\": {\n                          \"build\": {\n                            \"buildCommand\": null,\n                            \"buildEnvironment\": \"V3\",\n                            \"builder\": \"RAILPACK\",\n                            \"dockerfilePath\": null,\n                            \"nixpacksConfigPath\": null,\n                            \"nixpacksPlan\": null,\n                            \"watchPatterns\": []\n                          },\n                          \"deploy\": {\n                            \"cronSchedule\": null,\n                            \"drainingSeconds\": null,\n                            \"healthcheckPath\": null,\n                            \"healthcheckTimeout\": null,\n                            \"ipv6EgressEnabled\": false,\n                            \"limitOverride\": null,\n                            \"multiRegionConfig\": {\n                              \"us-east4-eqdc4a\": {\n                                \"numReplicas\": 1\n                              }\n                            },\n                            \"numReplicas\": 1,\n                            \"overlapSeconds\": null,\n                            \"preDeployCommand\": null,\n                            \"preDeployTimeoutSeconds\": null,\n                            \"region\": null,\n                            \"registryCredentials\": null,\n                            \"requiredMountPath\": \"/data/db\",\n                            \"restartPolicyMaxRetries\": 10,\n                            \"restartPolicyType\": \"ON_FAILURE\",\n                            \"runtime\": \"V2\",\n                            \"sleepApplication\": false,\n                            \"startCommand\": \"docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false\",\n                            \"useLegacyStacker\": false\n                          }\n                        },\n                        \"volumeMounts\": [\n                          \"/data/db\"\n                        ]\n                      },\n                      \"status\": \"SUCCESS\"\n                    }\n                  ],\n                  \"autoInstrumentationEnabled\": false,\n                  \"cronSchedule\": null,\n                  \"domains\": {\n                    \"customDomains\": [],\n                    \"serviceDomains\": []\n                  },\n                  \"environmentId\": \"4d1606dc-6676-4b09-b088-7fececcd475b\",\n                  \"id\": \"1fdac099-d25e-4b6f-ae3c-5c96f68f393f\",\n                  \"latestDeployment\": {\n                    \"canRedeploy\": true,\n                    \"createdAt\": \"2026-11-14T10:23:05.717Z\",\n                    \"deploymentStopped\": false,\n                    \"id\": \"40e01363-b61f-4c7e-8bec-c6e666b42250\",\n                    \"instances\": [\n                      {\n                        \"id\": \"1b4222d3-4d06-4a2f-a96a-a8b0c5a78288\",\n                        \"status\": \"RUNNING\"\n                      }\n                    ],\n                    \"meta\": {\n                      \"image\": \"mongo:8.0\",\n                      \"imageDigest\": \"sha256:d97fea17ccb8d004cd137be8dab54d70d0df11be69c9f422aefe4484c8414ab7\",\n                      \"logsV2\": true,\n                      \"plan\": \"hobby\",\n                      \"reason\": \"vuln-remediation\",\n                      \"runtime\": \"V2\",\n                      \"serviceManifest\": {\n                        \"build\": {\n                          \"buildCommand\": null,\n                          \"buildEnvironment\": \"V3\",\n                          \"builder\": \"RAILPACK\",\n                          \"dockerfilePath\": null,\n                          \"nixpacksConfigPath\": null,\n                          \"nixpacksPlan\": null,\n                          \"watchPatterns\": []\n                        },\n                        \"deploy\": {\n                          \"cronSchedule\": null,\n                          \"drainingSeconds\": null,\n                          \"healthcheckPath\": null,\n                          \"healthcheckTimeout\": null,\n                          \"ipv6EgressEnabled\": false,\n                          \"limitOverride\": null,\n                          \"multiRegionConfig\": {\n                            \"us-east4-eqdc4a\": {\n                              \"numReplicas\": 1\n                            }\n                          },\n                          \"numReplicas\": 1,\n                          \"overlapSeconds\": null,\n                          \"preDeployCommand\": null,\n                          \"preDeployTimeoutSeconds\": null,\n                          \"region\": null,\n                          \"registryCredentials\": null,\n                          \"requiredMountPath\": \"/data/db\",\n                          \"restartPolicyMaxRetries\": 10,\n                          \"restartPolicyType\": \"ON_FAILURE\",\n                          \"runtime\": \"V2\",\n                          \"sleepApplication\": false,\n                          \"startCommand\": \"docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false\",\n                          \"useLegacyStacker\": false\n                        }\n                      },\n                      \"volumeMounts\": [\n                        \"/data/db\"\n                      ]\n                    },\n                    \"status\": \"SUCCESS\"\n                  },\n                  \"nextCronRunAt\": null,\n                  \"numReplicas\": 1,\n                  \"serviceId\": \"687fe570-6b09-40e5-957e-7fac91f5c93e\",\n                  \"serviceName\": \"MongoDB\",\n                  \"source\": {\n                    \"image\": \"mongo:8.0\",\n                    \"repo\": null\n                  },\n                  \"startCommand\": \"docker-entrypoint.sh mongod --ipv6 --bind_ip ::,0.0.0.0 --setParameter diagnosticDataCollectionEnabled=false\",\n                  \"tracingEnabled\": false\n                }\n              },\n              {\n                \"node\": {\n                  \"activeDeployments\": [\n                    {\n                      \"createdAt\": \"2026-11-30T09:34:45.943Z\",\n                      \"deploymentStopped\": false,\n                      \"id\": \"a6ad51cf-d302-4298-864e-97a56612980d\",\n                      \"instances\": [\n                        {\n                          \"id\": \"b4dd3ea6-5230-4af5-ac69-0e4f89c674b9\",\n                          \"status\": \"RUNNING\"\n                        }\n                      ],\n                      \"meta\": {\n                        \"buildOnly\": false,\n                        \"cliAgentSessionId\": \"43e8df27-5a87-4af1-98d5-ca7e4b8c2f30\",\n                        \"cliCaller\": \"cursor\",\n                        \"fileServiceManifest\": {},\n                        \"healthcheckCommand\": null,\n                        \"healthcheckType\": null,\n                        \"ignoreWatchPatterns\": true,\n                        \"imageDigest\": \"sha256:7025abf690ebce75b0adb28e7a5886df3fc4f352f978cf73f54b8fe209de9709\",\n                        \"logsV2\": true,\n                        \"nixpacksProviders\": [],\n                        \"plan\": \"hobby\",\n                        \"propertyFileMapping\": {\n                          \"build.builder\": \"$.build.builder\",\n                          \"build.dockerfilePath\": \"$.build.dockerfilePath\",\n                          \"build.watchPatterns\": \"$.build.watchPatterns\",\n                          \"deploy.healthcheckPath\": \"$.deploy.healthcheckPath\",\n                          \"deploy.healthcheckTimeout\": \"$.deploy.healthcheckTimeout\",\n                          \"deploy.restartPolicyMaxRetries\": \"$.deploy.restartPolicyMaxRetries\",\n                          \"deploy.restartPolicyType\": \"$.deploy.restartPolicyType\"\n                        },\n                        \"reason\": \"redeploy\",\n                        \"rootDirectory\": null,\n                        \"runtime\": \"V2\",\n                        \"serviceManifest\": {\n                          \"build\": {\n                            \"buildCommand\": null,\n                            \"buildEnvironment\": \"V3\",\n                            \"builder\": \"DOCKERFILE\",\n                            \"dockerfilePath\": \"Dockerfile.railway\",\n                            \"nixpacksConfigPath\": null,\n                            \"nixpacksPlan\": null,\n                            \"watchPatterns\": []\n                          },\n                          \"deploy\": {\n                            \"cronSchedule\": null,\n                            \"drainingSeconds\": null,\n                            \"healthcheckPath\": \"/api/health\",\n                            \"healthcheckTimeout\": 120,\n                            \"ipv6EgressEnabled\": false,\n                            \"limitOverride\": null,\n                            \"multiRegionConfig\": {\n                              \"us-east4-eqdc4a\": {\n                                \"numReplicas\": 1\n                              }\n                            },\n                            \"numReplicas\": 1,\n                            \"overlapSeconds\": null,\n                            \"preDeployCommand\": null,\n                            \"preDeployTimeoutSeconds\": null,\n                            \"region\": null,\n                            \"registryCredentials\": null,\n                            \"requiredMountPath\": null,\n                            \"restartPolicyMaxRetries\": 5,\n                            \"restartPolicyType\": \"ON_FAILURE\",\n                            \"runtime\": \"V2\",\n                            \"sleepApplication\": false,\n                            \"startCommand\": \"sh -c \\\"uvicorn server:app --host 0.0.0.0 --port ${PORT:-8080}\\\"\",\n                            \"useLegacyStacker\": false\n                          }\n                        },\n                        \"skipBuildCache\": true,\n                        \"volumeMounts\": [\n                          \"/app/.media\"\n                        ]\n                      },\n                      \"status\": \"SUCCESS\"\n                    }\n                  ],\n                  \"autoInstrumentationEnabled\": false,\n                  \"cronSchedule\": null,\n                  \"domains\": {\n                    \"customDomains\": [\n                      {\n                        \"domain\": \"api.omniarealestateecosystem.it\",\n                        \"id\": \"95dc6d4d-6b3f-4376-a638-43094c469fc6\",\n                        \"targetPort\": 8080\n                      }\n                    ],\n                    \"serviceDomains\": [\n                      {\n                        \"domain\": \"omnia-api-production-2cec.up.railway.app\",\n                        \"id\": \"131b06ba-5e54-4b4e-9f4e-713b2fe71faa\",\n                        \"targetPort\": 8080\n                      }\n                    ]\n                  },\n                  \"environmentId\": \"4d1606dc-6676-4b09-b088-7fececcd475b\",\n                 ",
+      "stderr_scrubbed": "",
+      "stdout_raw_len": 26739,
+      "stderr_raw_len": 0,
+      "parsed": true
+    },
+    {
+      "name": "railway_service_list_json",
+      "argv": [
+        "/home/omnia/.local/share/fnm/node-versions/v26.14.0/installation/lib/node_modules/@railway/cli/bin/railway",
+        "service",
+        "list",
+        "--project",
+        "1b31e62e-7ba7-4082-b643-72d221ee7fbe",
+        "--environment",
+        "production",
+        "--json"
+      ],
+      "rc": 0,
+      "elapsed_s": 0.912,
+      "stdout_scrubbed": "[\n  {\n    \"id\": \"687fe570-6b09-40e5-957e-7fac91f5c93e\",\n    \"name\": \"MongoDB\",\n    \"isLinked\": false,\n    \"source\": {\n      \"repo\": null,\n      \"image\": \"mongo:8.0\"\n    },\n    \"status\": \"SUCCESS\",\n    \"deploymentStopped\": false,\n    \"deploymentId\": \"40e01363-b61f-4c7e-8bec-c6e666b42250\",\n    \"latestDeployment\": {\n      \"id\": \"40e01363-b61f-4c7e-8bec-c6e666b42250\",\n      \"status\": \"SUCCESS\",\n      \"createdAt\": \"2026-11-14T10:23:05.717Z\",\n      \"deploymentStopped\": false\n    },\n    \"url\": null,\n    \"volumes\": [\n      {\n        \"name\": \"mongodb-volume\",\n        \"mountPath\": \"/data/db\",\n        \"currentSizeMb\": 406.56896,\n        \"sizeMb\": 5000,\n        \"state\": \"READY\"\n      }\n    ],\n    \"regions\": [\n      {\n        \"name\": \"us-east4-eqdc4a\",\n        \"location\": \"US East\",\n        \"configured\": 1\n      }\n    ],\n    \"replicas\": {\n      \"configured\": 1,\n      \"running\": 1,\n      \"crashed\": 0,\n      \"exited\": 0,\n      \"total\": 1\n    },\n    \"volumeMigrating\": false\n  },\n  {\n    \"id\": \"2adc2011-38c9-4f32-ba28-ba0e826e4562\",\n    \"name\": \"MongoDB-mkOx\",\n    \"isLinked\": false,\n    \"source\": {\n      \"repo\": null,\n      \"image\": \"mongo:8.0\"\n    },\n    \"status\": \"SUCCESS\",\n    \"deploymentStopped\": false,\n    \"deploymentId\": \"126ab201-d87b-4baf-825b-34576ecb66aa\",\n    \"latestDeployment\": {\n      \"id\": \"126ab201-d87b-4baf-825b-34576ecb66aa\",\n      \"status\": \"SUCCESS\",\n      \"createdAt\": \"2026-11-14T12:21:52.816Z\",\n      \"deploymentStopped\": false\n    },\n    \"url\": null,\n    \"volumes\": [\n      {\n        \"name\": \"mongodb-volume-NKZZ\",\n        \"mountPath\": \"/data/db\",\n        \"currentSizeMb\": 297.361408,\n        \"sizeMb\": 5000,\n        \"state\": \"READY\"\n      }\n    ],\n    \"regions\": [\n      {\n        \"name\": \"us-east4-eqdc4a\",\n        \"location\": \"US East\",\n        \"configured\": 1\n      }\n    ],\n    \"replicas\": {\n      \"configured\": 1,\n      \"running\": 1,\n      \"crashed\": 0,\n      \"exited\": 0,\n      \"total\": 1\n    },\n    \"volumeMigrating\": false\n  },\n  {\n    \"id\": \"b68b446c-46de-429e-b762-c98b1f88a7c3\",\n    \"name\": \"omnia-api\",\n    \"isLinked\": false,\n    \"source\": null,\n    \"status\": \"SUCCESS\",\n    \"deploymentStopped\": false,\n    \"deploymentId\": \"a6ad51cf-d302-4298-864e-97a56612980d\",\n    \"latestDeployment\": {\n      \"id\": \"a6ad51cf-d302-4298-864e-97a56612980d\",\n      \"status\": \"SUCCESS\",\n      \"createdAt\": \"2026-11-30T09:34:45.943Z\",\n      \"deploymentStopped\": false\n    },\n    \"url\": \"https://api.omniarealestateecosystem.it\",\n    \"volumes\": [\n      {\n        \"name\": \"omnia-api-volume\",\n        \"mountPath\": \"/app/.media\",\n        \"currentSizeMb\": 86.966272,\n        \"sizeMb\": 5000,\n        \"state\": \"READY\"\n      }\n    ],\n    \"regions\": [\n      {\n        \"name\": \"us-east4-eqdc4a\",\n        \"location\": \"US East\",\n        \"configured\": 1\n      }\n    ],\n    \"replicas\": {\n      \"configured\": 1,\n      \"running\": 1,\n      \"crashed\": 0,\n      \"exited\": 0,\n      \"total\": 1\n    },\n    \"volumeMigrating\": false\n  }\n]\n",
+      "stderr_scrubbed": "",
+      "stdout_raw_len": 2936,
+      "stderr_raw_len": 0,
+      "parsed": true
+    }
+  ],
+  "mongo_ops": [],
+  "railway_connect_mongo": false,
+  "mongosh": false,
+  "writes": false,
+  "link_or_deploy": false
+}

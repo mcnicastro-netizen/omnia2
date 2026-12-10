@@ -32,7 +32,12 @@ export default function InviteMemberModal({ open, onClose, onInvited }) {
       setRole("agent");
       onClose();
     } catch (err) {
-      setError(formatApiErrorDetail(err?.response?.data?.detail) || t("members.invite_error"));
+      const detail = err?.response?.data?.detail;
+      if (detail === "user_already_member") {
+        setError(t("members.invite_already_member"));
+      } else {
+        setError(formatApiErrorDetail(detail) || t("members.invite_error"));
+      }
     } finally {
       setSubmitting(false);
     }

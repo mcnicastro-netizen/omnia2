@@ -198,6 +198,16 @@ Cessazione CC (MC-042 / R-01): login e `/auth/refresh` negati; sessioni refresh 
 
 **Stato subscription**: mostra `activeSub.status` (es. `active`, `past_due`, `canceled`) sotto il nome del piano.
 
+### 19.10.1bis · Wallet centrale CC · allocazione filiale o collaboratore (GTM-06B)
+
+Solo **Main Admin** del CommercialCustomer, in **Piano & Crediti**:
+
+- Consulta saldo centrale (lotti non ancora allocati) e saldi per filiale.
+- Vede anche **quote personali** dei collaboratori con membership sulle filiali del CC.
+- **Alloca** a destinazione **Filiale** (`organization`) oppure **Collaboratore** (`user` / `assignee_user_id`).
+- Nessuna auto-allocazione dopo ricarica Stripe; nessun trasferimento tra P.IVA diverse.
+- Virtual Staging spende da **una sola** fonte scelta (`credit_source`); il ledger consume riporta `credit_source` e, se personale, `assignee_user_id` (V5-R2).
+
 ### 19.10.2 · Sezione piani disponibili · Fase Founders
 
 **Endpoint**: `GET /billing/plans` (public, no auth).

@@ -7,6 +7,14 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../../shared/lib/api";
+import {
+  analyzeCreditSources,
+  attachCreditSource,
+  formatApiCreditError,
+  formatInsufficientMessage,
+  orgSpendable,
+  userSpendable,
+} from "./stagingCreditSource";
 
 const POLL_INTERVAL = 3500;
 const MAX_MB = 12;
@@ -48,12 +56,14 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
   const [generating, setGenerating] = useState(false);
   const [currentJob, setCurrentJob] = useState(null);
   const [error, setError] = useState("");
-  const [credits, setCredits] = useState(null); // {balance, required, ok, credit_cost_per_variant}
+  const [credits, setCredits] = useState(null); // {balance, spendable, user_spendable, required, ok, ...}
+  const [creditSource, setCreditSource] = useState(""); // organization | user | ""
   const [savedVariants, setSavedVariants] = useState({});
   const [savingVariant, setSavingVariant] = useState(null);
   const pollRef = useRef(null);
   const fileInputRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
+  const sourceAnalysis = analyzeCreditSources(credits);
 
   const numVariants = variantChoice === "single" ? 1 : variantChoice === "same4" ? 4 : multiStyles.length;
 
@@ -83,6 +93,13 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
   useEffect(() => {
     refreshCredits(numVariants);
   }, [numVariants, refreshCredits]);
+
+  // Reset scelta fonte quando non serve più (una sola fonte o nessuna).
+  useEffect(() => {
+    if (!sourceAnalysis.needsExplicitChoice && creditSource) {
+      setCreditSource("");
+    }
+  }, [sourceAnalysis.needsExplicitChoice, creditSource]);
 
   // Preload the source image (dataURL → upload to fal; http URL → use directly)
   useEffect(() => {
@@ -165,19 +182,14 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
   const handleGenerate = async () => {
     if (!sourceUrl || generating) return;
     setError("");
-    // A-013 FE hard-gate
+    // A-013 FE hard-gate + GTM-06C fonte esplicita
     const check = await api.get(`/app/staging/credits-check?num_variants=${numVariants}`).then((r) => r.data).catch(() => null);
     if (check) setCredits(check);
     if (check && !check.ok) {
-      setError(
-        `Crediti insufficienti: servono ${check.required}, saldo ${check.balance}. Ricarica da Impostazioni → Billing.`
-      );
+      setError(formatInsufficientMessage(check));
       return;
     }
-    setGenerating(true);
-    setCurrentJob(null);
-    setSavedVariants({});
-    const payload = {
+    const basePayload = {
       image_url: sourceUrl,
       room_type: selectedRoom,
       mode,
@@ -187,17 +199,27 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
       variant_mode: variantChoice === "multi4" ? "multi_style" : "same_style",
       styles: variantChoice === "multi4" ? multiStyles : undefined,
     };
+    const attached = attachCreditSource(basePayload, check, creditSource);
+    if (!attached.ok) {
+      setError(attached.error);
+      return;
+    }
+    setGenerating(true);
+    setCurrentJob(null);
+    setSavedVariants({});
     try {
-      const r = await api.post("/app/staging/generate", payload);
+      const r = await api.post("/app/staging/generate", attached.payload);
       setCurrentJob(r.data);
       startPolling(r.data.id);
     } catch (e) {
       const d = e.response?.data?.detail;
-      if (e.response?.status === 402 || d?.error === "insufficient_credits") {
-        setError(
-          d?.message ||
-            `Crediti insufficienti: servono ${d?.required ?? "?"}, saldo ${d?.balance ?? "?"}.`
-        );
+      if (
+        e.response?.status === 402 ||
+        d?.error === "insufficient_credits" ||
+        d?.error === "credit_source_required" ||
+        d?.error === "credits_unallocated"
+      ) {
+        setError(formatApiCreditError(d));
       } else {
         setError("Generazione fallita: " + (typeof d === "string" ? d : d?.message || e.message));
       }
@@ -432,16 +454,60 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
               {credits && (
                 <p data-testid="staging-credits-line">
                   Crediti: <strong>{credits.required}</strong> richiesti
-                  {" · "}saldo <strong>{credits.balance}</strong>
+                  {" · "}filiale <strong data-testid="staging-org-spendable">{orgSpendable(credits)}</strong>
+                  {" · "}personali <strong data-testid="staging-user-spendable">{userSpendable(credits)}</strong>
                   {!credits.ok && (
                     <span className="text-red-700"> — insufficienti</span>
                   )}
                 </p>
               )}
+              {sourceAnalysis.needsExplicitChoice && (
+                <div data-testid="staging-credit-source" className="pt-2 space-y-2">
+                  <p className="text-stone-700">
+                    Sono disponibili crediti filiale e personali. Scegli la fonte da addebitare:
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="staging-credit-source"
+                        value="organization"
+                        checked={creditSource === "organization"}
+                        onChange={() => setCreditSource("organization")}
+                        data-testid="staging-credit-source-organization"
+                      />
+                      <span>Filiale ({orgSpendable(credits)})</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="staging-credit-source"
+                        value="user"
+                        checked={creditSource === "user"}
+                        onChange={() => setCreditSource("user")}
+                        data-testid="staging-credit-source-user"
+                      />
+                      <span>Personali ({userSpendable(credits)})</span>
+                    </label>
+                  </div>
+                </div>
+              )}
+              {sourceAnalysis.autoSource && credits?.ok && (
+                <p data-testid="staging-credit-source-auto" className="text-stone-600">
+                  Fonte: {sourceAnalysis.autoSource === "organization" ? "filiale" : "personali"}
+                  {" "}(unica disponibile)
+                </p>
+              )}
             </div>
             <button
               onClick={handleGenerate}
-              disabled={!sourceUrl || generating || uploading || (credits && !credits.ok)}
+              disabled={
+                !sourceUrl ||
+                generating ||
+                uploading ||
+                (credits && !credits.ok) ||
+                (sourceAnalysis.needsExplicitChoice && !creditSource)
+              }
               data-testid="staging-generate-btn"
               className="bg-amber-700 hover:bg-amber-800 disabled:bg-stone-300 text-white text-sm uppercase tracking-widest px-6 py-3 transition"
             >

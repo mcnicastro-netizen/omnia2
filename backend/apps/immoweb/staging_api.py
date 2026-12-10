@@ -61,6 +61,11 @@ class StagingGenerateBody(BaseModel):
     num_variants: int = Field(default=1, ge=1, le=4)
     variant_mode: str = Field(default="same_style", description="same_style | multi_style")
     styles: Optional[List[str]] = Field(default=None, description="Styles for multi_style mode")
+    # GTM-06B — esplicito: organization | user. Se entrambi bastano e manca → 402.
+    credit_source: Optional[str] = Field(
+        default=None,
+        description="organization | user — fonte unica del debit (no blend)",
+    )
 
 class StagingVariantOut(BaseModel):
     url: str
@@ -195,9 +200,16 @@ async def staging_credits_check(
     required = STAGING_CREDIT_COST * n
     agency_id = optional_agency_id(user)
     balance = 0
+    user_balance = 0
+    unallocated = 0
+    needs_allocation = False
     if agency_id:
         db = Database.get()
         from shared.billing.main_admin_service import assert_agency_wallet_operable
+        from shared.billing.credit_wallet_service import (
+            agency_spend_gate_snapshot,
+            user_spendable_balance,
+        )
 
         await assert_agency_wallet_operable(
             db,
@@ -205,15 +217,29 @@ async def staging_credits_check(
             actor_user_id=(user or {}).get("id"),
             operation="staging_credits_check",
         )
-        wallet = await db.credit_wallets.find_one({"agency_id": agency_id}, {"_id": 0, "balance": 1})
-        balance = int((wallet or {}).get("balance") or 0)
+        # GTM-06: SoT = allocazioni org (+ unallocated centrale), non solo mirror legacy.
+        snap = await agency_spend_gate_snapshot(db, agency_id)
+        balance = int(snap.get("spendable") or 0)
+        unallocated = int(snap.get("unallocated") or 0)
+        uid = (user or {}).get("id")
+        user_balance = await user_spendable_balance(db, uid) if uid else 0
+        needs_allocation = (
+            balance < required and user_balance < required and unallocated > 0
+        )
+    ok = False
+    if agency_id:
+        ok = balance >= required or user_balance >= required
     return {
         "agency_id": agency_id,
         "balance": balance,
+        "spendable": balance,
+        "user_spendable": user_balance,
+        "unallocated": unallocated,
+        "needs_allocation": needs_allocation,
         "required": required,
         "credit_cost_per_variant": STAGING_CREDIT_COST,
         "num_variants": n,
-        "ok": balance >= required if agency_id else False,
+        "ok": ok,
     }
 
 @router.post("/upload")
@@ -299,15 +325,76 @@ async def generate_staging(
         actor_user_id=user.get("id"),
         operation="staging_spend",
     )
-    wallet = await db.credit_wallets.find_one({"agency_id": agency_id}, {"_id": 0, "balance": 1})
-    balance = int((wallet or {}).get("balance") or 0)
-    if balance < required:
-        raise HTTPException(status_code=402, detail={
-            "error": "insufficient_credits",
-            "message": f"Crediti insufficienti: servono {required}, saldo {balance}. Ricarica da Impostazioni → Billing.",
-            "required": required,
-            "balance": balance,
-        })
+    # GTM-06B: una sola fonte esplicita (organization | user). Mai blend.
+    from shared.billing.credit_wallet_service import (
+        agency_spend_gate_snapshot,
+        insufficient_credits_detail,
+        user_spendable_balance,
+    )
+
+    snap = await agency_spend_gate_snapshot(db, agency_id)
+    org_balance = int(snap.get("spendable") or 0)
+    user_balance = await user_spendable_balance(db, user.get("id"))
+    src = (body.credit_source or "").strip().lower() or None
+    if src not in (None, "organization", "user"):
+        raise HTTPException(400, "credit_source deve essere organization|user")
+
+    if src is None:
+        org_ok = org_balance >= required
+        user_ok = user_balance >= required
+        if org_ok and user_ok:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "credit_source_required",
+                    "message": (
+                        "Sono disponibili sia crediti filiale sia crediti personali. "
+                        "Specifica credit_source=organization oppure credit_source=user."
+                    ),
+                    "required": required,
+                    "spendable": org_balance,
+                    "user_spendable": user_balance,
+                },
+            )
+        if org_ok:
+            src = "organization"
+        elif user_ok:
+            src = "user"
+        else:
+            raise HTTPException(
+                status_code=402,
+                detail=insufficient_credits_detail(
+                    required=required,
+                    spendable=org_balance,
+                    unallocated=int(snap.get("unallocated") or 0),
+                ),
+            )
+    elif src == "organization":
+        if org_balance < required:
+            raise HTTPException(
+                status_code=402,
+                detail=insufficient_credits_detail(
+                    required=required,
+                    spendable=org_balance,
+                    unallocated=int(snap.get("unallocated") or 0),
+                ),
+            )
+    else:  # user
+        if user_balance < required:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "insufficient_credits",
+                    "message": (
+                        f"Crediti personali insufficienti: servono {required}, "
+                        f"saldo personale {user_balance}."
+                    ),
+                    "required": required,
+                    "spendable": user_balance,
+                    "user_spendable": user_balance,
+                    "credit_source": "user",
+                },
+            )
 
     if body.property_id:
         q: Dict[str, Any] = {"id": body.property_id, "agency_id": agency_id}
@@ -334,6 +421,8 @@ async def generate_staging(
         "num_variants": body.num_variants,
         "variant_mode": body.variant_mode,
         "styles_list": styles_list,
+        "credit_source": src,
+        "credits_assignee_user_id": user["id"] if src == "user" else None,
         "status": "pending",
         "stages": stages,
         "variants": [],
