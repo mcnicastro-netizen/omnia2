@@ -3,8 +3,9 @@
 **Data:** 2026-12-10 · Europe/Rome  
 **Richiesta Founder:** aggiornare manuale HAL + confermare immersione del lavoro fatto su questo PC.  
 **Branch working tree:** `cursor/ciclo2-deep-tenant-isolation-b894`  
-**HEAD git:** `ea81d264ba42ced5fc7a654897b93a8e29182458`  
-**Runtime locale verificato:** Mongo PID **19** · API PID **967** · Preview PID **164** · `/api/health` **200**
+**HEAD al momento della prima stesura:** `ea81d26…` · **post-commit immersione:** `04a00e0`  
+**Runtime locale verificato (pre-liste):** Mongo PID **19** · API PID **967** · Preview PID **164** · `/api/health` **200**  
+**SoT liste Founder:** `memory/OMNIA_LOCAL_SOLVED_IN_CODE.md` · `memory/OMNIA_LOCAL_OPEN_ISSUES.md`
 
 ---
 
@@ -15,13 +16,14 @@
 | Codice prodotto GTM-06B / GTM-07 V5-R2 immerso nel **working tree** locale | **implementato e verificato** |
 | Stesso codice **caricato** nel processo API locale (PID 967) | **implementato e verificato** |
 | Test attribuzione ledger V5-R2 | **implementato e verificato** (3 passed) |
-| Manuale Cap.9 / Cap.19 + HAL YAML allineati al comportamento dual-source | **implementato** (reindex live = fase successiva post-commit) |
-| Commit git / push `origin` di queste immersioni | **fase successiva** — **non** eseguiti in questa sessione |
-| Dichiarazione «tutto su GitHub / branch remoto integro come remoto» | **non verificabile come TRUE** — working tree ≠ commit remoto |
-| Backfill righe ledger E2E storiche senza `assignee_user_id` | **residuo accettato / non fatto** (vietato nei passi R2/R3) |
-| Chiusura GO GTM-06C | **fase successiva** (E2E V5 restava PARTIAL su ledger storico; fix tecnico R2/R3 chiuso) |
+| Manuale Cap.9 / Cap.19 + HAL YAML allineati al comportamento dual-source | **implementato** (reindex live = fase successiva) |
+| Commit git immersione (`04a00e0`) | **implementato** |
+| Push `origin` | **fase successiva** — non eseguito |
+| Dichiarazione «tutto su GitHub = tip locale» | **non vera** finché manca push (`ahead` vs `18855a9`) |
+| Backfill righe ledger E2E storiche senza `assignee_user_id` | **aperto** → lista `OMNIA_LOCAL_OPEN_ISSUES` O-P03 |
+| Chiusura GO GTM-06C | **aperto** → O-P01 |
 
-**Sintesi:** il lavoro di prodotto di questi giorni **è immerso nel codice locale** e nell’API in esecuzione. **Non** è ancora cristallizzato in un commit/push. L’integrità del *codice su disco + runtime locale* è OK; l’integrità *repo remoto = working tree* **non** è dichiarabile finché non c’è commit autorizzato.
+**Sintesi:** codice immerso e **committato in locale** (`04a00e0`). GitHub branch tip ancora indietro finché non c’è push. Aperti = solo la lista OPEN, non “chiusi a parole”.
 
 ---
 
