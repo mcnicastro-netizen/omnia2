@@ -4,7 +4,7 @@
 
 **Questa lista non sostituisce** i report dettagliati in `.tmp-v4-build/` o `docs/reports/`: è l’**indice operativo** Founder.
 
-**Aggiornato:** 2026-12-10 · SoT su `main` (post GTM-06C E2E PASS)
+**Aggiornato:** 2026-12-10 · SoT su `main` (O-P01 GO pilot chiuso)
 
 ---
 
@@ -23,7 +23,6 @@
 
 | ID | Tema | Stato | Nota breve | Evidenza |
 |----|------|-------|------------|----------|
-| O-P01 | Promozione pilot / GO prodotto (wallet+staging) | APERTO | **GTM-06C E2E chiuso** (→ SOLVED S-04); GO OMNIA / pilot **non** dichiarato | SoT SOLVED S-04 · report E2E closure |
 | O-P03 | Backfill righe `cc_credit_ledger` storiche senza `assignee_user_id` | APERTO | **Non** fatto di proposito; Founder non autorizza backfill solo per uniformare storico | V5-R1/R2 · gate ChatGPT |
 | O-P04 | Reindex live HAL Knowledge post v0.59 | APERTO | YAML/md aggiornati in commit; reindex ambiente = dopo | IMPORT_HAL v0.59 |
 | O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Non è un bug prodotto unico; da triage commit/ignore | `git status` |

@@ -4,7 +4,7 @@
 **Non** confondere con i report in `.tmp-v4-build` (evidenza operativa).
 
 **Branch SoT:** `main`  
-**Aggiornato:** 2026-12-10 (GTM-06C E2E chiuso)
+**Aggiornato:** 2026-12-10 (O-P01 GO pilot supervisionato registrato)
 
 ---
 
@@ -26,7 +26,8 @@
 | S-01 | Invite magic-link fragile in client email (token solo in fragment) | invite / accept flow query-token | `9632228` (pre-squash) | **sì** | **sì** via `#250` → `ada06a4` |
 | S-02 | Media pubblici / feed ImmobilCloud senza ACL adeguata | public listing ACL + feed visibility | `ea81d26` (pre-squash) | **sì** | **sì** via `#250` → `ada06a4` |
 | S-03 | Crediti: no dual-source org\|user; ledger consume senza `assignee_user_id` / `credit_source` | `credit_wallet_service.py`, staging/billing API+UI, test GTM-06/06B/07, HAL Cap.9/19 | `04a00e0` (pre-squash) | **sì** | **sì** via `#250` → `ada06a4` |
-| S-04 | **GTM-06C** — attribuzione ledger post-fix non dimostrata E2E persistente | E2E locale 2× FAL post V5-R2 · report closure | codice in `ada06a4` · SoT questo commit | **sì** (dopo push) | **sì** (dopo push) |
+| S-04 | **GTM-06C** — attribuzione ledger post-fix non dimostrata E2E persistente | E2E locale 2× FAL post V5-R2 · report closure | codice in `ada06a4` · SoT `4667ad8` | **sì** | **sì** |
+| S-05 | **O-P01** — GO pilot / promozione prodotto (wallet+staging) non dichiarato | Dichiarazione Founder GO pilot supervisionato | SoT questo commit | **sì** (dopo push) | **sì** (dopo push) |
 
 ### Dettaglio S-03 (GTM-06B / V5-R2)
 
@@ -47,7 +48,25 @@
 - Gen1 user job `c62aeea9-…`: `credit_source=user` + `assignee_user_id=12e8eb6d-…` · −18 · org invariato
 - Gen2 org job `2edb43e9-…`: `credit_source=organization` · senza assignee · −18 · user invariato
 - FAL: **2**/2 · nessun retry · saldi 22/22 → 4/4
-- **GO OMNIA / pilot non dichiarato** (resta OPEN O-P01)
+- Base evidenza per GO pilot (con S-03) · dichiarazione GO → **S-05**
+
+### Dettaglio S-05 (O-P01 · GO pilot supervisionato · 10-Dic-2026)
+
+**Dichiarazione Founder (registrata fedelmente):**
+
+> DICHIARO GO PILOT SUPERVISIONATO OMNIA — perimetro wallet + staging, sulla base delle evidenze S-03 e S-04 e della chiusura GTM-06C.
+
+**Perimetro autorizzato:** esclusivamente pilot supervisionato · **wallet + staging** (dual-source, ledger attribution post GTM-06C).
+
+**Esclusioni esplicite (NON autorizzate da questo GO):**
+
+- deploy o operazioni Production;
+- Stripe Live o attivazione commerciale self-service;
+- backfill storico;
+- interventi DR o attività sull'incidente del 30 novembre;
+- modifiche infrastrutturali fuori dal perimetro pilot.
+
+**Evidenze collegate:** S-03 · S-04 / GTM-06C · report `.tmp-v4-build/REPORT-GTM-06C-POST-LEDGER-E2E-CLOSURE.md` · SoT commit GTM-06C `4667ad8`.
 
 ---
 
@@ -55,5 +74,6 @@
 
 1. ~~Push branch / merge `#250`~~ → **fatto**.  
 2. ~~GTM-06C E2E + SoT~~ → **fatto** (S-04).  
-3. **Deploy produzione / Stripe Live:** ancora **no**.  
-4. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md` (senza GTM-06C).
+3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).
+4. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no** (esclusi dal GO).
+5. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md` (senza O-P01 / senza GTM-06C).
