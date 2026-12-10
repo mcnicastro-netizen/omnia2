@@ -36,8 +36,8 @@
 | ID | Tema | Stato | Nota breve | Evidenza |
 |----|------|-------|------------|----------|
 | O-G01 | **Push** branch tip `0d28bc6` | **CHIUSO** (10-Dic-2026) | Push eseguito · tip remoto = locale | era `18855a9` → `0d28bc6` |
-| O-G02 | Merge PR **#249** (RBAC) su `main` | HOLD | EXT-005 — vietato senza decisione | registry EXT + PR open |
-| O-G03 | Merge PR **#250** (deep tenant) su `main` | HOLD | EXT-005 — vietato senza decisione | registry EXT + PR open |
+| O-G02 | Merge PR **#249** (RBAC) su `main` | **CHIUSO** (10-Dic-2026) | PR **closed without merge** · contenuto assorbito da #250 | GitHub `merged=false` |
+| O-G03 | Merge PR **#250** (deep tenant) su `main` | **CHIUSO** (10-Dic-2026) | **Merged** (squash) → `ada06a4` · **no deploy** | GitHub `merged_at=2026-12-10T11:53:15Z` |
 
 ---
 
