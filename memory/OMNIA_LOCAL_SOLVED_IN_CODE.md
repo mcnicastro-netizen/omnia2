@@ -83,12 +83,29 @@ Track Founder 10-Dic-2026 (wallet → provider → generate Gemini → delivery)
 
 **Job SoT Gemini:** `0b0c7176-0fab-4791-b43f-3bd3b1b96086` · A addebitato · B isolato.
 
-**Patch codice locali (workspace, pending auth commit/deploy):**
+### S-06 — Delivery hardening `variant_url` (commit locale)
 
-- `backend/apps/immoweb/staging_api.py` — fallback `variant_url` da prima variant  
-- `frontend/src/apps/immoweb/pages/VirtualStagingPage.jsx` — thumb history con fallback `variants[0].url`  
+**Commit:** `87c6b210338caa53f714a37dc61460f918f47d77`  
+**File:** `staging_api.py` (`variant_url` fallback) · `VirtualStagingPage.jsx` (thumb history) · SoT GTM-10B→12  
+**Stato:** implementato verificato in unit locale · **non** deployato su staging · push non eseguito.
 
-- Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`)
+### S-07 — O-P06 codice locale (agency ACL + reopen + property save wiring)
+
+**Ambito risolto in codice (locale, unit PASS):**
+
+- `_job_access_query` / `_find_job_accessible` — get / history / download / dataurl / save-to-property agency-readable  
+- delete resta owner-only  
+- FE: click cronologia → reopen job; refresh history; `property_id` inviato su save-to-property; hint se manca immobile  
+- Test: `backend/tests/test_op06_staging_agency_acl.py` (7 passed)
+
+**Non risolto / non dichiarabile PASS pilot:**
+
+- deploy tip staging con queste patch  
+- E2E peer stessa agenzia vs tenant B su staging  
+- save-to-property reale su immobile (no DB remoto in questo passaggio)  
+- GTM-13
+
+Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`).
 
 ---
 
@@ -98,7 +115,8 @@ Track Founder 10-Dic-2026 (wallet → provider → generate Gemini → delivery)
 2. ~~GTM-06C E2E + SoT~~ → **fatto** (S-04).  
 3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).  
 4. ~~GTM-10B→12 staging ops~~ → **fatto** (report `.tmp-v4-build`; STOP sera 10-Dic).  
-5. **Commit/deploy** hardening delivery (`variant_url` / history thumb) — solo con auth Founder.  
-6. **O-P06** — agency-wide VS + save-to-listing E2E (prossimo ostacolo pilot).  
-7. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no** (esclusi dal GO).  
-8. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
+5. ~~Commit locale delivery `variant_url`~~ → **fatto** (S-06 · `87c6b21`).  
+6. **O-P06** — codice locale **PARTIAL** (S-07); chiusura pilot = deploy staging + E2E peer/save.  
+7. **Deploy staging tip** (solo con auth Founder) → poi verifica O-P06 su fixture A.  
+8. **Deploy produzione / Stripe Live / DR / backfill / GTM-13:** ancora **no**.  
+9. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.

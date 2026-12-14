@@ -3,8 +3,9 @@
  *
  * Reverse Staging + varianti parallele + prompt CRM-aware (immobile collegabile).
  * Watermark "Render virtuale OMNIA" server-side (AGCM 2024 + Art. 21 Codice Consumo).
+ * O-P06: history reopen + property link required for «Aggiungi all'annuncio».
  */
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../../../shared/lib/api";
 import AgencyShell from "../components/AgencyShell";
 import StagingStudio from "../components/StagingStudio";
@@ -13,6 +14,17 @@ export default function VirtualStagingPage() {
   const [properties, setProperties] = useState([]);
   const [selectedPropertyId, setSelectedPropertyId] = useState("");
   const [history, setHistory] = useState([]);
+  const [reopenJobId, setReopenJobId] = useState(null);
+  const [studioKey, setStudioKey] = useState("new");
+
+  const refreshHistory = useCallback(async () => {
+    try {
+      const h = await api.get("/app/staging/history");
+      setHistory(h.data.items || []);
+    } catch (e) {
+      console.error("Failed to load history:", e);
+    }
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -22,14 +34,22 @@ export default function VirtualStagingPage() {
       } catch (e) {
         console.error("Failed to load properties:", e);
       }
-      try {
-        const h = await api.get("/app/staging/history");
-        setHistory(h.data.items || []);
-      } catch (e) {
-        console.error("Failed to load history:", e);
-      }
+      await refreshHistory();
     })();
-  }, []);
+  }, [refreshHistory]);
+
+  const handleReopenHistory = (job) => {
+    if (!job?.id) return;
+    if (job.property_id) {
+      setSelectedPropertyId(job.property_id);
+    }
+    setReopenJobId(job.id);
+    setStudioKey(`reopen-${job.id}`);
+  };
+
+  const handleJobSettled = useCallback(() => {
+    refreshHistory();
+  }, [refreshHistory]);
 
   return (
     <AgencyShell current="staging">
@@ -53,63 +73,92 @@ export default function VirtualStagingPage() {
             </p>
           </header>
 
-          {/* Optional CRM property link */}
+          {/* CRM property link — required for save-to-listing */}
           <section className="bg-white border border-stone-200 p-6 mb-6 font-sans">
             <h2 className="text-sm font-semibold uppercase tracking-widest text-stone-700 mb-3">
-              Collega a un immobile (opzionale)
+              Collega a un immobile
             </h2>
             <p className="text-xs text-stone-500 mb-3">
-              Collegando un immobile, l&apos;AI genera un prompt su misura per zona, prezzo e
-              target buyer, e potrai salvare i render direttamente tra le foto dell&apos;annuncio.
+              Necessario per «Aggiungi all&apos;annuncio». L&apos;AI può anche usare zona, prezzo e
+              target buyer per un prompt su misura.
             </p>
             <select
               value={selectedPropertyId}
-              onChange={(e) => setSelectedPropertyId(e.target.value)}
+              onChange={(e) => {
+                setSelectedPropertyId(e.target.value);
+                setStudioKey(`prop-${e.target.value || "none"}-${reopenJobId || "new"}`);
+              }}
               data-testid="staging-property-select"
               className="w-full sm:w-96 border border-stone-300 px-3 py-2 text-sm bg-white"
             >
-              <option value="">— Nessun immobile —</option>
+              <option value="">— Seleziona immobile —</option>
               {properties.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title || p.reference_code || p.id.slice(0, 8)} {p.city ? `· ${p.city}` : ""}
                 </option>
               ))}
             </select>
+            {!selectedPropertyId && (
+              <p className="mt-2 text-xs text-amber-700" data-testid="staging-property-hint">
+                Senza immobile collegato puoi generare e scaricare, ma non salvare sulle foto dell&apos;annuncio.
+              </p>
+            )}
           </section>
 
-          <StagingStudio key={selectedPropertyId} propertyId={selectedPropertyId || null} />
+          <StagingStudio
+            key={studioKey}
+            propertyId={selectedPropertyId || null}
+            reopenJobId={reopenJobId}
+            onJobSettled={handleJobSettled}
+          />
 
-          {/* History */}
+          {/* History — click to reopen */}
           {history.length > 0 && (
             <section className="bg-white border border-stone-200 p-6 mt-6 font-sans">
-              <h2 className="text-sm font-semibold uppercase tracking-widest text-stone-700 mb-4">
-                Cronologia render ({history.length})
-              </h2>
+              <div className="flex items-center justify-between mb-4 gap-3">
+                <h2 className="text-sm font-semibold uppercase tracking-widest text-stone-700">
+                  Cronologia render ({history.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={refreshHistory}
+                  data-testid="staging-history-refresh"
+                  className="text-[11px] uppercase tracking-widest text-stone-500 hover:text-stone-800 border border-stone-300 px-2 py-1"
+                >
+                  Aggiorna
+                </button>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {history.slice(0, 12).map((h) => (
-                  <div
-                    key={h.id}
-                    data-testid={`staging-history-${h.id.slice(0, 8)}`}
-                    className="border border-stone-100"
-                  >
-                    {(h.variant_url || (h.variants && h.variants[0] && h.variants[0].url)) ? (
-                      <img
-                        src={h.variant_url || h.variants[0].url}
-                        alt={h.style || "Virtual staging"}
-                        className="w-full h-32 object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-32 bg-stone-100 flex items-center justify-center text-xs text-stone-400">
-                        {h.status}
+                {history.slice(0, 12).map((h) => {
+                  const thumb = h.variant_url || (h.variants && h.variants[0] && h.variants[0].url);
+                  return (
+                    <button
+                      type="button"
+                      key={h.id}
+                      onClick={() => handleReopenHistory(h)}
+                      data-testid={`staging-history-${h.id.slice(0, 8)}`}
+                      className="border border-stone-100 text-left hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                      title="Riapri questo render"
+                    >
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={h.style || "Virtual staging"}
+                          className="w-full h-32 object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-32 bg-stone-100 flex items-center justify-center text-xs text-stone-400">
+                          {h.status}
+                        </div>
+                      )}
+                      <div className="p-2 text-[11px] text-stone-500">
+                        {h.style} · {h.room_type}
+                        {h.mode === "reverse" && " · 🔄"}
+                        {(h.variants || []).length > 1 && ` · ${h.variants.length} varianti`}
                       </div>
-                    )}
-                    <div className="p-2 text-[11px] text-stone-500">
-                      {h.style} · {h.room_type}
-                      {h.mode === "reverse" && " · 🔄"}
-                      {(h.variants || []).length > 1 && ` · ${h.variants.length} varianti`}
-                    </div>
-                  </div>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </section>
           )}

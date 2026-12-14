@@ -132,6 +132,27 @@ async def _rate_limit(db, user_id: str, agency_id: Optional[str], renders_reques
         if ag_count + renders_requested > SOFT_RATE_LIMIT_AGENCY_HOUR:
             raise HTTPException(429, f"Limite orario agenzia raggiunto ({SOFT_RATE_LIMIT_AGENCY_HOUR} render/ora)")
 
+def _job_access_query(user: dict, job_id: Optional[str] = None) -> Dict[str, Any]:
+    """Owner or same active agency. Cross-tenant stays denied (no foreign agency_id).
+
+    O-P06: history/get/download/save are agency-readable; delete stays owner-only.
+    """
+    agency_id = optional_agency_id(user)
+    if agency_id:
+        scope: Dict[str, Any] = {
+            "$or": [{"user_id": user["id"]}, {"agency_id": agency_id}],
+        }
+    else:
+        scope = {"user_id": user["id"]}
+    if job_id is not None:
+        return {"id": job_id, **scope}
+    return scope
+
+
+async def _find_job_accessible(db, job_id: str, user: dict) -> Optional[dict]:
+    return await db.virtual_staging_jobs.find_one(_job_access_query(user, job_id))
+
+
 def _job_to_out(doc: dict) -> StagingJobOut:
     variants = doc.get("variants") or []
     if not variants and doc.get("variant_url"):
@@ -443,7 +464,7 @@ async def generate_staging(
 @router.get("/jobs/{job_id}", response_model=StagingJobOut)
 async def get_job(job_id: str, user=Depends(get_current_user)) -> StagingJobOut:
     db = Database.get()
-    doc = await db.virtual_staging_jobs.find_one({"id": job_id, "user_id": user["id"]})
+    doc = await _find_job_accessible(db, job_id, user)
     if not doc:
         raise HTTPException(404, "Job non trovato")
     return _job_to_out(doc)
@@ -452,7 +473,7 @@ async def get_job(job_id: str, user=Depends(get_current_user)) -> StagingJobOut:
 async def list_history(user=Depends(get_current_user), limit: int = 50) -> Dict[str, Any]:
     db = Database.get()
     cursor = db.virtual_staging_jobs.find(
-        {"user_id": user["id"]}, {"_id": 0}
+        _job_access_query(user), {"_id": 0}
     ).sort("created_at", -1).limit(min(limit, 100))
     items = [_job_to_out(d).model_dump() for d in await cursor.to_list(length=100)]
     return {"items": items, "count": len(items)}
@@ -460,7 +481,7 @@ async def list_history(user=Depends(get_current_user), limit: int = 50) -> Dict[
 @router.get("/jobs/{job_id}/download")
 async def download_watermarked(job_id: str, variant: int = 0, user=Depends(get_current_user)) -> Response:
     db = Database.get()
-    doc = await db.virtual_staging_jobs.find_one({"id": job_id, "user_id": user["id"]})
+    doc = await _find_job_accessible(db, job_id, user)
     if not doc:
         raise HTTPException(404, "Job non trovato")
     source_bytes, _style = await _fetch_variant_bytes(doc, variant)
@@ -480,7 +501,7 @@ async def variant_as_dataurl(job_id: str, variant_index: int, user=Depends(get_c
     persist to private media and return `/api/media/…` (also as `data_url` alias).
     """
     db = Database.get()
-    doc = await db.virtual_staging_jobs.find_one({"id": job_id, "user_id": user["id"]})
+    doc = await _find_job_accessible(db, job_id, user)
     if not doc:
         raise HTTPException(404, "Job non trovato")
     source_bytes, style_key = await _fetch_variant_bytes(doc, variant_index)
@@ -503,7 +524,7 @@ async def save_variant_to_property(
 ) -> Dict[str, Any]:
     """Persists a variant as a new photo of the linked property (Object Storage, watermarked)."""
     db = Database.get()
-    doc = await db.virtual_staging_jobs.find_one({"id": job_id, "user_id": user["id"]})
+    doc = await _find_job_accessible(db, job_id, user)
     if not doc:
         raise HTTPException(404, "Job non trovato")
 
@@ -539,7 +560,7 @@ async def save_variant_to_property(
         {"$push": {"photos": new_photo}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}},
     )
     await db.virtual_staging_jobs.update_one(
-        {"id": job_id, "user_id": user["id"]},
+        {"id": job_id},
         {"$set": {
             "saved_to_property_id": property_id,
             "saved_photo_id": new_photo["id"],

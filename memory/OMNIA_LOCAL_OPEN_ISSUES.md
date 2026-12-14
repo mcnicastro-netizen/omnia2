@@ -4,7 +4,7 @@
 
 **Questa lista non sostituisce** i report dettagliati in `.tmp-v4-build/` o `docs/reports/`: è l’**indice operativo** Founder.
 
-**Aggiornato:** 2026-12-10 sera · GTM-10B→12 staging chiusi operativamente (STOP giornata)
+**Aggiornato:** 2026-12-14 · delivery commit locale + O-P06 PARTIAL (ACL/FE locale; E2E staging pending)
 
 ---
 
@@ -26,9 +26,9 @@
 |----|------|-------|------------|----------|
 | O-P03 | Backfill righe `cc_credit_ledger` storiche senza `assignee_user_id` | APERTO | **Non** fatto di proposito; Founder non autorizza backfill solo per uniformare storico | V5-R1/R2 · gate ChatGPT |
 | O-P04 | Reindex live HAL Knowledge post v0.59 | APERTO | YAML/md aggiornati in commit; reindex ambiente = dopo | IMPORT_HAL v0.59 |
-| O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Include helper/report GTM-11/12 in `.tmp-v4-build` + patch locali `staging_api`/`VirtualStagingPage` **non** ancora in commit Founder | `git status` |
-| O-P06 | VS delivery agency-wide + save-to-listing E2E | APERTO | GTM-12 PASS per owner A; manca share `agency_id`, reopen history, property link obbligatorio per «Aggiungi all’annuncio»; fix `variant_url` locale pending deploy | REPORT-GTM-12 |
-| O-P07 | GTM-13+ (workflow quotidiano agenzia) | APERTO | Non avviato · STOP Founder 10-Dic sera | — |
+| O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Helper/report GTM in `.tmp-v4-build` (non obbligatori in git); delivery hardening già in commit locale | `git status` |
+| O-P06 | VS delivery agency-wide + save-to-listing E2E | PARZIALE | Codice locale: ACL agency-wide get/history/download/save · reopen history · property_id su save. **Manca:** deploy staging + E2E peer-agenzia + save reale su immobile. Unit test locale PASS (`test_op06_staging_agency_acl`) | commit O-P06 |
+| O-P07 | GTM-13+ (workflow quotidiano agenzia) | APERTO | Non avviato · STOP Founder — non in questo passaggio | — |
 
 ### Track staging GTM (10-Dic-2026) — chiusure operative
 

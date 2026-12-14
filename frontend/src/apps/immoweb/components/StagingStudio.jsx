@@ -43,7 +43,13 @@ const dataUrlToBlob = (dataUrl) => {
   return new Blob([arr], { type: mime });
 };
 
-export default function StagingStudio({ propertyId = null, initialImage = null, onAddPhoto = null }) {
+export default function StagingStudio({
+  propertyId = null,
+  initialImage = null,
+  onAddPhoto = null,
+  reopenJobId = null,
+  onJobSettled = null,
+}) {
   const [styles, setStyles] = useState({ styles: [], room_types: [] });
   const [selectedStyle, setSelectedStyle] = useState("modern");
   const [selectedRoom, setSelectedRoom] = useState("living");
@@ -137,12 +143,48 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
           clearInterval(pollRef.current);
           pollRef.current = null;
           setGenerating(false);
+          if (typeof onJobSettled === "function") onJobSettled(r.data);
         }
       } catch (e) {
         console.error("Poll failed:", e);
       }
     }, POLL_INTERVAL);
-  }, []);
+  }, [onJobSettled]);
+
+  // O-P06 — reopen a history job into the studio (no new generate)
+  useEffect(() => {
+    if (!reopenJobId) return;
+    let cancelled = false;
+    (async () => {
+      setError("");
+      setSavedVariants({});
+      setGenerating(false);
+      try {
+        const r = await api.get(`/app/staging/jobs/${reopenJobId}`);
+        if (cancelled) return;
+        const job = r.data;
+        setCurrentJob(job);
+        if (job.source_url) {
+          setSourceUrl(job.source_url);
+          setSourcePreview(job.source_url);
+        }
+        if (job.style) setSelectedStyle(job.style);
+        if (job.room_type) setSelectedRoom(job.room_type);
+        if (job.mode) setMode(job.mode);
+        if (job.status === "pending" || job.status === "running") {
+          setGenerating(true);
+          startPolling(job.id);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setError("Impossibile riaprire il render: " + (e.response?.data?.detail || e.message));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reopenJobId, startPolling]);
 
   const handleFile = useCallback(async (file) => {
     if (!file) return;
@@ -248,6 +290,10 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
 
   const handleSaveVariant = async (variantIdx) => {
     if (!currentJob?.id || savingVariant !== null) return;
+    if (!onAddPhoto && !propertyId) {
+      setError("Collega un immobile sopra per aggiungere il render all'annuncio.");
+      return;
+    }
     setSavingVariant(variantIdx);
     setError("");
     try {
@@ -258,6 +304,7 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
       } else if (propertyId) {
         await api.post(`/app/staging/jobs/${currentJob.id}/save-to-property`, {
           variant_index: variantIdx,
+          property_id: propertyId,
         });
       }
       setSavedVariants((s) => ({ ...s, [variantIdx]: true }));
@@ -584,6 +631,11 @@ export default function StagingStudio({ propertyId = null, initialImage = null, 
                   </div>
                 ))}
               </div>
+              {!canSave && (
+                <p className="mt-4 text-xs text-amber-700" data-testid="staging-save-needs-property">
+                  Per «Aggiungi all&apos;annuncio» seleziona un immobile nel selettore sopra.
+                </p>
+              )}
               <p className="mt-5 text-xs text-stone-500">
                 Costo totale: ${(currentJob.cost_total_usd || 0).toFixed(3)} · Job {currentJob.id.slice(0, 8)} · Watermark &quot;Render virtuale OMNIA&quot; applicato su download e salvataggio (conformità AGCM).
               </p>
