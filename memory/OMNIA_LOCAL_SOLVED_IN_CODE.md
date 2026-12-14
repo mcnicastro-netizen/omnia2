@@ -98,12 +98,20 @@ Track Founder 10-Dic-2026 (wallet → provider → generate Gemini → delivery)
 - FE: click cronologia → reopen job; refresh history; `property_id` inviato su save-to-property; hint se manca immobile  
 - Test: `backend/tests/test_op06_staging_agency_acl.py` (7 passed)
 
-**Non risolto / non dichiarabile PASS pilot:**
+### S-08 — O-P06 staging deploy API + smoke (PARTIAL → chiuso da S-09)
 
-- deploy tip staging con queste patch  
-- E2E peer stessa agenzia vs tenant B su staging  
-- save-to-property reale su immobile (no DB remoto in questo passaggio)  
-- GTM-13
+**Deploy:** `bf44ba8f-286b-4cf9-acea-b9e9fd09b73f` · tip upload `8bd8b0e` (include `87c6b21`) · progetto `omnia-api-staging` / env `0c3a72f1…` / svc `cebad879…`  
+**Metodo:** `railway up` worktree · **nessun** push `main` · **nessun** Production  
+**Verificato su staging:** A get/history/download · B 404 · save-to-property `gtm04ab-prop-a` · B delete denied  
+**Report:** `.tmp-v4-build/REPORT-O-P06-STAGING-E2E.md`
+
+### S-09 — O-P06 peer same-agency E2E (CHIUSO ops)
+
+**Peer:** `info@nicastroimmobiliare.it` · role `agent` · agency `gtm04ab-ag-a` (invite+accept ufficiali)  
+**FE staging:** tip `8bd8b0e` / branch `op06/fe-staging-8bd8b0e`  
+**Verificato:** peer get/history/download job `0b0c7176…` · UI reopen cronologia · no generate  
+**Residuo:** DELETE peer deny non riprovato runtime (skip Founder); codice owner-only  
+**Report:** `.tmp-v4-build/REPORT-O-P06-PEER-E2E-CLOSURE.md`
 
 Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`).
 
@@ -116,7 +124,8 @@ Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`).
 3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).  
 4. ~~GTM-10B→12 staging ops~~ → **fatto** (report `.tmp-v4-build`; STOP sera 10-Dic).  
 5. ~~Commit locale delivery `variant_url`~~ → **fatto** (S-06 · `87c6b21`).  
-6. **O-P06** — codice locale **PARTIAL** (S-07); chiusura pilot = deploy staging + E2E peer/save.  
-7. **Deploy staging tip** (solo con auth Founder) → poi verifica O-P06 su fixture A.  
-8. **Deploy produzione / Stripe Live / DR / backfill / GTM-13:** ancora **no**.  
-9. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
+6. ~~O-P06 codice locale~~ → **fatto** (S-07).  
+7. ~~Deploy staging API tip O-P06~~ → **fatto** (S-08).  
+8. ~~Peer smoke + FE reopen~~ → **fatto** (S-09).  
+9. **Deploy produzione / Stripe Live / DR / backfill / GTM-13:** ancora **no**.  
+10. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
