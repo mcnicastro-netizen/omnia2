@@ -478,13 +478,13 @@ export default function FascicoloPage() {
 
         {/* Staging renders */}
         {staging_jobs.length > 0 && (
-          <div className="bg-white border border-stone-200 p-6">
+          <div data-testid="fascicolo-staging-renders" className="bg-white border border-stone-200 p-6">
             <h2 className="text-sm font-semibold uppercase tracking-widest text-stone-700 mb-4">
               Render Virtual Staging ({staging_jobs.length})
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {staging_jobs.map((j) => (
-                <div key={j.id} className="border border-stone-100">
+                <div key={j.id} data-testid={`fascicolo-staging-job-${j.id}`} className="border border-stone-100">
                   {j.variant_url && <img src={j.variant_url} alt={j.style} className="w-full h-28 object-cover" />}
                   <p className="p-2 text-[11px] text-stone-500">{j.style} · {j.room_type}{j.mode === "reverse" ? " · 🔄" : ""}</p>
                 </div>

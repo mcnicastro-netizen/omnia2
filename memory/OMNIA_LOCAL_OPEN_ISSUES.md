@@ -4,7 +4,7 @@
 
 **Questa lista non sostituisce** i report dettagliati in `.tmp-v4-build/` o `docs/reports/`: è l’**indice operativo** Founder.
 
-**Aggiornato:** 2026-12-14 · O-P06 **CHIUSO ops** (peer E2E PASS · residuo DELETE runtime skip) · GTM-13 non avviato
+**Aggiornato:** 2026-12-14 · O-P06 **CHIUSO ops** · GTM-13 **PARZIALE locale** (codice+test, **no** commit Git)
 
 ---
 
@@ -28,7 +28,7 @@
 | O-P04 | Reindex live HAL Knowledge post v0.59 | APERTO | YAML/md aggiornati in commit; reindex ambiente = dopo | IMPORT_HAL v0.59 |
 | O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Helper/report GTM in `.tmp-v4-build` (non obbligatori in git); delivery hardening già in commit locale | `git status` |
 | O-P06 | VS delivery agency-wide + save-to-listing E2E | CHIUSO ops | Peer `info@nicastroimmobiliare.it` agent su ag-A: get/history/download + UI reopen PASS · FE tip `8bd8b0e` · API già PASS · B isolation pregressa PASS · residuo: DELETE peer non riprovato runtime (skip) | REPORT-O-P06-PEER-E2E-CLOSURE |
-| O-P07 | GTM-13+ (workflow quotidiano agenzia) | APERTO | Non avviato · STOP Founder — non in questo passaggio | — |
+| O-P07 | GTM-13 (VS asset → scheda immobile) | PARZIALE | Fix locale: save pin `property_id` · fascicolo `$or`+`agency_id` · badge PhotoUploader · `is_virtual_staging` su onAddPhoto · unit PASS · **non** in Git → non SOLVED | REPORT-GTM-13-LOCAL-IMPL |
 
 ### Track staging GTM (10-Dic-2026) — chiusure operative
 

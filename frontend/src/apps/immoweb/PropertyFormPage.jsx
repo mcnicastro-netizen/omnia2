@@ -589,6 +589,7 @@ export default function PropertyFormPage() {
                       caption: photo.caption,
                       order: cur.length,
                       is_cover: cur.length === 0,
+                      is_virtual_staging: true,
                     },
                   ]);
                 }}

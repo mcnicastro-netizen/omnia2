@@ -161,10 +161,37 @@ async def get_fascicolo(property_id: str, user=Depends(get_current_user)) -> Dic
     required_total = sum(1 for c in checklist if c["required"])
     required_done = sum(1 for c in checklist if c["required"] and c["present"])
 
+    # GTM-13: recover renders linked at generate (property_id) OR after
+    # save-to-property (saved_to_property_id). Always pin agency_id (tenant).
+    agency_id = await _require_agency(user)
     staging_jobs = await db.virtual_staging_jobs.find(
-        {"property_id": property_id, "status": "done"},
-        {"_id": 0, "id": 1, "style": 1, "room_type": 1, "mode": 1, "variants": 1, "variant_url": 1, "created_at": 1},
+        {
+            "agency_id": agency_id,
+            "status": "done",
+            "$or": [
+                {"property_id": property_id},
+                {"saved_to_property_id": property_id},
+            ],
+        },
+        {
+            "_id": 0,
+            "id": 1,
+            "style": 1,
+            "room_type": 1,
+            "mode": 1,
+            "variants": 1,
+            "variant_url": 1,
+            "created_at": 1,
+            "saved_to_property_id": 1,
+            "property_id": 1,
+        },
     ).sort("created_at", -1).limit(12).to_list(length=12)
+    for j in staging_jobs:
+        if j.get("variant_url"):
+            continue
+        variants = j.get("variants") or []
+        if variants and isinstance(variants[0], dict) and variants[0].get("url"):
+            j["variant_url"] = variants[0]["url"]
 
     valuation = await _compute_valuation(prop)
 

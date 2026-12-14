@@ -559,9 +559,12 @@ async def save_variant_to_property(
         {"id": property_id, "agency_id": agency_id},
         {"$push": {"photos": new_photo}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}},
     )
+    # GTM-13: pin property_id on the job so Fascicolo / scheda can recover the
+    # render by property link even when generate ran without an immobile selected.
     await db.virtual_staging_jobs.update_one(
         {"id": job_id},
         {"$set": {
+            "property_id": property_id,
             "saved_to_property_id": property_id,
             "saved_photo_id": new_photo["id"],
         }},

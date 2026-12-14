@@ -495,6 +495,15 @@ export default function PhotoUploader({
                   ★ Copertina
                 </span>
               )}
+              {p.is_virtual_staging && (
+                <span
+                  data-testid={`photo-vs-badge-${idx}`}
+                  className="absolute bottom-10 left-1 bg-stone-900/80 text-white text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded"
+                  title="Render virtuale — non è una fotografia reale"
+                >
+                  Render VS
+                </span>
+              )}
               {p.upload_status === "error" && (
                 <button
                   type="button"

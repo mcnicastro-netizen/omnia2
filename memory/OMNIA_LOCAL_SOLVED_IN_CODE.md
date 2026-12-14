@@ -127,5 +127,6 @@ Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`).
 6. ~~O-P06 codice locale~~ → **fatto** (S-07).  
 7. ~~Deploy staging API tip O-P06~~ → **fatto** (S-08).  
 8. ~~Peer smoke + FE reopen~~ → **fatto** (S-09).  
-9. **Deploy produzione / Stripe Live / DR / backfill / GTM-13:** ancora **no**.  
-10. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
+9. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no**.  
+10. **GTM-13:** codice+test locali pronti · **non** in SOLVED finché non c’è commit Git (O-P07 PARZIALE).  
+11. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
