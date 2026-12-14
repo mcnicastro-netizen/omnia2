@@ -4,7 +4,7 @@
 
 **Questa lista non sostituisce** i report dettagliati in `.tmp-v4-build/` o `docs/reports/`: è l’**indice operativo** Founder.
 
-**Aggiornato:** 2026-12-10 · SoT su `main` (O-P01 GO pilot chiuso)
+**Aggiornato:** 2026-12-10 sera · GTM-10B→12 staging chiusi operativamente (STOP giornata)
 
 ---
 
@@ -16,6 +16,7 @@
 | BLOCCATO | serve auth o dipendenza esterna |
 | HOLD | volutamente non toccare (gate) |
 | PARZIALE | pezzo fatto, chiusura non dichiarabile |
+| CHIUSO ops | verificato su staging / report; codice su `main` solo se indicato |
 
 ---
 
@@ -25,7 +26,20 @@
 |----|------|-------|------------|----------|
 | O-P03 | Backfill righe `cc_credit_ledger` storiche senza `assignee_user_id` | APERTO | **Non** fatto di proposito; Founder non autorizza backfill solo per uniformare storico | V5-R1/R2 · gate ChatGPT |
 | O-P04 | Reindex live HAL Knowledge post v0.59 | APERTO | YAML/md aggiornati in commit; reindex ambiente = dopo | IMPORT_HAL v0.59 |
-| O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Non è un bug prodotto unico; da triage commit/ignore | `git status` |
+| O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Include helper/report GTM-11/12 in `.tmp-v4-build` + patch locali `staging_api`/`VirtualStagingPage` **non** ancora in commit Founder | `git status` |
+| O-P06 | VS delivery agency-wide + save-to-listing E2E | APERTO | GTM-12 PASS per owner A; manca share `agency_id`, reopen history, property link obbligatorio per «Aggiungi all’annuncio»; fix `variant_url` locale pending deploy | REPORT-GTM-12 |
+| O-P07 | GTM-13+ (workflow quotidiano agenzia) | APERTO | Non avviato · STOP Founder 10-Dic sera | — |
+
+### Track staging GTM (10-Dic-2026) — chiusure operative
+
+| Step | Esito | Nota |
+|------|-------|------|
+| GTM-10B | **PASS** | VS fal una generate · A 18→0 · B=0 · job precedente a 11E |
+| GTM-11 → 11E | **PASS** | Gemini critic reale · job `0b0c7176…` · funding `gtm11-*-v1` · path secret-safe Mongo |
+| GTM-12 | **PASS** | Retrieve/download/history A OK · B 404 · nessuna nuova generate |
+| Pin staging | `23ad930c…` / env `0c3a72f1…` / svc `cebad879…` · tip noto `3b2f155e…` | canonical URL Railway (label «production» ≠ commerciale) |
+
+**Esclusioni ancora HOLD:** Production · Stripe Live · DR/30-nov · backfill · deploy remoto senza auth · seconda generate non autorizzata.
 
 ---
 

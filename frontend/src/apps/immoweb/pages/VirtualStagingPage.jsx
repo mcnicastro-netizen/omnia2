@@ -92,8 +92,12 @@ export default function VirtualStagingPage() {
                     data-testid={`staging-history-${h.id.slice(0, 8)}`}
                     className="border border-stone-100"
                   >
-                    {h.variant_url ? (
-                      <img src={h.variant_url} alt={h.style} className="w-full h-32 object-cover" />
+                    {(h.variant_url || (h.variants && h.variants[0] && h.variants[0].url)) ? (
+                      <img
+                        src={h.variant_url || h.variants[0].url}
+                        alt={h.style || "Virtual staging"}
+                        className="w-full h-32 object-cover"
+                      />
                     ) : (
                       <div className="w-full h-32 bg-stone-100 flex items-center justify-center text-xs text-stone-400">
                         {h.status}

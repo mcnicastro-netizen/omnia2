@@ -162,7 +162,8 @@ def _job_to_out(doc: dict) -> StagingJobOut:
         num_variants=doc.get("num_variants", 1),
         stages=[StagingStages(**{k: s.get(k) for k in ("name", "status", "duration_ms", "cost_usd", "error", "note", "engine")}) for s in doc.get("stages", [])],
         variants=out_variants,
-        variant_url=doc.get("variant_url"),
+        # Prefer persisted top-level URL; fall back to first variant so history/FE always has a thumb.
+        variant_url=(doc.get("variant_url") or (out_variants[0].url if out_variants else None)),
         crm_context=doc.get("crm_context"),
         cost_total_usd=doc.get("cost_total_usd"),
         error=doc.get("error"),

@@ -4,7 +4,7 @@
 **Non** confondere con i report in `.tmp-v4-build` (evidenza operativa).
 
 **Branch SoT:** `main`  
-**Aggiornato:** 2026-12-10 (O-P01 GO pilot supervisionato registrato)
+**Aggiornato:** 2026-12-10 sera (O-P01 + track GTM-10B→12 ops; patch delivery locali pending commit)
 
 ---
 
@@ -70,10 +70,35 @@
 
 ---
 
+## Chiusure operative staging (evidenza report — non equivalgono a commit `main`)
+
+Track Founder 10-Dic-2026 (wallet → provider → generate Gemini → delivery). Dettaglio in `.tmp-v4-build/REPORT-GTM-10B|11*|12-*.md`.
+
+| Step | Verdetto | SHA256 report (file) |
+|------|----------|----------------------|
+| GTM-10B VS exec | PASS | `73242b5741a852e5729c127805316da9194e7995559ad940b8a363b4cbb4c5ec` |
+| GTM-11E Gemini generate | PASS | `3e6bd6b5fceb3445fac0057cbef85436f5b985d6c1175afb95c227888808f4ae` |
+| GTM-11D-EXEC funding 18 | PASS | `38a3783079b7ef4773523434b42c0772f20c9d3fc8f5bd5797076358fa60e014` |
+| GTM-12 delivery A/B | PASS | `de4ad2a6e52d504c084f95894a6481d14cfd9ec8eab91ffeb8f1389208f76e55` |
+
+**Job SoT Gemini:** `0b0c7176-0fab-4791-b43f-3bd3b1b96086` · A addebitato · B isolato.
+
+**Patch codice locali (workspace, pending auth commit/deploy):**
+
+- `backend/apps/immoweb/staging_api.py` — fallback `variant_url` da prima variant  
+- `frontend/src/apps/immoweb/pages/VirtualStagingPage.jsx` — thumb history con fallback `variants[0].url`  
+
+- Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`)
+
+---
+
 ## Prossimo passo tecnico (non è “problema prodotto”)
 
 1. ~~Push branch / merge `#250`~~ → **fatto**.  
 2. ~~GTM-06C E2E + SoT~~ → **fatto** (S-04).  
-3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).
-4. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no** (esclusi dal GO).
-5. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md` (senza O-P01 / senza GTM-06C).
+3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).  
+4. ~~GTM-10B→12 staging ops~~ → **fatto** (report `.tmp-v4-build`; STOP sera 10-Dic).  
+5. **Commit/deploy** hardening delivery (`variant_url` / history thumb) — solo con auth Founder.  
+6. **O-P06** — agency-wide VS + save-to-listing E2E (prossimo ostacolo pilot).  
+7. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no** (esclusi dal GO).  
+8. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
