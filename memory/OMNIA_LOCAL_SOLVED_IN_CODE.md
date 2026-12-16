@@ -1,10 +1,10 @@
 # OMNIA-LOCAL — Problemi **risolti** (devono stare in codice + git)
 
-**Regola Founder (10-Dic-2026):** ciò che è **realmente risolto** entra nel **codice** e nel **repo git** (commit sul branch; push/merge solo con autorizzazione).  
+**Regola Founder (10-Dic-2026):** ciò che è **realmente risolto** entra nel **codice** e nel **repo git** (commit sul branch; push/merge solo con autorizzazione).
 **Non** confondere con i report in `.tmp-v4-build` (evidenza operativa).
 
-**Branch SoT:** `main`  
-**Aggiornato:** 2026-12-10 sera (O-P01 + track GTM-10B→12 ops; patch delivery locali pending commit)
+**Branch SoT:** `main`
+**Aggiornato:** 2026-12-14 · GTM-13 / O-P07 **S-10** chiuso (staging verificato; tip `00a8108` su `origin/main`)
 
 ---
 
@@ -85,33 +85,51 @@ Track Founder 10-Dic-2026 (wallet → provider → generate Gemini → delivery)
 
 ### S-06 — Delivery hardening `variant_url` (commit locale)
 
-**Commit:** `87c6b210338caa53f714a37dc61460f918f47d77`  
-**File:** `staging_api.py` (`variant_url` fallback) · `VirtualStagingPage.jsx` (thumb history) · SoT GTM-10B→12  
+**Commit:** `87c6b210338caa53f714a37dc61460f918f47d77`
+**File:** `staging_api.py` (`variant_url` fallback) · `VirtualStagingPage.jsx` (thumb history) · SoT GTM-10B→12
 **Stato:** implementato verificato in unit locale · **non** deployato su staging · push non eseguito.
 
 ### S-07 — O-P06 codice locale (agency ACL + reopen + property save wiring)
 
 **Ambito risolto in codice (locale, unit PASS):**
 
-- `_job_access_query` / `_find_job_accessible` — get / history / download / dataurl / save-to-property agency-readable  
-- delete resta owner-only  
-- FE: click cronologia → reopen job; refresh history; `property_id` inviato su save-to-property; hint se manca immobile  
+- `_job_access_query` / `_find_job_accessible` — get / history / download / dataurl / save-to-property agency-readable
+- delete resta owner-only
+- FE: click cronologia → reopen job; refresh history; `property_id` inviato su save-to-property; hint se manca immobile
 - Test: `backend/tests/test_op06_staging_agency_acl.py` (7 passed)
 
 ### S-08 — O-P06 staging deploy API + smoke (PARTIAL → chiuso da S-09)
 
-**Deploy:** `bf44ba8f-286b-4cf9-acea-b9e9fd09b73f` · tip upload `8bd8b0e` (include `87c6b21`) · progetto `omnia-api-staging` / env `0c3a72f1…` / svc `cebad879…`  
-**Metodo:** `railway up` worktree · **nessun** push `main` · **nessun** Production  
-**Verificato su staging:** A get/history/download · B 404 · save-to-property `gtm04ab-prop-a` · B delete denied  
+**Deploy:** `bf44ba8f-286b-4cf9-acea-b9e9fd09b73f` · tip upload `8bd8b0e` (include `87c6b21`) · progetto `omnia-api-staging` / env `0c3a72f1…` / svc `cebad879…`
+**Metodo:** `railway up` worktree · **nessun** push `main` · **nessun** Production
+**Verificato su staging:** A get/history/download · B 404 · save-to-property `gtm04ab-prop-a` · B delete denied
 **Report:** `.tmp-v4-build/REPORT-O-P06-STAGING-E2E.md`
 
 ### S-09 — O-P06 peer same-agency E2E (CHIUSO ops)
 
-**Peer:** `info@nicastroimmobiliare.it` · role `agent` · agency `gtm04ab-ag-a` (invite+accept ufficiali)  
-**FE staging:** tip `8bd8b0e` / branch `op06/fe-staging-8bd8b0e`  
-**Verificato:** peer get/history/download job `0b0c7176…` · UI reopen cronologia · no generate  
-**Residuo:** DELETE peer deny non riprovato runtime (skip Founder); codice owner-only  
+**Peer:** `info@nicastroimmobiliare.it` · role `agent` · agency `gtm04ab-ag-a` (invite+accept ufficiali)
+**FE staging:** tip `8bd8b0e` / branch `op06/fe-staging-8bd8b0e`
+**Verificato:** peer get/history/download job `0b0c7176…` · UI reopen cronologia · no generate
+**Residuo:** DELETE peer deny non riprovato runtime (skip Founder); codice owner-only
 **Report:** `.tmp-v4-build/REPORT-O-P06-PEER-E2E-CLOSURE.md`
+
+### S-10 — GTM-13 / O-P07 VS asset → scheda immobile (CHIUSO · staging verificato)
+
+**Codice:** `00a81086aa1c9c8407136f348e303391d08faa2c` su `main` / `origin/main`
+**Ambito risolto:**
+
+- save-to-property pinna `property_id` + `saved_to_property_id`
+- fascicolo recupera via `$or` + `agency_id` + `variant_url` fallback
+- UI agenzia: badge «Render VS» · `is_virtual_staging` su onAddPhoto
+- test: `backend/tests/test_gtm13_vs_property_asset.py`
+
+**Railway staging:** deploy `087b2a3d-2bc5-461e-b9f4-f63eb665c9fb` · progetto `omnia-api-staging` · `OMNIA_ENV=staging` · DB `omnia_staging_e2e` · health API **HTTP 200**
+**Vercel staging:** deploy `dpl_5HuTjVkttpUe9aRtz5Pnj5NT6Wkt` · alias `https://omnia-frontend-staging.vercel.app`
+**Smoke:** API + UI **PASS** · ACL same-agency + deny cross-agency **PASS** · save/fascicolo/miniatura/badge **PASS** · **nessuna** generate · **nessuna** spesa crediti
+**Production commerciale:** **non** toccata · Stripe Live **non** toccato
+
+**Residuo NON funzionale (resta OPEN, non riapre GTM-13):** O-P08 overlap grafico badge «Render VS» / pulsante copertina.
+**Report:** `.tmp-v4-build/REPORT-GTM-13-PUSH-DEPLOY-SMOKE.md` · Founder attest FE deploy/UI 14-Dic-2026
 
 Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`).
 
@@ -119,14 +137,14 @@ Helper secret-safe GTM-11D1 under `.tmp-v4-build/` (ops, non prodotto `main`).
 
 ## Prossimo passo tecnico (non è “problema prodotto”)
 
-1. ~~Push branch / merge `#250`~~ → **fatto**.  
-2. ~~GTM-06C E2E + SoT~~ → **fatto** (S-04).  
-3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).  
-4. ~~GTM-10B→12 staging ops~~ → **fatto** (report `.tmp-v4-build`; STOP sera 10-Dic).  
-5. ~~Commit locale delivery `variant_url`~~ → **fatto** (S-06 · `87c6b21`).  
-6. ~~O-P06 codice locale~~ → **fatto** (S-07).  
-7. ~~Deploy staging API tip O-P06~~ → **fatto** (S-08).  
-8. ~~Peer smoke + FE reopen~~ → **fatto** (S-09).  
-9. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no**.  
-10. **GTM-13:** codice+test locali pronti · **non** in SOLVED finché non c’è commit Git (O-P07 PARZIALE).  
-11. Aperti residui: vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.
+1. ~~Push branch / merge `#250`~~ → **fatto**.
+2. ~~GTM-06C E2E + SoT~~ → **fatto** (S-04).
+3. ~~O-P01 GO pilot supervisionato~~ → **fatto** (S-05).
+4. ~~GTM-10B→12 staging ops~~ → **fatto** (report `.tmp-v4-build`; STOP sera 10-Dic).
+5. ~~Commit locale delivery `variant_url`~~ → **fatto** (S-06 · `87c6b21`).
+6. ~~O-P06 codice locale~~ → **fatto** (S-07).
+7. ~~Deploy staging API tip O-P06~~ → **fatto** (S-08).
+8. ~~Peer smoke + FE reopen~~ → **fatto** (S-09).
+9. ~~GTM-13 / O-P07 staging verificato~~ → **fatto** (S-10 · `00a8108`).
+10. **Deploy produzione / Stripe Live / DR / backfill:** ancora **no**.
+11. Aperti residui (O-P08 cosmetico + HOLD pre-pilot): vedi `memory/OMNIA_LOCAL_OPEN_ISSUES.md`.

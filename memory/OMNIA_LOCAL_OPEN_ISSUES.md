@@ -4,7 +4,7 @@
 
 **Questa lista non sostituisce** i report dettagliati in `.tmp-v4-build/` o `docs/reports/`: è l’**indice operativo** Founder.
 
-**Aggiornato:** 2026-12-14 · O-P06 **CHIUSO ops** · GTM-13 **PARZIALE locale** (codice+test, **no** commit Git)
+**Aggiornato:** 2026-12-14 · GTM-13 / O-P07 **CHIUSO** (staging verificato · S-10) · residuo OPEN solo overlap grafico badge/copertina (O-P08, non bloccante)
 
 ---
 
@@ -28,7 +28,8 @@
 | O-P04 | Reindex live HAL Knowledge post v0.59 | APERTO | YAML/md aggiornati in commit; reindex ambiente = dopo | IMPORT_HAL v0.59 |
 | O-P05 | Working tree sporco residuo (script, yarn.lock, ci, rumore `.tmp`) | PARZIALE | Helper/report GTM in `.tmp-v4-build` (non obbligatori in git); delivery hardening già in commit locale | `git status` |
 | O-P06 | VS delivery agency-wide + save-to-listing E2E | CHIUSO ops | Peer `info@nicastroimmobiliare.it` agent su ag-A: get/history/download + UI reopen PASS · FE tip `8bd8b0e` · API già PASS · B isolation pregressa PASS · residuo: DELETE peer non riprovato runtime (skip) | REPORT-O-P06-PEER-E2E-CLOSURE |
-| O-P07 | GTM-13 (VS asset → scheda immobile) | PARZIALE | Fix locale: save pin `property_id` · fascicolo `$or`+`agency_id` · badge PhotoUploader · `is_virtual_staging` su onAddPhoto · unit PASS · **non** in Git → non SOLVED | REPORT-GTM-13-LOCAL-IMPL |
+| O-P07 | GTM-13 (VS asset → scheda immobile) | CHIUSO ops | Migrato in SOLVED **S-10** · commit `00a8108` · Railway `087b2a3d…` · Vercel `dpl_5HuTjVkttpUe9aRtz5Pnj5NT6Wkt` · smoke API+UI PASS · **non** blocker funzionale | REPORT-GTM-13-PUSH-DEPLOY-SMOKE · S-10 |
+| O-P08 | Overlap grafico badge «Render VS» / pulsante copertina | APERTO | Cosmetico · **non bloccante** · **non** riapre GTM-13 / O-P07 | Founder attest 14-Dic-2026 |
 
 ### Track staging GTM (10-Dic-2026) — chiusure operative
 
@@ -37,6 +38,7 @@
 | GTM-10B | **PASS** | VS fal una generate · A 18→0 · B=0 · job precedente a 11E |
 | GTM-11 → 11E | **PASS** | Gemini critic reale · job `0b0c7176…` · funding `gtm11-*-v1` · path secret-safe Mongo |
 | GTM-12 | **PASS** | Retrieve/download/history A OK · B 404 · nessuna nuova generate |
+| GTM-13 | **PASS** | VS→scheda · save/`property_id`/fascicolo/badge/ACL · tip `00a8108` · Railway `087b2a3d…` · Vercel `dpl_5HuTjVk…` · no generate smoke · Production non toccata · residuo UI O-P08 |
 | Pin staging | `23ad930c…` / env `0c3a72f1…` / svc `cebad879…` · tip noto `3b2f155e…` | canonical URL Railway (label «production» ≠ commerciale) |
 
 **Esclusioni ancora HOLD:** Production · Stripe Live · DR/30-nov · backfill · deploy remoto senza auth · seconda generate non autorizzata.
@@ -76,8 +78,8 @@
 
 ## Regola di passaggio APERTO → RISOLTO
 
-1. Fix nel codice (+ test se applicabile).  
-2. Verifica (test / smoke dichiarato).  
-3. Commit sul branch.  
-4. Spostare la riga da **questa** lista a `OMNIA_LOCAL_SOLVED_IN_CODE.md`.  
+1. Fix nel codice (+ test se applicabile).
+2. Verifica (test / smoke dichiarato).
+3. Commit sul branch.
+4. Spostare la riga da **questa** lista a `OMNIA_LOCAL_SOLVED_IN_CODE.md`.
 5. Push/merge solo con auth Founder.
