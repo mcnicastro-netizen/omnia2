@@ -1,0 +1,10 @@
+# PRE-GTM-ENV-01 — Bash LF integrity
+# Forza LF nel working tree per gli script Bash, indipendentemente da core.autocrlf.
+# Non converte file binari; non impone policy globale Git all'utente.
+
+*.sh   text eol=lf
+*.bash text eol=lf
+
+# Metadati di policy: restano LF anche su checkout Windows.
+.gitattributes text eol=lf
+.editorconfig  text eol=lf

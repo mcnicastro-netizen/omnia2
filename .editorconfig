@@ -1,0 +1,15 @@
+# PRE-GTM-ENV-01 — Bash LF integrity (editor)
+root = true
+
+[*.{sh,bash}]
+end_of_line = lf
+insert_final_newline = true
+charset = utf-8
+
+[.gitattributes]
+end_of_line = lf
+insert_final_newline = true
+
+[.editorconfig]
+end_of_line = lf
+insert_final_newline = true
