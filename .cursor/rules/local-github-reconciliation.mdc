@@ -1,0 +1,31 @@
+---
+description: Riconciliazione obbligatoria Local + GitHub prima di ogni consegna OMNIA
+alwaysApply: true
+---
+
+# OMNIA — Local + GitHub
+
+Repository First vale per entrambe le copie: locale `C:\OMNIA-LOCAL\omnia2` e GitHub collegato a `omnia2`.
+
+Non presumere mai che Local e GitHub siano allineati. Prima di ogni risposta o proposta, verificare in sola lettura: branch locale e remoto; HEAD locale e ultimo commit remoto; working tree; commit locali non pubblicati; modifiche non committate; divergenze; presenza e versione dei documenti canonici su entrambe le copie; differenze tra codice, test, SoT, PAM e registri.
+
+Dichiarare uno stato: `ALIGNED` · `LOCAL AHEAD` · `REMOTE AHEAD` · `DIVERGED` · `DIRTY` · `NOT VERIFIED`.
+
+Se ci sono differenze, identificare file, commit e contenuti. Non scegliere una versione come corretta senza ricostruire storia ed evidenze.
+
+Vincoli:
+- Verifica in sola lettura.
+- Niente pull, fetch, merge, rebase, checkout, commit o push senza autorizzazione esplicita.
+- Non dichiarare allineamento se GitHub non è stato verificato.
+- Non ripetere audit funzionali già conclusi: solo coerenza e delta.
+- Distinguere stato locale, remoto e consolidato.
+
+Formato obbligatorio all’inizio di ogni consegna:
+
+```
+LOCAL: [stato] — branch / HEAD
+GITHUB: [stato] — branch / HEAD
+SYNC: [ALIGNED / LOCAL AHEAD / REMOTE AHEAD / DIVERGED / DIRTY / NOT VERIFIED]
+```
+
+Solo dopo questa riconciliazione si formulano diagnosi, risposte o proposte. Nessuna sincronizzazione automatica e nessuna modifica senza autorizzazione.
