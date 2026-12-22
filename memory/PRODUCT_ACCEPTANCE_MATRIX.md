@@ -1,6 +1,6 @@
 # OMNIA Product Acceptance Matrix
 
-**SoT collaudo flussi gestionale** · aggiornato 12-Nov-2026 (~18:15 CET · Europe/Rome)  
+**SoT collaudo flussi gestionale** · aggiornato 22-Dic-2026 (~16:00 CET · Europe/Rome) · venue dogfood = Staging · Production HOLD
 **Principio (audit 2)**: ogni operazione ha un *prima*, un’*azione* e un *passo successivo evidente*.  
 **Ordine programma**: (1) flussi · (2) design system navy/oro · (3) esperienza quotidiana · (4) QA journey.  
 **Non-done**: «il pulsante funziona» ≠ flusso concluso.
@@ -26,7 +26,7 @@
 | 1 Flussi P0–P2 | Desk flows, Cliente→Richiesta, Visibility, Oggi, Portali, Import | #192 · #195 · #196 · #197 · #198 | ✅ codice |
 | 2 Design system | Token `crm-*`, Immobili, Attività, MLS, Clienti | #199 · #200 · #201 · #202 | ✅ codice |
 | 3 Quotidiano | Oggi, Match, Richieste, Lucide shell | #203 · #204 · #205 | ✅ codice |
-| 4 QA journey | Collaudo gate su **produzione** | questo doc | ⬜ dogfood Founder |
+| 4 QA journey | Collaudo gate su **Staging** (FE staging). **Production HOLD.** | questo doc | Dogfood Founder su schermate e funzioni **eseguito su Staging**. Non equivale al completamento né alla certificazione dell’intero journey operativo di un’agenzia. |
 
 ---
 
@@ -42,7 +42,7 @@
 | A | ✅ | Link a sito / import / MLS / publishing |
 | F | ✅ | Segna fatto + embed D-170 |
 
-**Done?** ✅ codice · ⬜ dogfood Nicastro su prod
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -56,7 +56,7 @@
 | A | ✅ | Select visibility public / mls_only / private |
 | F | ✅ | Banner created + coach |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -70,7 +70,7 @@
 | A | ✅ | Link Cliente / Immobile in riga |
 | F | ✅ | Filtri Aperte/Oggi/Settimana |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -84,7 +84,7 @@
 | A | ✅ | CTA Match da scheda cliente |
 | F | ✅ | Banner next su request form |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -98,7 +98,7 @@
 | A | ✅ | Visibility su immobile |
 | F | ✅ | Embed kit se sito external (D-170) |
 
-**Done?** ✅ codice · ⬜ dogfood Nicastro (incolla box su sito proprio)
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey (box su sito proprio). Production HOLD.
 
 ---
 
@@ -112,7 +112,7 @@
 | A | ✅ | Empty → Apri Clienti |
 | F | ✅ | Cockpit gruppi + KPI |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -126,7 +126,7 @@
 | A | ✅ | Lead score + breakdown |
 | F | ✅ | Min score filter |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -140,7 +140,7 @@
 | A | ✅ | Tab «Attivabili ora» default se vuoto |
 | F | ✅ | Idealista/Immobiliare «In arrivo» onesto |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
@@ -154,13 +154,17 @@
 | A | ✅ | Avvio step Clienti con link richiesta |
 | F | ✅ | Done UI post-commit |
 
-**Done?** ✅ codice · ⬜ dogfood
+**Done?** ✅ codice · dogfood schermate su Staging eseguito · ⬜ certificazione journey. Production HOLD.
 
 ---
 
 ## Checklist dogfood Founder (fase 4)
 
-Eseguire su **produzione** (non solo Cloud preview), account Nicastro o demo:
+**Ambiente effettivo del dogfooding:** Staging, non Production.
+**Production** resta esplicitamente in **HOLD**. Collaudo Production solo con autorizzazione Founder distinta.
+Il dogfooding delle schermate e delle funzioni **non equivale** al completamento e alla certificazione dell’intero journey operativo di un’agenzia. Done PAM resta S∧C∧R∧A∧F. Non ripetere il giro già svolto.
+
+Checklist di riferimento (osservata su Staging; non è certificazione journey):
 
 1. **J1** — Completa / ripercorre un passo Avvio; verifica Continuare e (se external) snippet MLS.
 2. **J2** — Nuovo immobile → resti in scheda → carica foto → imposta visibility.
@@ -173,12 +177,12 @@ Eseguire su **produzione** (non solo Cloud preview), account Nicastro o demo:
 9. **J9** — Import clienti (anche 1 riga) → vedi CTA brief / Continua Avvio.
 10. **Superficie** — Immobili/Attività/MLS/Clienti/Oggi/Match/Richieste + sidebar Lucide oro su attivo.
 
-Segnare qui sotto dopo il giro:
+Esito del giro già svolto su Staging:
 
-| Journey | Dogfood prod | Note Founder |
-|---------|--------------|--------------|
-| J1–J9 | ⬜ | |
-| Superficie D-171 | ⬜ | |
+| Journey | Dogfood Staging (schermate/funzioni) | Certificazione journey | Production |
+|---------|--------------------------------------|------------------------|------------|
+| J1–J9 | Eseguito su Staging | ⬜ non certificato | HOLD / non eseguito |
+| Superficie D-171 | Osservata su Staging | ⬜ non certificata | HOLD |
 
 ---
 
